@@ -1,0 +1,38 @@
+{
+  "git_commit": "90f3b4b2984473fa617a0fb27b0c222e13b383e1",
+  "s3_with_rawlog_runs": [
+    {
+      "windows": 47,
+      "post_warmup_windows": 45,
+      "mean_fps": 24.69,
+      "mean_ms": 40.513,
+      "median_ms": 40.1
+    },
+    {
+      "windows": 47,
+      "post_warmup_windows": 45,
+      "mean_fps": 24.7,
+      "mean_ms": 40.511,
+      "median_ms": 40.1
+    },
+    {
+      "windows": 47,
+      "post_warmup_windows": 45,
+      "mean_fps": 24.69,
+      "mean_ms": 40.513,
+      "median_ms": 40.1
+    }
+  ],
+  "s3_with_rawlog_window_mean_ms": 40.512,
+  "s3_with_rawlog_frame_mean_ms": 40.489,
+  "s3_with_rawlog_frame_median_ms": 40.016,
+  "s3_without_rawlog": {
+    "windows": 47,
+    "post_warmup_windows": 45,
+    "mean_fps": 24.69,
+    "mean_ms": 40.513,
+    "median_ms": 40.3
+  },
+  "overhead_delta_ms": -0.001,
+  "raw_csv_max_bytes": 304498
+}

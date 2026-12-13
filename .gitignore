@@ -1,0 +1,56 @@
+# Compiled binaries & C/kernel objects
+engine/ocean_drive
+engine/build/
+engine/*.o
+engine/tools/atmo_test
+*.o
+*.ko
+*.mod
+*.mod.c
+*.mod.o
+*.cmd
+*.symvers
+*.order
+.tmp_versions/
+
+# Vivado / Vitis HLS generated artifacts
+hardware/build/
+hardware/hls/hls_proj/
+hardware/hls/prj_*/
+hardware/hls/logs/
+hardware/hls/csim_atlas_640x360.ppm
+hardware/hls/test_frame_1280x720.ppm
+hardware/vivado/vivado_proj/
+hardware/vivado/vivado_featurestore.json
+hardware/vivado/repo/
+hardware/vivado/.Xil/
+hardware/package/dist/
+hardware/selftest/fpga_selftest
+hardware/selftest/*.ppm
+hardware/driver/*.ko
+hardware/driver/*.o
+hardware/driver/*.mod*
+hardware/**/*.jou
+hardware/**/*.log
+*.jou
+*.log
+*.str
+
+# Captured raw PPM frames, videos & local preview caches
+*.ppm
+*.mp4
+ocean_drive_shot_*.ppm
+engine/preview/
+engine/screenshots/
+data/raw/
+
+# Local backups, tool caches & editor configs
+backup/
+__pycache__/
+*.pyc
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Keep evidence reports tracked
+!docs/assets/reports/

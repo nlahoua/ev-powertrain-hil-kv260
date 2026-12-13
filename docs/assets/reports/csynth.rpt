@@ -1,0 +1,769 @@
+
+
+================================================================
+== Synthesis Summary Report of 'ocean_drive_filters'
+================================================================
++ General Information: 
+    * Date:           Sun Dec 13 16:22:04 2026
+    * Version:        2026.2 (Build 6713330 on Nov  6 2026)
+    * Project:        prj_ocean_drive_filters
+    * Solution:       sol_kv260
+    * Product family: zynquplus
+    * Target device:  xck26-sfvc784-2LV-c
+    
+
+* Performance & Resource Estimates: 
++--------------------------------------------------------------------+------+---------------+----------+---------+--------+----------+---------+-----------+------+----------+---------+------------+-------------+-----+
+|                               Modules                              | Issue|               | Iteration|         |  Trip  |          |       Latency       |      |          |         |            |             |     |
+|                               & Loops                              | Type | Violation Type|  Latency | Interval|  Count | Pipelined| (cycles)|    (ns)   | Slack|   BRAM   |   DSP   |     FF     |     LUT     | URAM|
++--------------------------------------------------------------------+------+---------------+----------+---------+--------+----------+---------+-----------+------+----------+---------+------------+-------------+-----+
+|+ ocean_drive_filters                                               |     -|              -|         -|   230478|       -|        no|   230477|  1.537e+06|  0.00|  41 (14%)|  34 (2%)|   9455 (4%)|  14585 (12%)|    -|
+| + run_filter_pipeline*                                             |     -|              -|         -|   230477|       -|  dataflow|   230476|  1.537e+06|  0.00|   25 (8%)|  34 (2%)|   6858 (2%)|  11738 (10%)|    -|
+|  + stage_read_downscale                                            |     -|              -|         -|   230477|       -|        no|   230476|  1.537e+06|  0.00|    4 (1%)|  4 (~0%)|  1289 (~0%)|    2502 (2%)|    -|
+|   + stage_read_downscale_Pipeline_VITIS_LOOP_45_1_VITIS_LOOP_50_2  |     -|              -|         -|   230476|       -|       yes|   230475|  1.537e+06|  0.00|         -|  2 (~0%)|   783 (~0%)|   1103 (~0%)|    -|
+|    o VITIS_LOOP_45_1_VITIS_LOOP_50_2                               |     -|              -|        75|        1|  230400|       yes|   230473|  1.537e+06|  4.87|         -|        -|           -|            -|    -|
+|   o VITIS_LOOP_92_4                                                |     -|              -|       482|        -|     180|        no|    86760|  5.784e+05|  4.87|         -|        -|           -|            -|    -|
+|    + stage_read_downscale_Pipeline_VITIS_LOOP_96_5                 |     -|              -|         -|       84|       -|       yes|       83|    553.361|  0.00|         -|        -|   155 (~0%)|     77 (~0%)|    -|
+|     o VITIS_LOOP_96_5                                              |     -|              -|         3|        1|      80|       yes|       81|    540.027|  4.87|         -|        -|           -|            -|    -|
+|    + stage_read_downscale_Pipeline_VITIS_LOOP_100_6                |     -|              -|         -|      323|       -|       yes|      322|  2.147e+03|  0.80|         -|        -|    14 (~0%)|    131 (~0%)|    -|
+|     o VITIS_LOOP_100_6                                             |     -|              -|         2|        1|     320|       yes|      320|  2.133e+03|  4.87|         -|        -|           -|            -|    -|
+|  + stage_broadcast                                                 |     -|              -|         -|    57603|       -|       yes|    57602|  3.840e+05|  1.19|         -|        -|    20 (~0%)|    146 (~0%)|    -|
+|   o VITIS_LOOP_125_1                                               |     -|              -|         2|        1|   57600|       yes|    57600|  3.840e+05|  4.87|         -|        -|           -|            -|    -|
+|  + filter_sobel_neon                                               |     -|              -|         -|    57604|       -|    rewind|    57610|  3.841e+05|  0.29|   2 (~0%)|  3 (~0%)|   956 (~0%)|    1486 (1%)|    -|
+|   o VITIS_LOOP_154_1_VITIS_LOOP_155_2                              |     -|              -|        10|        1|   57600|       yes|    57608|  3.841e+05|  4.87|         -|        -|           -|            -|    -|
+|  + filter_thermal_lut                                              |     -|              -|         -|    57601|       -|    rewind|    57609|  3.841e+05|  1.59|   1 (~0%)|  3 (~0%)|    49 (~0%)|    204 (~0%)|    -|
+|   o VITIS_LOOP_258_2                                               |     -|              -|         9|        1|   57600|       yes|    57607|  3.841e+05|  4.87|         -|        -|           -|            -|    -|
+|  + filter_conv3x3                                                  |     -|              -|         -|    57602|       -|    rewind|    57608|  3.841e+05|  0.90|   2 (~0%)|  18 (1%)|  1260 (~0%)|    1759 (1%)|    -|
+|   o VITIS_LOOP_330_1_VITIS_LOOP_331_2                              |     -|              -|         8|        1|   57600|       yes|    57606|  3.841e+05|  4.87|         -|        -|           -|            -|    -|
+|  + filter_nightvision_retro                                        |     -|              -|         -|    57604|       -|    rewind|    57607|  3.841e+05|  0.75|         -|  2 (~0%)|   597 (~0%)|   1054 (~0%)|    -|
+|   o VITIS_LOOP_384_1_VITIS_LOOP_385_2                              |     -|              -|         7|        1|   57600|       yes|    57605|  3.841e+05|  4.87|         -|        -|           -|            -|    -|
+|  + stage_tile_writer                                               |     -|              -|         -|   168662|       -|        no|   168661|  1.124e+06|  0.00|   16 (5%)|  4 (~0%)|  1796 (~0%)|    3961 (3%)|    -|
+|   o VITIS_LOOP_448_1                                               |     -|              -|       937|        -|     180|        no|   168660|  1.124e+06|  4.87|         -|        -|           -|            -|    -|
+|    + stage_tile_writer_Pipeline_VITIS_LOOP_450_2                   |     -|              -|         -|      323|       -|       yes|      322|  2.147e+03|  1.01|         -|        -|   533 (~0%)|    731 (~0%)|    -|
+|     o VITIS_LOOP_450_2                                             |     -|              -|         2|        1|     320|       yes|      320|  2.133e+03|  4.87|         -|        -|           -|            -|    -|
+|    + stage_tile_writer_Pipeline_VITIS_LOOP_486_3                   |     -|              -|         -|       84|       -|       yes|       83|    553.361|  0.00|         -|        -|   140 (~0%)|     77 (~0%)|    -|
+|     o VITIS_LOOP_486_3                                             |     -|              -|         3|        1|      80|       yes|       81|    540.027|  4.87|         -|        -|           -|            -|    -|
+|    + stage_tile_writer_Pipeline_VITIS_LOOP_490_4                   |     -|              -|         -|       84|       -|       yes|       83|    553.361|  0.00|         -|        -|   140 (~0%)|     77 (~0%)|    -|
+|     o VITIS_LOOP_490_4                                             |     -|              -|         3|        1|      80|       yes|       81|    540.027|  4.87|         -|        -|           -|            -|    -|
+|    + stage_tile_writer_Pipeline_VITIS_LOOP_494_5                   |     -|              -|         -|       84|       -|       yes|       83|    553.361|  0.00|         -|        -|   140 (~0%)|     77 (~0%)|    -|
+|     o VITIS_LOOP_494_5                                             |     -|              -|         3|        1|      80|       yes|       81|    540.027|  4.87|         -|        -|           -|            -|    -|
+|    + stage_tile_writer_Pipeline_VITIS_LOOP_498_6                   |     -|              -|         -|       84|       -|       yes|       83|    553.361|  0.00|         -|        -|   140 (~0%)|     77 (~0%)|    -|
+|     o VITIS_LOOP_498_6                                             |     -|              -|         3|        1|      80|       yes|       81|    540.027|  4.87|         -|        -|           -|            -|    -|
++--------------------------------------------------------------------+------+---------------+----------+---------+--------+----------+---------+-----------+------+----------+---------+------------+-------------+-----+
+    Name Prefix: '+' for module, 'o' for loop, '*' for dataflow
+
+
+================================================================
+== HW Interfaces
+================================================================
+* M_AXI
++----------------+------------+------------+---------------+---------+--------+-------------------+----------+-----------+--------------+--------------+-------------+-------------+-------------------+
+| Interface      | Read/Write | Data Width | Address Width | Latency | Offset | Offset Interfaces | Register | Max Widen | Max Read     | Max Write    | Num Read    | Num Write   | Resource Estimate |
+|                |            | (SW->HW)   |               |         |        |                   |          | Bitwidth  | Burst Length | Burst Length | Outstanding | Outstanding |                   |
++----------------+------------+------------+---------------+---------+--------+-------------------+----------+-----------+--------------+--------------+-------------+-------------+-------------------+
+| m_axi_gmem_in  | READ_ONLY  | 128 -> 128 | 64            | 64      | slave  | s_axi_control     | 0        | 128       | 64           | 16           | 4           | 16          | BRAM=8            |
+| m_axi_gmem_out | WRITE_ONLY | 128 -> 128 | 64            | 64      | slave  | s_axi_control     | 0        | 128       | 16           | 64           | 16          | 4           | BRAM=8            |
++----------------+------------+------------+---------------+---------+--------+-------------------+----------+-----------+--------------+--------------+-------------+-------------+-------------------+
+
+* S_AXILITE Interfaces
++---------------+------------+---------------+--------+----------+----------------+
+| Interface     | Data Width | Address Width | Offset | Register | Data Interface |
++---------------+------------+---------------+--------+----------+----------------+
+| s_axi_control | 32         | 8             | 16     | 0        | m_axi_gmem_out |
++---------------+------------+---------------+--------+----------+----------------+
+
+* S_AXILITE Registers
++---------------+------------------+--------+-------+--------+----------------------------------+----------------------------------------------------------------------+
+| Interface     | Register         | Offset | Width | Access | Description                      | Bit Fields                                                           |
++---------------+------------------+--------+-------+--------+----------------------------------+----------------------------------------------------------------------+
+| s_axi_control | CTRL             | 0x00   | 32    | RW     | Control signals                  | 0=AP_START 1=AP_DONE 2=AP_IDLE 3=AP_READY 7=AUTO_RESTART 9=INTERRUPT |
+| s_axi_control | GIER             | 0x04   | 32    | RW     | Global Interrupt Enable Register | 0=Enable                                                             |
+| s_axi_control | IP_IER           | 0x08   | 32    | RW     | IP Interrupt Enable Register     | 0=CHAN0_INT_EN 1=CHAN1_INT_EN                                        |
+| s_axi_control | IP_ISR           | 0x0c   | 32    | RW     | IP Interrupt Status Register     | 0=CHAN0_INT_ST 1=CHAN1_INT_ST                                        |
+| s_axi_control | conv_cfg         | 0x58   | 32    | W      | Data signal of conv_cfg          |                                                                      |
+| s_axi_control | conv_k0          | 0x60   | 32    | W      | Data signal of conv_k0           |                                                                      |
+| s_axi_control | conv_k1          | 0x68   | 32    | W      | Data signal of conv_k1           |                                                                      |
+| s_axi_control | conv_k2          | 0x70   | 32    | W      | Data signal of conv_k2           |                                                                      |
+| s_axi_control | cycle_count      | 0x80   | 32    | R      | Data signal of cycle_count       |                                                                      |
+| s_axi_control | cycle_count_ctrl | 0x84   | 32    | R      | Control signal of cycle_count    | 0=cycle_count_ap_vld                                                 |
+| s_axi_control | dst_mem_1        | 0x1c   | 32    | W      | Data signal of dst_mem           |                                                                      |
+| s_axi_control | dst_mem_2        | 0x20   | 32    | W      | Data signal of dst_mem           |                                                                      |
+| s_axi_control | dst_stride       | 0x40   | 32    | W      | Data signal of dst_stride        |                                                                      |
+| s_axi_control | mode             | 0x48   | 32    | W      | Data signal of mode              |                                                                      |
+| s_axi_control | nv_cfg           | 0x78   | 32    | W      | Data signal of nv_cfg            |                                                                      |
+| s_axi_control | sobel_cfg        | 0x50   | 32    | W      | Data signal of sobel_cfg         |                                                                      |
+| s_axi_control | src_h            | 0x30   | 32    | W      | Data signal of src_h             |                                                                      |
+| s_axi_control | src_mem_1        | 0x10   | 32    | W      | Data signal of src_mem           |                                                                      |
+| s_axi_control | src_mem_2        | 0x14   | 32    | W      | Data signal of src_mem           |                                                                      |
+| s_axi_control | src_stride       | 0x38   | 32    | W      | Data signal of src_stride        |                                                                      |
+| s_axi_control | src_w            | 0x28   | 32    | W      | Data signal of src_w             |                                                                      |
++---------------+------------------+--------+-------+--------+----------------------------------+----------------------------------------------------------------------+
+
+* Other Ports
++----------+---------+-----------+----------+
+| Port     | Mode    | Direction | Bitwidth |
++----------+---------+-----------+----------+
+| hw_timer | ap_none | in        | 32       |
++----------+---------+-----------+----------+
+
+* TOP LEVEL CONTROL
++-----------+------------+-----------+
+| Interface | Type       | Ports     |
++-----------+------------+-----------+
+| ap_clk    | clock      | ap_clk    |
+| ap_rst_n  | reset      | ap_rst_n  |
+| interrupt | interrupt  | interrupt |
+| ap_ctrl   | ap_ctrl_hs |           |
++-----------+------------+-----------+
+
+
+================================================================
+== SW I/O Information
+================================================================
+* Top Function Arguments
++-------------+-----------+----------------------+
+| Argument    | Direction | Datatype             |
++-------------+-----------+----------------------+
+| src_mem     | in        | ap_uint<128> const * |
+| dst_mem     | out       | ap_uint<128>*        |
+| src_w       | in        | unsigned int         |
+| src_h       | in        | unsigned int         |
+| src_stride  | in        | unsigned int         |
+| dst_stride  | in        | unsigned int         |
+| mode        | in        | unsigned int         |
+| sobel_cfg   | in        | unsigned int         |
+| conv_cfg    | in        | unsigned int         |
+| conv_k0     | in        | unsigned int         |
+| conv_k1     | in        | unsigned int         |
+| conv_k2     | in        | unsigned int         |
+| nv_cfg      | in        | unsigned int         |
+| hw_timer    | in        | pointer              |
+| cycle_count | out       | unsigned int*        |
++-------------+-----------+----------------------+
+
+* SW-to-HW Mapping
++-------------+----------------+-----------+----------+--------------------------------------------+
+| Argument    | HW Interface   | HW Type   | HW Usage | HW Info                                    |
++-------------+----------------+-----------+----------+--------------------------------------------+
+| src_mem     | m_axi_gmem_in  | interface |          | channel=0                                  |
+| src_mem     | s_axi_control  | register  | offset   | name=src_mem_1 offset=0x10 range=32        |
+| src_mem     | s_axi_control  | register  | offset   | name=src_mem_2 offset=0x14 range=32        |
+| dst_mem     | m_axi_gmem_out | interface |          | channel=0                                  |
+| dst_mem     | s_axi_control  | register  | offset   | name=dst_mem_1 offset=0x1c range=32        |
+| dst_mem     | s_axi_control  | register  | offset   | name=dst_mem_2 offset=0x20 range=32        |
+| src_w       | s_axi_control  | register  |          | name=src_w offset=0x28 range=32            |
+| src_h       | s_axi_control  | register  |          | name=src_h offset=0x30 range=32            |
+| src_stride  | s_axi_control  | register  |          | name=src_stride offset=0x38 range=32       |
+| dst_stride  | s_axi_control  | register  |          | name=dst_stride offset=0x40 range=32       |
+| mode        | s_axi_control  | register  |          | name=mode offset=0x48 range=32             |
+| sobel_cfg   | s_axi_control  | register  |          | name=sobel_cfg offset=0x50 range=32        |
+| conv_cfg    | s_axi_control  | register  |          | name=conv_cfg offset=0x58 range=32         |
+| conv_k0     | s_axi_control  | register  |          | name=conv_k0 offset=0x60 range=32          |
+| conv_k1     | s_axi_control  | register  |          | name=conv_k1 offset=0x68 range=32          |
+| conv_k2     | s_axi_control  | register  |          | name=conv_k2 offset=0x70 range=32          |
+| nv_cfg      | s_axi_control  | register  |          | name=nv_cfg offset=0x78 range=32           |
+| hw_timer    | hw_timer       | port      |          |                                            |
+| cycle_count | s_axi_control  | register  |          | name=cycle_count offset=0x80 range=32      |
+| cycle_count | s_axi_control  | register  |          | name=cycle_count_ctrl offset=0x84 range=32 |
++-------------+----------------+-----------+----------+--------------------------------------------+
+
+
+================================================================
+== M_AXI Burst Information
+================================================================
+ Note: All burst requests might be further partitioned into multiple requests during RTL generation based on max_read_burst_length or max_write_burst_length settings.
+
+* Inferred Burst Summary
++----------------+-----------+----------+-------+------------------+--------------------------------+
+| HW Interface   | Direction | Length   | Width | Loop             | Loop Location                  |
++----------------+-----------+----------+-------+------------------+--------------------------------+
+| m_axi_gmem_in  | read      | 320      | 128   | VITIS_LOOP_50_2  | ocean_drive_filters.cpp:50:30  |
+| m_axi_gmem_in  | read      | variable | 128   | VITIS_LOOP_96_5  | ocean_drive_filters.cpp:96:30  |
+| m_axi_gmem_out | write     | 80       | 128   | VITIS_LOOP_486_3 | ocean_drive_filters.cpp:486:27 |
+| m_axi_gmem_out | write     | 80       | 128   | VITIS_LOOP_490_4 | ocean_drive_filters.cpp:490:27 |
+| m_axi_gmem_out | write     | 80       | 128   | VITIS_LOOP_494_5 | ocean_drive_filters.cpp:494:27 |
+| m_axi_gmem_out | write     | 80       | 128   | VITIS_LOOP_498_6 | ocean_drive_filters.cpp:498:27 |
++----------------+-----------+----------+-------+------------------+--------------------------------+
+
+* All M_AXI Variable Accesses
++----------------+----------+--------------------------------+-----------+--------------+----------+------------------+--------------------------------+------------+----------------------------------------------------------------------------------------------------------+
+| HW Interface   | Variable | Access Location                | Direction | Burst Status | Length   | Loop             | Loop Location                  | Resolution | Problem                                                                                                  |
++----------------+----------+--------------------------------+-----------+--------------+----------+------------------+--------------------------------+------------+----------------------------------------------------------------------------------------------------------+
+| m_axi_gmem_in  | src_mem  | ocean_drive_filters.cpp:55:34  | read      | Widen Fail   |          | VITIS_LOOP_50_2  | ocean_drive_filters.cpp:50:30  | 214-353    | Could not widen since type i128 size is greater than or equal to the max_widen_bitwidth threshold of 128 |
+| m_axi_gmem_in  | src_mem  | ocean_drive_filters.cpp:55:34  | read      | Fail         |          | VITIS_LOOP_45_1  | ocean_drive_filters.cpp:45:26  | 214-229    | Could not analyze pattern                                                                                |
+| m_axi_gmem_in  | src_mem  | ocean_drive_filters.cpp:55:34  | read      | Inferred     | 320      | VITIS_LOOP_50_2  | ocean_drive_filters.cpp:50:30  |            |                                                                                                          |
+| m_axi_gmem_in  | src_mem  | ocean_drive_filters.cpp:98:28  | read      | Widen Fail   |          | VITIS_LOOP_96_5  | ocean_drive_filters.cpp:96:30  | 214-353    | Could not widen since type i128 size is greater than or equal to the max_widen_bitwidth threshold of 128 |
+| m_axi_gmem_in  | src_mem  | ocean_drive_filters.cpp:98:28  | read      | Fail         |          | VITIS_LOOP_92_4  | ocean_drive_filters.cpp:92:26  | 214-229    | Could not analyze pattern                                                                                |
+| m_axi_gmem_in  | src_mem  | ocean_drive_filters.cpp:98:28  | read      | Inferred     | variable | VITIS_LOOP_96_5  | ocean_drive_filters.cpp:96:30  |            |                                                                                                          |
+| m_axi_gmem_out | dst_mem  | ocean_drive_filters.cpp:55:34  | write     | Widen Fail   |          | VITIS_LOOP_486_3 | ocean_drive_filters.cpp:486:27 | 214-353    | Could not widen since type i128 size is greater than or equal to the max_widen_bitwidth threshold of 128 |
+| m_axi_gmem_out | dst_mem  | ocean_drive_filters.cpp:55:34  | write     | Fail         |          | VITIS_LOOP_448_1 | ocean_drive_filters.cpp:448:23 | 214-230    | Stride is incompatible                                                                                   |
+| m_axi_gmem_out | dst_mem  | ocean_drive_filters.cpp:488:32 | write     | Inferred     | 80       | VITIS_LOOP_486_3 | ocean_drive_filters.cpp:486:27 |            |                                                                                                          |
+| m_axi_gmem_out | dst_mem  | ocean_drive_filters.cpp:492:32 | write     | Widen Fail   |          | VITIS_LOOP_490_4 | ocean_drive_filters.cpp:490:27 | 214-353    | Could not widen since type i128 size is greater than or equal to the max_widen_bitwidth threshold of 128 |
+| m_axi_gmem_out | dst_mem  | ocean_drive_filters.cpp:492:32 | write     | Fail         |          | VITIS_LOOP_448_1 | ocean_drive_filters.cpp:448:23 | 214-230    | Stride is incompatible                                                                                   |
+| m_axi_gmem_out | dst_mem  | ocean_drive_filters.cpp:492:32 | write     | Inferred     | 80       | VITIS_LOOP_490_4 | ocean_drive_filters.cpp:490:27 |            |                                                                                                          |
+| m_axi_gmem_out | dst_mem  | ocean_drive_filters.cpp:496:32 | write     | Widen Fail   |          | VITIS_LOOP_494_5 | ocean_drive_filters.cpp:494:27 | 214-353    | Could not widen since type i128 size is greater than or equal to the max_widen_bitwidth threshold of 128 |
+| m_axi_gmem_out | dst_mem  | ocean_drive_filters.cpp:496:32 | write     | Fail         |          | VITIS_LOOP_448_1 | ocean_drive_filters.cpp:448:23 | 214-229    | Could not analyze pattern                                                                                |
+| m_axi_gmem_out | dst_mem  | ocean_drive_filters.cpp:496:32 | write     | Inferred     | 80       | VITIS_LOOP_494_5 | ocean_drive_filters.cpp:494:27 |            |                                                                                                          |
+| m_axi_gmem_out | dst_mem  | ocean_drive_filters.cpp:500:32 | write     | Widen Fail   |          | VITIS_LOOP_498_6 | ocean_drive_filters.cpp:498:27 | 214-353    | Could not widen since type i128 size is greater than or equal to the max_widen_bitwidth threshold of 128 |
+| m_axi_gmem_out | dst_mem  | ocean_drive_filters.cpp:500:32 | write     | Fail         |          | VITIS_LOOP_448_1 | ocean_drive_filters.cpp:448:23 | 214-229    | Could not analyze pattern                                                                                |
+| m_axi_gmem_out | dst_mem  | ocean_drive_filters.cpp:500:32 | write     | Inferred     | 80       | VITIS_LOOP_498_6 | ocean_drive_filters.cpp:498:27 |            |                                                                                                          |
++----------------+----------+--------------------------------+-----------+--------------+----------+------------------+--------------------------------+------------+----------------------------------------------------------------------------------------------------------+
+
+    * Resolution URL: docs.amd.com/access/sources/dita/topic?Doc_Version=2026.2%20English&url=ug1448-hls-guidance&resourceid=XXX-YYY.html (replace XXX-YYY with column value)
+
+================================================================
+== Bind Op Report
+================================================================
++--------------------------------------------------------------------+-----+--------+---------------+------------+------------------------+---------+
+| Name                                                               | DSP | Pragma | Variable      | Op         | Impl                   | Latency |
++--------------------------------------------------------------------+-----+--------+---------------+------------+------------------------+---------+
+| + ocean_drive_filters                                              | 34  |        |               |            |                        |         |
+|   cycle_count                                                      |     |        | sub_ln591     | sub        | fabric                 | 0       |
+|  + run_filter_pipeline                                             | 34  |        |               |            |                        |         |
+|   + stage_read_downscale                                           | 4   |        |               |            |                        |         |
+|     eff_h_fu_236_p3                                                |     |        | eff_h         | select     | auto_sel               | 0       |
+|     select_ln29_1_fu_244_p3                                        |     |        | select_ln29_1 | select     | auto_sel               | 0       |
+|     icmp_ln30_fu_252_p2                                            |     |        | icmp_ln30     | setne      | auto                   | 0       |
+|     icmp_ln30_1_fu_258_p2                                          |     |        | icmp_ln30_1   | setgt      | auto                   | 0       |
+|     and_ln30_fu_264_p2                                             |     |        | and_ln30      | and        | auto                   | 0       |
+|     eff_h_1_fu_270_p3                                              |     |        | eff_h_1       | select     | auto_sel               | 0       |
+|     icmp_ln33_fu_290_p2                                            |     |        | icmp_ln33     | setne      | auto                   | 0       |
+|     select_ln33_fu_296_p3                                          |     |        | select_ln33   | select     | auto_sel               | 0       |
+|     stride_beats_fu_304_p3                                         |     |        | stride_beats  | select     | auto_sel               | 0       |
+|     icmp_ln88_fu_327_p2                                            |     |        | icmp_ln88     | setne      | auto                   | 0       |
+|     icmp_ln88_1_fu_343_p2                                          |     |        | icmp_ln88_1   | setlt      | auto                   | 0       |
+|     and_ln88_fu_349_p2                                             |     |        | and_ln88      | and        | auto                   | 0       |
+|     beats_fu_355_p3                                                |     |        | beats         | select     | auto_sel               | 0       |
+|     grp_fu_203_p2                                                  |     |        | add_ln93      | add        | fabric                 | 0       |
+|     icmp_ln92_fu_383_p2                                            |     |        | icmp_ln92     | seteq      | auto                   | 0       |
+|     y_2_fu_389_p2                                                  |     |        | y_2           | add        | fabric                 | 0       |
+|     icmp_ln93_fu_399_p2                                            |     |        | icmp_ln93     | setlt      | auto                   | 0       |
+|     select_ln93_fu_404_p3                                          |     |        | select_ln93   | select     | auto_sel               | 0       |
+|     sub_ln93_fu_415_p2                                             |     |        | sub_ln93      | sub        | fabric                 | 0       |
+|     sy_fu_420_p3                                                   |     |        | sy            | select     | auto_sel               | 0       |
+|     mul_28ns_11s_32_1_1_U6                                         | 2   |        | row_base      | mul        | auto                   | 0       |
+|     add_ln96_fu_448_p2                                             |     |        | add_ln96      | add        | fabric                 | 0       |
+|     grp_fu_203_p2                                                  |     |        | add_ln46      | add        | fabric                 | 0       |
+|    + stage_read_downscale_Pipeline_VITIS_LOOP_45_1_VITIS_LOOP_50_2 | 2   |        |               |            |                        |         |
+|      icmp_ln45_fu_331_p2                                           |     |        | icmp_ln45     | seteq      | auto                   | 0       |
+|      add_ln45_fu_337_p2                                            |     |        | add_ln45      | add        | fabric                 | 0       |
+|      icmp_ln50_fu_349_p2                                           |     |        | icmp_ln50     | seteq      | auto                   | 0       |
+|      select_ln45_fu_355_p3                                         |     |        | select_ln45   | select     | auto_sel               | 0       |
+|      empty_80_fu_363_p3                                            |     |        | empty_80      | select     | auto_sel               | 0       |
+|      add_ln45_1_fu_371_p2                                          |     |        | add_ln45_1    | add        | fabric                 | 0       |
+|      first_iter_0_fu_377_p2                                        |     |        | first_iter_0  | seteq      | auto                   | 0       |
+|      icmp_ln46_fu_383_p2                                           |     |        | icmp_ln46     | setlt      | auto                   | 0       |
+|      select_ln46_fu_388_p3                                         |     |        | select_ln46   | select     | auto_sel               | 0       |
+|      sub_ln46_fu_399_p2                                            |     |        | sub_ln46      | sub        | fabric                 | 0       |
+|      sy_fu_404_p3                                                  |     |        | sy            | select     | auto_sel               | 0       |
+|      mul_28ns_11s_32_1_1_U3                                        | 2   |        | row_base      | mul        | auto                   | 0       |
+|      add_ln50_fu_464_p2                                            |     |        | add_ln50      | add        | fabric                 | 0       |
+|      icmp_ln70_fu_415_p2                                           |     |        | icmp_ln70     | seteq      | auto                   | 0       |
+|      icmp_ln73_fu_421_p2                                           |     |        | icmp_ln73     | seteq      | auto                   | 0       |
+|      r_4_fu_609_p3                                                 |     |        | r_4           | select     | auto_sel               | 0       |
+|      bl_4_fu_614_p3                                                |     |        | bl_4          | select     | auto_sel               | 0       |
+|      r_fu_630_p3                                                   |     |        | r             | select     | auto_sel               | 0       |
+|      bl_fu_635_p3                                                  |     |        | bl            | select     | auto_sel               | 0       |
+|      r_2_fu_651_p3                                                 |     |        | r_2           | select     | auto_sel               | 0       |
+|      bl_2_fu_656_p3                                                |     |        | bl_2          | select     | auto_sel               | 0       |
+|      r_3_fu_672_p3                                                 |     |        | r_3           | select     | auto_sel               | 0       |
+|      bl_3_fu_677_p3                                                |     |        | bl_3          | select     | auto_sel               | 0       |
+|      add_ln66_fu_686_p2                                            |     |        | add_ln66      | add        | fabric                 | 0       |
+|      add_ln66_1_fu_696_p2                                          |     |        | add_ln66_1    | add        | fabric                 | 0       |
+|      sr_1_fu_706_p2                                                |     |        | sr_1          | add        | fabric                 | 0       |
+|      add_ln67_fu_719_p2                                            |     |        | add_ln67      | add        | fabric                 | 0       |
+|      add_ln68_fu_749_p2                                            |     |        | add_ln68      | add        | fabric                 | 0       |
+|      add_ln68_1_fu_759_p2                                          |     |        | add_ln68_1    | add        | fabric                 | 0       |
+|      sb_1_fu_769_p2                                                |     |        | sb_1          | add        | fabric                 | 0       |
+|      cond8622_fu_779_p3                                            |     |        | cond8622      | select     | auto_sel               | 0       |
+|      cond752021_fu_786_p3                                          |     |        | cond752021    | select     | auto_sel               | 0       |
+|      cond97_fu_793_p3                                              |     |        | cond97        | select     | auto_sel               | 0       |
+|      tot_r_fu_800_p2                                               |     |        | tot_r         | add        | fabric                 | 0       |
+|      tot_g_fu_807_p2                                               |     |        | tot_g         | add        | fabric                 | 0       |
+|      tot_b_fu_814_p2                                               |     |        | tot_b         | add        | fabric                 | 0       |
+|      add_ln50_1_fu_427_p2                                          |     |        | add_ln50_1    | add        | fabric                 | 0       |
+|    + stage_read_downscale_Pipeline_VITIS_LOOP_96_5                 | 0   |        |               |            |                        |         |
+|      icmp_ln96_fu_110_p2                                           |     |        | icmp_ln96     | seteq      | auto                   | 0       |
+|      add_ln96_fu_116_p2                                            |     |        | add_ln96      | add        | fabric                 | 0       |
+|    + stage_read_downscale_Pipeline_VITIS_LOOP_100_6                | 0   |        |               |            |                        |         |
+|      icmp_ln100_fu_100_p2                                          |     |        | icmp_ln100    | seteq      | auto                   | 0       |
+|      x_4_fu_106_p2                                                 |     |        | x_4           | add        | fabric                 | 0       |
+|      partselect_32ns_128ns_7ns_32_1_1_U1                           |     |        | px            | partselect | auto                   | 0       |
+|      out_r_fu_175_p3                                               |     |        | out_r         | select     | auto_sel               | 0       |
+|      out_b_fu_182_p3                                               |     |        | out_b         | select     | auto_sel               | 0       |
+|   + stage_broadcast                                                | 0   |        |               |            |                        |         |
+|     icmp_ln125_fu_92_p2                                            |     |        | icmp_ln125    | seteq      | auto                   | 0       |
+|     i_2_fu_98_p2                                                   |     |        | i_2           | add        | fabric                 | 0       |
+|   + filter_sobel_neon                                              | 3   |        |               |            |                        |         |
+|     icmp_ln151_fu_291_p2                                           |     |        | icmp_ln151    | seteq      | auto                   | 0       |
+|     gain_q4_1_fu_297_p3                                            |     |        | gain_q4_1     | select     | auto_sel               | 0       |
+|     icmp_ln154_fu_369_p2                                           |     |        | icmp_ln154    | seteq      | auto                   | 0       |
+|     add_ln154_fu_375_p2                                            |     |        | add_ln154     | add        | fabric                 | 0       |
+|     icmp_ln155_fu_451_p2                                           |     |        | icmp_ln155    | seteq      | auto                   | 0       |
+|     select_ln154_fu_457_p3                                         |     |        | select_ln154  | select     | auto_sel               | 0       |
+|     empty_95_fu_528_p3                                             |     |        | empty_95      | select     | auto_sel               | 0       |
+|     add_ln154_1_fu_535_p2                                          |     |        | add_ln154_1   | add        | fabric                 | 0       |
+|     icmp_ln162_fu_551_p2                                           |     |        | icmp_ln162    | setne      | auto                   | 0       |
+|     icmp_ln163_fu_557_p2                                           |     |        | icmp_ln163    | seteq      | auto                   | 0       |
+|     icmp_ln172_fu_563_p2                                           |     |        | icmp_ln172    | seteq      | auto                   | 0       |
+|     mac_muladd_8ns_7ns_16s_16_4_1_U14                              | 1   |        | mul_ln13      | mul        | dsp_slice              | 3       |
+|     mac_muladd_8ns_7ns_16s_16_4_1_U14                              | 1   |        | zext_ln13_3   | zext       | dsp_slice              | 3       |
+|     mul_8ns_9ns_16_1_1_U8                                          |     |        | mul_ln13_3    | mul        | auto                   | 0       |
+|     mac_muladd_8ns_5ns_8ns_13_4_1_U15                              | 1   |        | mul_ln13_4    | mul        | dsp_slice              | 3       |
+|     mac_muladd_8ns_7ns_16s_16_4_1_U14                              | 1   |        | add_ln13      | add        | dsp_slice              | 3       |
+|     mac_muladd_8ns_5ns_8ns_13_4_1_U15                              | 1   |        | add_ln13_3    | add        | dsp_slice              | 3       |
+|     y_3_fu_572_p2                                                  |     |        | y_3           | add        | fabric                 | 0       |
+|     top2_fu_588_p3                                                 |     |        | top2          | select     | auto_sel               | 0       |
+|     top1_fu_596_p3                                                 |     |        | top1          | select     | auto_sel               | 0       |
+|     icmp_ln172_1_fu_490_p2                                         |     |        | icmp_ln172_1  | seteq      | auto                   | 0       |
+|     or_ln172_fu_605_p2                                             |     |        | or_ln172      | or         | auto                   | 0       |
+|     out_r_fu_1073_p3                                               |     |        | out_r         | select     | auto_sel               | 0       |
+|     out_g_fu_1083_p3                                               |     |        | out_g         | select     | auto_sel               | 0       |
+|     select_ln175_fu_1093_p3                                        |     |        | select_ln175  | select     | auto_sel               | 0       |
+|     tmp_fu_638_p2                                                  |     |        | tmp           | sub        | fabric                 | 0       |
+|     add_ln177_fu_656_p2                                            |     |        | add_ln177     | add        | fabric                 | 0       |
+|     add_ln178_1_fu_682_p2                                          |     |        | add_ln178_1   | add        | fabric                 | 0       |
+|     gx_fu_688_p2                                                   |     |        | gx            | add        | fabric                 | 0       |
+|     tmp3_fu_706_p2                                                 |     |        | tmp3          | sub        | fabric                 | 0       |
+|     sub_ln179_fu_724_p2                                            |     |        | sub_ln179     | sub        | fabric                 | 0       |
+|     add_ln180_fu_734_p2                                            |     |        | add_ln180     | add        | fabric                 | 0       |
+|     sub_ln181_fu_829_p2                                            |     |        | sub_ln181     | sub        | fabric                 | 0       |
+|     ax_fu_834_p3                                                   |     |        | ax            | select     | auto_sel               | 0       |
+|     sub_ln182_fu_780_p2                                            |     |        | sub_ln182     | sub        | fabric                 | 0       |
+|     ay_fu_786_p3                                                   |     |        | ay            | select     | auto_sel               | 0       |
+|     am_addmul_10ns_10ns_8ns_19_4_1_U16                             | 1   |        | add_ln183     | add        | dsp_slice              | 3       |
+|     am_addmul_10ns_10ns_8ns_19_4_1_U16                             | 1   |        | zext_ln183    | zext       | dsp_slice              | 3       |
+|     am_addmul_10ns_10ns_8ns_19_4_1_U16                             | 1   |        | mul_ln183     | mul        | dsp_slice              | 3       |
+|     icmp_ln184_fu_978_p2                                           |     |        | icmp_ln184    | setlt      | auto                   | 0       |
+|     mag_1_fu_983_p3                                                |     |        | mag_1         | select     | auto_sel               | 0       |
+|     icmp_ln6_fu_1001_p2                                            |     |        | icmp_ln6      | setne      | auto                   | 0       |
+|     e_fu_1011_p3                                                   |     |        | e             | select     | auto_sel               | 0       |
+|     base_b_fu_1022_p2                                              |     |        | base_b        | add        | fabric                 | 0       |
+|     mul_10ns_8ns_18_1_1_U9                                         |     |        | mul_ln192     | mul        | auto                   | 0       |
+|     icmp_ln6_1_fu_869_p2                                           |     |        | icmp_ln6_1    | setne      | auto                   | 0       |
+|     cx_fu_885_p3                                                   |     |        | cx            | select     | auto_sel               | 0       |
+|     mul_10ns_8ns_18_1_1_U10                                        |     |        | mul_ln193     | mul        | auto                   | 0       |
+|     icmp_ln6_2_fu_908_p2                                           |     |        | icmp_ln6_2    | setne      | auto                   | 0       |
+|     cy_fu_924_p3                                                   |     |        | cy            | select     | auto_sel               | 0       |
+|     icmp_ln194_fu_1109_p2                                          |     |        | icmp_ln194    | seteq      | auto                   | 0       |
+|     add_ln199_fu_1120_p2                                           |     |        | add_ln199     | add        | fabric                 | 0       |
+|     add_ln199_1_fu_1125_p2                                         |     |        | add_ln199_1   | add        | fabric                 | 0       |
+|     out_r_2_fu_1222_p8                                             |     |        | out_r_1       | select     | auto_sel               | 0       |
+|     add_ln200_fu_939_p2                                            |     |        | add_ln200     | add        | fabric                 | 0       |
+|     out_g_1_fu_957_p3                                              |     |        | out_g_1       | select     | auto_sel               | 0       |
+|     sub_ln201_fu_1048_p2                                           |     |        | sub_ln201     | sub        | fabric                 | 0       |
+|     add_ln201_fu_1064_p2                                           |     |        | add_ln201     | add        | fabric                 | 0       |
+|     add_ln201_1_fu_1153_p2                                         |     |        | add_ln201_1   | add        | fabric                 | 0       |
+|     icmp_ln6_3_fu_1169_p2                                          |     |        | icmp_ln6_3    | setne      | auto                   | 0       |
+|     out_b_fu_1267_p8                                               |     |        | select_ln6    | select     | auto_sel               | 0       |
+|     or_ln152_fu_1187_p2                                            |     |        | or_ln152      | or         | auto                   | 0       |
+|     xor_ln152_fu_1191_p2                                           |     |        | xor_ln152     | xor        | auto                   | 0       |
+|     xor_ln172_fu_1197_p2                                           |     |        | xor_ln172     | xor        | auto                   | 0       |
+|     and_ln194_fu_1202_p2                                           |     |        | and_ln194     | and        | auto                   | 0       |
+|     and_ln194_1_fu_1208_p2                                         |     |        | and_ln194_1   | and        | auto                   | 0       |
+|     sparsemux_9_3_8_1_1_U11                                        |     |        | out_r_2       | sparsemux  | onehotencoding_realdef | 0       |
+|     sparsemux_9_3_8_1_1_U12                                        |     |        | out_g_2       | sparsemux  | onehotencoding_realdef | 0       |
+|     sparsemux_9_3_8_1_1_U13                                        |     |        | out_b         | sparsemux  | onehotencoding_realdef | 0       |
+|     add_ln155_fu_496_p2                                            |     |        | add_ln155     | add        | fabric                 | 0       |
+|   + filter_thermal_lut                                             | 3   |        |               |            |                        |         |
+|     icmp_ln258_fu_130_p2                                           |     |        | icmp_ln258    | seteq      | auto                   | 0       |
+|     i_4_fu_136_p2                                                  |     |        | i_4           | add        | fabric                 | 0       |
+|     mac_muladd_8ns_7ns_16s_16_4_1_U25                              | 1   |        | mul_ln13      | mul        | dsp_slice              | 3       |
+|     mac_muladd_8ns_7ns_16s_16_4_1_U25                              | 1   |        | zext_ln13_1   | zext       | dsp_slice              | 3       |
+|     mul_8ns_9ns_16_1_1_U24                                         |     |        | mul_ln13_1    | mul        | auto                   | 0       |
+|     mac_muladd_8ns_5ns_8ns_13_4_1_U26                              | 1   |        | mul_ln13_2    | mul        | dsp_slice              | 3       |
+|     mac_muladd_8ns_7ns_16s_16_4_1_U25                              | 1   |        | add_ln13      | add        | dsp_slice              | 3       |
+|     mac_muladd_8ns_5ns_8ns_13_4_1_U26                              | 1   |        | add_ln13_1    | add        | dsp_slice              | 3       |
+|     y_fu_191_p2                                                    |     |        | y             | add        | fabric                 | 0       |
+|     mac_muladd_9ns_8ns_14s_18_4_1_U27                              | 1   |        | mul_ln263     | mul        | dsp_slice              | 3       |
+|     mac_muladd_9ns_8ns_14s_18_4_1_U27                              | 1   |        | zext_ln263_1  | zext       | dsp_slice              | 3       |
+|     mac_muladd_9ns_8ns_14s_18_4_1_U27                              | 1   |        | add_ln263     | add        | dsp_slice              | 3       |
+|     icmp_ln6_fu_226_p2                                             |     |        | icmp_ln6      | seteq      | auto                   | 0       |
+|     xor_ln5_fu_241_p2                                              |     |        | xor_ln5       | xor        | auto                   | 0       |
+|     select_ln5_fu_247_p3                                           |     |        | select_ln5    | select     | auto_sel               | 0       |
+|     or_ln5_fu_255_p2                                               |     |        | or_ln5        | or         | auto                   | 0       |
+|     idx_fu_261_p3                                                  |     |        | idx           | select     | auto_sel               | 0       |
+|   + filter_conv3x3                                                 | 18  |        |               |            |                        |         |
+|     icmp_ln302_fu_371_p2                                           |     |        | icmp_ln302    | seteq      | auto                   | 0       |
+|     offset_2_fu_661_p2                                             |     |        | offset_1      | select     | auto_sel               | 0       |
+|     icmp_ln297_fu_385_p2                                           |     |        | icmp_ln297    | seteq      | auto                   | 0       |
+|     icmp_ln297_1_fu_391_p2                                         |     |        | icmp_ln297_1  | seteq      | auto                   | 0       |
+|     icmp_ln297_2_fu_397_p2                                         |     |        | icmp_ln297_2  | seteq      | auto                   | 0       |
+|     sparsemux_9_3_8_1_1_U30                                        |     |        | kv_8          | sparsemux  | onehotencoding_realdef | 0       |
+|     sparsemux_9_3_8_1_1_x_U31                                      |     |        | kv_7          | sparsemux  | onehotencoding_realdef | 0       |
+|     or_ln297_fu_461_p2                                             |     |        | or_ln297      | or         | auto                   | 0       |
+|     sparsemux_7_2_8_1_1_U32                                        |     |        | kv_6          | sparsemux  | onehotencoding_realdef | 0       |
+|     sparsemux_9_3_8_1_1_x_U33                                      |     |        | kv_5          | sparsemux  | onehotencoding_realdef | 0       |
+|     sparsemux_9_3_8_1_1_U34                                        |     |        | kv_4          | sparsemux  | onehotencoding_realdef | 0       |
+|     sparsemux_7_2_8_1_1_U35                                        |     |        | kv_3          | sparsemux  | onehotencoding_realdef | 0       |
+|     sparsemux_7_2_8_1_1_U36                                        |     |        | kv_2          | sparsemux  | onehotencoding_realdef | 0       |
+|     sparsemux_7_2_8_1_1_U37                                        |     |        | kv_1          | sparsemux  | onehotencoding_realdef | 0       |
+|     sparsemux_9_3_8_1_1_x_U38                                      |     |        | kv            | sparsemux  | onehotencoding_realdef | 0       |
+|     sparsemux_7_2_4_1_1_U39                                        |     |        | rshift_1      | sparsemux  | onehotencoding_realdef | 0       |
+|     or_ln297_1_fu_647_p2                                           |     |        | or_ln297_1    | or         | auto                   | 0       |
+|     sparsemux_7_2_8_1_1_U40                                        |     |        | offset_2      | sparsemux  | onehotencoding_realdef | 0       |
+|     icmp_ln330_fu_773_p2                                           |     |        | icmp_ln330    | seteq      | auto                   | 0       |
+|     add_ln330_fu_779_p2                                            |     |        | add_ln330     | add        | fabric                 | 0       |
+|     icmp_ln331_fu_791_p2                                           |     |        | icmp_ln331    | seteq      | auto                   | 0       |
+|     select_ln330_fu_797_p3                                         |     |        | select_ln330  | select     | auto_sel               | 0       |
+|     empty_96_fu_805_p3                                             |     |        | empty_96      | select     | auto_sel               | 0       |
+|     add_ln330_1_fu_813_p2                                          |     |        | add_ln330_1   | add        | fabric                 | 0       |
+|     icmp_ln338_fu_829_p2                                           |     |        | icmp_ln338    | setne      | auto                   | 0       |
+|     icmp_ln339_fu_835_p2                                           |     |        | icmp_ln339    | seteq      | auto                   | 0       |
+|     icmp_ln348_fu_841_p2                                           |     |        | icmp_ln348    | seteq      | auto                   | 0       |
+|     top2_fu_951_p3                                                 |     |        | top2          | select     | auto_sel               | 0       |
+|     top1_fu_962_p3                                                 |     |        | top1          | select     | auto_sel               | 0       |
+|     icmp_ln348_1_fu_863_p2                                         |     |        | icmp_ln348_1  | seteq      | auto                   | 0       |
+|     or_ln348_fu_869_p2                                             |     |        | or_ln348      | or         | auto                   | 0       |
+|     mac_muladd_8ns_8s_18s_19_4_1_U60                               | 1   |        | mul_ln358     | mul        | dsp_slice              | 3       |
+|     mac_muladd_8ns_8s_18s_19_4_1_U60                               | 1   |        | sext_ln358    | sext       | dsp_slice              | 3       |
+|     mul_8ns_8s_16_1_1_U41                                          |     |        | mul_ln358_1   | mul        | auto                   | 0       |
+|     mac_muladd_8ns_8s_16s_17_4_1_U51                               | 1   |        | mul_ln358_2   | mul        | dsp_slice              | 3       |
+|     mac_muladd_8ns_8s_16s_17_4_1_U51                               | 1   |        | sext_ln358_2  | sext       | dsp_slice              | 3       |
+|     mul_8ns_8s_16_1_1_U42                                          |     |        | mul_ln358_3   | mul        | auto                   | 0       |
+|     mac_muladd_8ns_8s_19s_20_4_1_U66                               | 1   |        | mul_ln358_4   | mul        | dsp_slice              | 3       |
+|     mac_muladd_8ns_8s_19s_20_4_1_U66                               | 1   |        | sext_ln358_4  | sext       | dsp_slice              | 3       |
+|     mul_8ns_8s_16_1_1_U43                                          |     |        | mul_ln358_5   | mul        | auto                   | 0       |
+|     mac_muladd_8ns_8s_16s_17_4_1_U52                               | 1   |        | mul_ln358_6   | mul        | dsp_slice              | 3       |
+|     mac_muladd_8ns_8s_16s_17_4_1_U52                               | 1   |        | sext_ln358_6  | sext       | dsp_slice              | 3       |
+|     mac_muladd_8ns_8s_16s_17_4_1_U53                               | 1   |        | mul_ln358_7   | mul        | dsp_slice              | 3       |
+|     mac_muladd_8ns_8s_16s_17_4_1_U53                               | 1   |        | sext_ln358_7  | sext       | dsp_slice              | 3       |
+|     mac_muladd_8ns_8s_17s_18_4_1_U61                               | 1   |        | mul_ln358_8   | mul        | dsp_slice              | 3       |
+|     mac_muladd_8ns_8s_17s_18_4_1_U61                               | 1   |        | sext_ln358_8  | sext       | dsp_slice              | 3       |
+|     mac_muladd_8ns_8s_16s_17_4_1_U51                               | 1   |        | add_ln358     | add        | dsp_slice              | 3       |
+|     mac_muladd_8ns_8s_16s_17_4_1_U52                               | 1   |        | add_ln358_1   | add        | dsp_slice              | 3       |
+|     add_ln358_2_fu_1367_p2                                         |     |        | add_ln358_2   | add        | fabric                 | 0       |
+|     mac_muladd_8ns_8s_18s_19_4_1_U60                               | 1   |        | add_ln358_3   | add        | dsp_slice              | 3       |
+|     mac_muladd_8ns_8s_16s_17_4_1_U53                               | 1   |        | add_ln358_4   | add        | dsp_slice              | 3       |
+|     mac_muladd_8ns_8s_17s_18_4_1_U61                               | 1   |        | add_ln358_5   | add        | dsp_slice              | 3       |
+|     add_ln358_6_fu_1421_p2                                         |     |        | add_ln358_6   | add        | fabric                 | 0       |
+|     mac_muladd_8ns_8s_19s_20_4_1_U66                               | 1   |        | sr            | add        | dsp_slice              | 3       |
+|     mac_muladd_8ns_8s_18s_19_4_1_U62                               | 1   |        | mul_ln359     | mul        | dsp_slice              | 3       |
+|     mac_muladd_8ns_8s_18s_19_4_1_U62                               | 1   |        | sext_ln359    | sext       | dsp_slice              | 3       |
+|     mul_8ns_8s_16_1_1_U44                                          |     |        | mul_ln359_1   | mul        | auto                   | 0       |
+|     mac_muladd_8ns_8s_16s_17_4_1_U54                               | 1   |        | mul_ln359_2   | mul        | dsp_slice              | 3       |
+|     mac_muladd_8ns_8s_16s_17_4_1_U54                               | 1   |        | sext_ln359_2  | sext       | dsp_slice              | 3       |
+|     mul_8ns_8s_16_1_1_U45                                          |     |        | mul_ln359_3   | mul        | auto                   | 0       |
+|     mac_muladd_8ns_8s_19s_20_4_1_U67                               | 1   |        | mul_ln359_4   | mul        | dsp_slice              | 3       |
+|     mac_muladd_8ns_8s_19s_20_4_1_U67                               | 1   |        | sext_ln359_4  | sext       | dsp_slice              | 3       |
+|     mul_8ns_8s_16_1_1_U46                                          |     |        | mul_ln359_5   | mul        | auto                   | 0       |
+|     mac_muladd_8ns_8s_16s_17_4_1_U55                               | 1   |        | mul_ln359_6   | mul        | dsp_slice              | 3       |
+|     mac_muladd_8ns_8s_16s_17_4_1_U55                               | 1   |        | sext_ln359_6  | sext       | dsp_slice              | 3       |
+|     mac_muladd_8ns_8s_16s_17_4_1_U56                               | 1   |        | mul_ln359_7   | mul        | dsp_slice              | 3       |
+|     mac_muladd_8ns_8s_16s_17_4_1_U56                               | 1   |        | sext_ln359_7  | sext       | dsp_slice              | 3       |
+|     mac_muladd_8ns_8s_17s_18_4_1_U63                               | 1   |        | mul_ln359_8   | mul        | dsp_slice              | 3       |
+|     mac_muladd_8ns_8s_17s_18_4_1_U63                               | 1   |        | sext_ln359_8  | sext       | dsp_slice              | 3       |
+|     mac_muladd_8ns_8s_16s_17_4_1_U54                               | 1   |        | add_ln359     | add        | dsp_slice              | 3       |
+|     mac_muladd_8ns_8s_16s_17_4_1_U55                               | 1   |        | add_ln359_1   | add        | dsp_slice              | 3       |
+|     add_ln359_2_fu_1386_p2                                         |     |        | add_ln359_2   | add        | fabric                 | 0       |
+|     mac_muladd_8ns_8s_18s_19_4_1_U62                               | 1   |        | add_ln359_3   | add        | dsp_slice              | 3       |
+|     mac_muladd_8ns_8s_16s_17_4_1_U56                               | 1   |        | add_ln359_4   | add        | dsp_slice              | 3       |
+|     mac_muladd_8ns_8s_17s_18_4_1_U63                               | 1   |        | add_ln359_5   | add        | dsp_slice              | 3       |
+|     add_ln359_6_fu_1433_p2                                         |     |        | add_ln359_6   | add        | fabric                 | 0       |
+|     mac_muladd_8ns_8s_19s_20_4_1_U67                               | 1   |        | sg            | add        | dsp_slice              | 3       |
+|     mac_muladd_8ns_8s_18s_19_4_1_U64                               | 1   |        | mul_ln360     | mul        | dsp_slice              | 3       |
+|     mac_muladd_8ns_8s_18s_19_4_1_U64                               | 1   |        | sext_ln360    | sext       | dsp_slice              | 3       |
+|     mul_8ns_8s_16_1_1_U47                                          |     |        | mul_ln360_1   | mul        | auto                   | 0       |
+|     mac_muladd_8ns_8s_16s_17_4_1_U57                               | 1   |        | mul_ln360_2   | mul        | dsp_slice              | 3       |
+|     mac_muladd_8ns_8s_16s_17_4_1_U57                               | 1   |        | sext_ln360_2  | sext       | dsp_slice              | 3       |
+|     mul_8ns_8s_16_1_1_U48                                          |     |        | mul_ln360_3   | mul        | auto                   | 0       |
+|     mac_muladd_8ns_8s_19s_20_4_1_U68                               | 1   |        | mul_ln360_4   | mul        | dsp_slice              | 3       |
+|     mac_muladd_8ns_8s_19s_20_4_1_U68                               | 1   |        | sext_ln360_4  | sext       | dsp_slice              | 3       |
+|     mul_8ns_8s_16_1_1_U49                                          |     |        | mul_ln360_5   | mul        | auto                   | 0       |
+|     mac_muladd_8ns_8s_16s_17_4_1_U58                               | 1   |        | mul_ln360_6   | mul        | dsp_slice              | 3       |
+|     mac_muladd_8ns_8s_16s_17_4_1_U58                               | 1   |        | sext_ln360_6  | sext       | dsp_slice              | 3       |
+|     mac_muladd_8ns_8s_16s_17_4_1_U59                               | 1   |        | mul_ln360_7   | mul        | dsp_slice              | 3       |
+|     mac_muladd_8ns_8s_16s_17_4_1_U59                               | 1   |        | sext_ln360_7  | sext       | dsp_slice              | 3       |
+|     mac_muladd_8ns_8s_17s_18_4_1_U65                               | 1   |        | mul_ln360_8   | mul        | dsp_slice              | 3       |
+|     mac_muladd_8ns_8s_17s_18_4_1_U65                               | 1   |        | sext_ln360_8  | sext       | dsp_slice              | 3       |
+|     mac_muladd_8ns_8s_16s_17_4_1_U57                               | 1   |        | add_ln360     | add        | dsp_slice              | 3       |
+|     mac_muladd_8ns_8s_16s_17_4_1_U58                               | 1   |        | add_ln360_1   | add        | dsp_slice              | 3       |
+|     add_ln360_2_fu_1405_p2                                         |     |        | add_ln360_2   | add        | fabric                 | 0       |
+|     mac_muladd_8ns_8s_18s_19_4_1_U64                               | 1   |        | add_ln360_3   | add        | dsp_slice              | 3       |
+|     mac_muladd_8ns_8s_16s_17_4_1_U59                               | 1   |        | add_ln360_4   | add        | dsp_slice              | 3       |
+|     mac_muladd_8ns_8s_17s_18_4_1_U65                               | 1   |        | add_ln360_5   | add        | dsp_slice              | 3       |
+|     add_ln360_6_fu_1445_p2                                         |     |        | add_ln360_6   | add        | fabric                 | 0       |
+|     mac_muladd_8ns_8s_19s_20_4_1_U68                               | 1   |        | sb            | add        | dsp_slice              | 3       |
+|     ashr_ln363_fu_1454_p2                                          |     |        | ashr_ln363    | ashr       | auto_pipe              | 0       |
+|     add_ln363_fu_1458_p2                                           |     |        | add_ln363     | add        | fabric                 | 0       |
+|     icmp_ln6_fu_1481_p2                                            |     |        | icmp_ln6      | setgt      | auto                   | 0       |
+|     xor_ln5_fu_1491_p2                                             |     |        | xor_ln5       | xor        | auto                   | 0       |
+|     select_ln5_fu_1497_p3                                          |     |        | select_ln5    | select     | auto_sel               | 0       |
+|     or_ln5_fu_1505_p2                                              |     |        | or_ln5        | or         | auto                   | 0       |
+|     out_r_fu_1511_p3                                               |     |        | out_r         | select     | auto_sel               | 0       |
+|     ashr_ln364_fu_1519_p2                                          |     |        | ashr_ln364    | ashr       | auto_pipe              | 0       |
+|     add_ln364_fu_1523_p2                                           |     |        | add_ln364     | add        | fabric                 | 0       |
+|     icmp_ln6_4_fu_1546_p2                                          |     |        | icmp_ln6_4    | setgt      | auto                   | 0       |
+|     xor_ln5_1_fu_1556_p2                                           |     |        | xor_ln5_1     | xor        | auto                   | 0       |
+|     select_ln5_3_fu_1562_p3                                        |     |        | select_ln5_3  | select     | auto_sel               | 0       |
+|     or_ln5_1_fu_1570_p2                                            |     |        | or_ln5_1      | or         | auto                   | 0       |
+|     out_g_fu_1576_p3                                               |     |        | out_g         | select     | auto_sel               | 0       |
+|     ashr_ln365_fu_1584_p2                                          |     |        | ashr_ln365    | ashr       | auto_pipe              | 0       |
+|     add_ln365_fu_1588_p2                                           |     |        | add_ln365     | add        | fabric                 | 0       |
+|     icmp_ln6_5_fu_1611_p2                                          |     |        | icmp_ln6_5    | setgt      | auto                   | 0       |
+|     out_b_fu_1659_p6                                               |     |        | select_ln6    | select     | auto_sel               | 0       |
+|     out_r_3_fu_1629_p3                                             |     |        | out_r_3       | select     | auto_sel               | 0       |
+|     out_g_3_fu_1635_p3                                             |     |        | out_g_3       | select     | auto_sel               | 0       |
+|     xor_ln348_fu_1641_p2                                           |     |        | xor_ln348     | xor        | auto                   | 0       |
+|     and_ln5_fu_1646_p2                                             |     |        | and_ln5       | and        | auto                   | 0       |
+|     sparsemux_7_2_8_1_1_U50                                        |     |        | out_b         | sparsemux  | onehotencoding_realdef | 0       |
+|     add_ln331_fu_875_p2                                            |     |        | add_ln331     | add        | fabric                 | 0       |
+|   + filter_nightvision_retro                                       | 2   |        |               |            |                        |         |
+|     synth_mode_fu_211_p2                                           |     |        | synth_mode    | xor        | auto                   | 0       |
+|     icmp_ln381_fu_217_p2                                           |     |        | icmp_ln381    | seteq      | auto                   | 0       |
+|     qshift_1_fu_223_p3                                             |     |        | qshift_1      | select     | auto_sel               | 0       |
+|     qmask_fu_235_p2                                                |     |        | qmask         | shl        | auto_pipe              | 0       |
+|     xor_ln389_fu_245_p2                                            |     |        | xor_ln389     | xor        | auto                   | 0       |
+|     icmp_ln384_fu_269_p2                                           |     |        | icmp_ln384    | seteq      | auto                   | 0       |
+|     add_ln384_fu_275_p2                                            |     |        | add_ln384     | add        | fabric                 | 0       |
+|     icmp_ln385_fu_421_p2                                           |     |        | icmp_ln385    | seteq      | auto                   | 0       |
+|     select_ln384_fu_427_p3                                         |     |        | select_ln384  | select     | auto_sel               | 0       |
+|     empty_fu_435_p3                                                |     |        | empty         | select     | auto_sel               | 0       |
+|     add_ln384_1_fu_443_p2                                          |     |        | add_ln384_1   | add        | fabric                 | 0       |
+|     dy_fu_453_p2                                                   |     |        | dy            | add        | fabric                 | 0       |
+|     icmp_ln403_fu_459_p2                                           |     |        | icmp_ln403    | seteq      | auto                   | 0       |
+|     icmp_ln404_fu_475_p2                                           |     |        | icmp_ln404    | setgt      | auto                   | 0       |
+|     icmp_ln404_1_fu_481_p2                                         |     |        | icmp_ln404_1  | setlt      | auto                   | 0       |
+|     scan_scale_fu_822_p3                                           |     |        | scan_scale    | select     | auto_sel               | 0       |
+|     add_ln404_fu_487_p2                                            |     |        | add_ln404     | add        | fabric                 | 0       |
+|     and_ln404_fu_493_p2                                            |     |        | and_ln404     | and        | auto                   | 0       |
+|     icmp_ln404_2_fu_499_p2                                         |     |        | icmp_ln404_2  | setlt      | auto                   | 0       |
+|     or_ln404_fu_505_p2                                             |     |        | or_ln404      | or         | auto                   | 0       |
+|     mac_muladd_8ns_7ns_16s_16_4_1_U88                              | 1   |        | mul_ln13      | mul        | dsp_slice              | 3       |
+|     mac_muladd_8ns_7ns_16s_16_4_1_U88                              | 1   |        | zext_ln13_7   | zext       | dsp_slice              | 3       |
+|     mul_8ns_9ns_16_1_1_U80                                         |     |        | mul_ln13_5    | mul        | auto                   | 0       |
+|     mac_muladd_8ns_5ns_8ns_13_4_1_U89                              | 1   |        | mul_ln13_6    | mul        | dsp_slice              | 3       |
+|     mac_muladd_8ns_7ns_16s_16_4_1_U88                              | 1   |        | add_ln13      | add        | dsp_slice              | 3       |
+|     mac_muladd_8ns_5ns_8ns_13_4_1_U89                              | 1   |        | add_ln13_5    | add        | dsp_slice              | 3       |
+|     y_4_fu_330_p2                                                  |     |        | y_4           | add        | fabric                 | 0       |
+|     mul_8ns_9ns_16_1_1_U81                                         |     |        | mul_ln394     | mul        | auto                   | 0       |
+|     gain_y_fu_530_p2                                               |     |        | gain_y        | add        | fabric                 | 0       |
+|     amp_fu_548_p3                                                  |     |        | amp           | select     | auto_sel               | 0       |
+|     add_ln398_fu_586_p2                                            |     |        | add_ln398     | add        | fabric                 | 0       |
+|     dx_fu_606_p2                                                   |     |        | dx            | add        | fabric                 | 0       |
+|     qr_fu_345_p2                                                   |     |        | qr            | and        | auto                   | 0       |
+|     qg_fu_349_p2                                                   |     |        | qg            | and        | auto                   | 0       |
+|     qb_fu_353_p2                                                   |     |        | qb            | and        | auto                   | 0       |
+|     add_ln418_fu_375_p2                                            |     |        | add_ln418     | add        | fabric                 | 0       |
+|     conv103_pn_in_fu_747_p2                                        |     |        | cr            | select     | auto_sel               | 0       |
+|     cg_fu_409_p2                                                   |     |        | cg            | add        | fabric                 | 0       |
+|     add_ln420_fu_633_p2                                            |     |        | add_ln420     | add        | fabric                 | 0       |
+|     conv117_pn_in_fu_786_p2                                        |     |        | cb            | select     | auto_sel               | 0       |
+|     icmp_ln403_1_fu_659_p2                                         |     |        | icmp_ln403_1  | setgt      | auto                   | 0       |
+|     icmp_ln403_2_fu_665_p2                                         |     |        | icmp_ln403_2  | setlt      | auto                   | 0       |
+|     and_ln403_fu_671_p2                                            |     |        | and_ln403     | and        | auto                   | 0       |
+|     icmp_ln403_3_fu_687_p2                                         |     |        | icmp_ln403_3  | setgt      | auto                   | 0       |
+|     icmp_ln403_4_fu_693_p2                                         |     |        | icmp_ln403_4  | setlt      | auto                   | 0       |
+|     and_ln403_1_fu_699_p2                                          |     |        | and_ln403_1   | and        | auto                   | 0       |
+|     icmp_ln404_3_fu_705_p2                                         |     |        | icmp_ln404_3  | seteq      | auto                   | 0       |
+|     and_ln404_1_fu_711_p2                                          |     |        | and_ln404_1   | and        | auto                   | 0       |
+|     or_ln403_fu_717_p2                                             |     |        | or_ln403      | or         | auto                   | 0       |
+|     and_ln403_2_fu_723_p2                                          |     |        | and_ln403_2   | and        | auto                   | 0       |
+|     or_ln404_1_fu_729_p2                                           |     |        | or_ln404_1    | or         | auto                   | 0       |
+|     and_ln404_2_fu_735_p2                                          |     |        | and_ln404_2   | and        | auto                   | 0       |
+|     sparsemux_7_2_8_1_1_U82                                        |     |        | conv103_pn_in | sparsemux  | onehotencoding_realdef | 0       |
+|     sparsemux_7_2_8_1_1_U83                                        |     |        | conv110_pn_in | sparsemux  | onehotencoding_realdef | 0       |
+|     sparsemux_7_2_8_1_1_U84                                        |     |        | conv117_pn_in | sparsemux  | onehotencoding_realdef | 0       |
+|     mul_8ns_8ns_16_1_1_U85                                         |     |        | mul_ln412     | mul        | auto                   | 0       |
+|     mul_8ns_8ns_16_1_1_U86                                         |     |        | mul_ln411     | mul        | auto                   | 0       |
+|     mul_8ns_8ns_16_1_1_U87                                         |     |        | mul_ln410     | mul        | auto                   | 0       |
+|     x_5_fu_806_p2                                                  |     |        | x_5           | add        | fabric                 | 0       |
+|   + stage_tile_writer                                              | 4   |        |               |            |                        |         |
+|     select_ln441_fu_230_p3                                         |     |        | select_ln441  | select     | auto_sel               | 0       |
+|     icmp_ln441_fu_248_p2                                           |     |        | icmp_ln441    | setne      | auto                   | 0       |
+|     dst_beats_fu_254_p3                                            |     |        | dst_beats     | select     | auto_sel               | 0       |
+|     icmp_ln448_fu_274_p2                                           |     |        | icmp_ln448    | seteq      | auto                   | 0       |
+|     add_ln448_fu_280_p2                                            |     |        | add_ln448     | add        | fabric                 | 0       |
+|     mul_28ns_8ns_32_1_1_U96                                        | 2   |        | base0         | mul        | auto                   | 0       |
+|     add_ln450_fu_310_p2                                            |     |        | add_ln450     | add        | fabric                 | 0       |
+|     add_ln450_1_fu_346_p2                                          |     |        | add_ln450_1   | add        | fabric                 | 0       |
+|     add_ln450_2_fu_363_p2                                          |     |        | add_ln450_2   | add        | fabric                 | 0       |
+|     add_ln482_fu_325_p2                                            |     |        | add_ln482     | add        | fabric                 | 0       |
+|     mul_28ns_9ns_32_1_1_U97                                        | 2   |        | mul_ln482     | mul        | auto                   | 0       |
+|     add_ln481_fu_378_p2                                            |     |        | add_ln481     | add        | fabric                 | 0       |
+|     select_ln481_fu_383_p3                                         |     |        | select_ln481  | select     | auto_sel               | 0       |
+|     add_ln494_fu_401_p2                                            |     |        | add_ln494     | add        | fabric                 | 0       |
+|     add_ln484_fu_416_p2                                            |     |        | add_ln484     | add        | fabric                 | 0       |
+|     add_ln483_fu_421_p2                                            |     |        | add_ln483     | add        | fabric                 | 0       |
+|     select_ln483_fu_426_p3                                         |     |        | select_ln483  | select     | auto_sel               | 0       |
+|     add_ln498_fu_445_p2                                            |     |        | add_ln498     | add        | fabric                 | 0       |
+|    + stage_tile_writer_Pipeline_VITIS_LOOP_450_2                   | 0   |        |               |            |                        |         |
+|      icmp_ln450_fu_192_p2                                          |     |        | icmp_ln450    | seteq      | auto                   | 0       |
+|      x_2_fu_198_p2                                                 |     |        | x_2           | add        | fabric                 | 0       |
+|      partset_128ns_128ns_32s_7ns_128_1_1_U91                       |     |        | w0_1          | partset    | auto                   | 0       |
+|      partset_128ns_128ns_32s_7ns_128_1_1_U92                       |     |        | w1_1          | partset    | auto                   | 0       |
+|      partset_128ns_128ns_32s_7ns_128_1_1_U93                       |     |        | w2_1          | partset    | auto                   | 0       |
+|      partset_128ns_128ns_32s_7ns_128_1_1_U94                       |     |        | w3_1          | partset    | auto                   | 0       |
+|      icmp_ln470_fu_324_p2                                          |     |        | icmp_ln470    | seteq      | auto                   | 0       |
+|    + stage_tile_writer_Pipeline_VITIS_LOOP_486_3                   | 0   |        |               |            |                        |         |
+|      icmp_ln486_fu_97_p2                                           |     |        | icmp_ln486    | seteq      | auto                   | 0       |
+|      add_ln486_fu_103_p2                                           |     |        | add_ln486     | add        | fabric                 | 0       |
+|    + stage_tile_writer_Pipeline_VITIS_LOOP_490_4                   | 0   |        |               |            |                        |         |
+|      icmp_ln490_fu_97_p2                                           |     |        | icmp_ln490    | seteq      | auto                   | 0       |
+|      add_ln490_fu_103_p2                                           |     |        | add_ln490     | add        | fabric                 | 0       |
+|    + stage_tile_writer_Pipeline_VITIS_LOOP_494_5                   | 0   |        |               |            |                        |         |
+|      icmp_ln494_fu_97_p2                                           |     |        | icmp_ln494    | seteq      | auto                   | 0       |
+|      add_ln494_fu_103_p2                                           |     |        | add_ln494     | add        | fabric                 | 0       |
+|    + stage_tile_writer_Pipeline_VITIS_LOOP_498_6                   | 0   |        |               |            |                        |         |
+|      icmp_ln498_fu_97_p2                                           |     |        | icmp_ln498    | seteq      | auto                   | 0       |
+|      add_ln498_fu_103_p2                                           |     |        | add_ln498     | add        | fabric                 | 0       |
++--------------------------------------------------------------------+-----+--------+---------------+------------+------------------------+---------+
+
+
+================================================================
+== Storage Report
+================================================================
++--------------------------------------------------------------------+---------------+-----------+------+------+--------+--------+----------+--------+---------+------------------+
+| Name                                                               | Usage         | Type      | BRAM | URAM | CE_REG | Pragma | Variable | Impl   | Latency | Bitwidth, Depth, |
+|                                                                    |               |           |      |      |        |        |          |        |         | Banks            |
++--------------------------------------------------------------------+---------------+-----------+------+------+--------+--------+----------+--------+---------+------------------+
+| + ocean_drive_filters                                              |               |           | 41   | 0    |        |        |          |        |         |                  |
+|   control_s_axi_U                                                  | interface     | s_axilite |      |      |        |        |          |        |         |                  |
+|   gmem_in_m_axi_U                                                  | interface     | m_axi     | 8    |      |        |        |          |        |         |                  |
+|   gmem_out_m_axi_U                                                 | interface     | m_axi     | 8    |      |        |        |          |        |         |                  |
+|  + run_filter_pipeline                                             |               |           | 25   | 0    |        |        |          |        |         |                  |
+|    s_base_U                                                        | fifo channel  | stream    |      |      | N      |        | s_base   | srl    | 0       | 24, 32, 1        |
+|    s_in0_U                                                         | fifo channel  | stream    |      |      | N      |        | s_in0    | srl    | 0       | 24, 16, 1        |
+|    s_in1_U                                                         | fifo channel  | stream    |      |      | N      |        | s_in1    | srl    | 0       | 24, 16, 1        |
+|    s_in2_U                                                         | fifo channel  | stream    |      |      | N      |        | s_in2    | srl    | 0       | 24, 16, 1        |
+|    s_in3_U                                                         | fifo channel  | stream    |      |      | N      |        | s_in3    | srl    | 0       | 24, 16, 1        |
+|    s_out0_U                                                        | fifo channel  | stream    |      |      | N      |        | s_out0   | srl    | 0       | 24, 16, 1        |
+|    s_out1_U                                                        | fifo channel  | stream    |      |      | N      |        | s_out1   | srl    | 0       | 24, 16, 1        |
+|    s_out2_U                                                        | fifo channel  | stream    |      |      | N      |        | s_out2   | srl    | 0       | 24, 16, 1        |
+|    s_out3_U                                                        | fifo channel  | stream    |      |      | N      |        | s_out3   | srl    | 0       | 24, 16, 1        |
+|   + stage_read_downscale                                           |               |           | 4    | 0    |        |        |          |        |         |                  |
+|     row_buf_U                                                      | ram_1p array  |           | 4    |      | N      |        | row_buf  | auto   | 1       | 128, 80, 1       |
+|    + stage_read_downscale_Pipeline_VITIS_LOOP_45_1_VITIS_LOOP_50_2 |               |           | 0    | 0    |        |        |          |        |         |                  |
+|      acc_b_U                                                       | ram_s2p array |           |      |      | N      | yes    | acc_b    | lutram | 1       | 16, 320, 1       |
+|      acc_g_U                                                       | ram_s2p array |           |      |      | N      | yes    | acc_g    | lutram | 1       | 16, 320, 1       |
+|      acc_r_U                                                       | ram_s2p array |           |      |      | N      | yes    | acc_r    | lutram | 1       | 16, 320, 1       |
+|   + filter_sobel_neon                                              |               |           | 2    | 0    |        |        |          |        |         |                  |
+|     line0_U                                                        | ram_s2p array |           | 1    |      | N      | yes    | line0    | bram   | 1       | 8, 320, 1        |
+|     line1_U                                                        | ram_s2p array |           | 1    |      | N      | yes    | line1    | bram   | 1       | 8, 320, 1        |
+|   + filter_thermal_lut                                             |               |           | 1    | 0    |        |        |          |        |         |                  |
+|     lut_U                                                          | ram_1p        |           | 1    |      | N      | pragma | lut      | bram   | 1       | 24, 256, 1       |
+|   + filter_conv3x3                                                 |               |           | 2    | 0    |        |        |          |        |         |                  |
+|     line0_U                                                        | ram_s2p array |           | 1    |      | N      | yes    | line0    | bram   | 1       | 24, 320, 1       |
+|     line1_U                                                        | ram_s2p array |           | 1    |      | N      | yes    | line1    | bram   | 1       | 24, 320, 1       |
+|   + stage_tile_writer                                              |               |           | 16   | 0    |        |        |          |        |         |                  |
+|     row0_U                                                         | ram_1p array  |           | 4    |      | N      |        | row0     | auto   | 1       | 128, 80, 1       |
+|     row1_U                                                         | ram_1p array  |           | 4    |      | N      |        | row1     | auto   | 1       | 128, 80, 1       |
+|     row2_U                                                         | ram_1p array  |           | 4    |      | N      |        | row2     | auto   | 1       | 128, 80, 1       |
+|     row3_U                                                         | ram_1p array  |           | 4    |      | N      |        | row3     | auto   | 1       | 128, 80, 1       |
++--------------------------------------------------------------------+---------------+-----------+------+------+--------+--------+----------+--------+---------+------------------+
+
+
+================================================================
+== Pragma Report
+================================================================
+* Ignored Pragmas
++-----------------+---------------------------+------------------------------------------------------+---------------------------------------------------------------------------------------------------------+
+| Type            | Options                   | Location                                             | Messages                                                                                                |
++-----------------+---------------------------+------------------------------------------------------+---------------------------------------------------------------------------------------------------------+
+| PIPELINE        | ii=1                      | in filter_thermal_lut (ocean_drive_filters.cpp:254)  | Not implemented                                                                                         |
+| ARRAY_PARTITION | variable=k complete dim=1 | in filter_conv3x3 (ocean_drive_filters.cpp:296)      | Ignoring array_partition pragma/directive on variable 'k' because the variable is dead code (not used). |
+|                 |                           |                                                      | Not implemented                                                                                         |
+| PIPELINE        | ii=1                      | in stage_tile_writer (ocean_drive_filters.cpp:451)   | Not implemented                                                                                         |
+| PIPELINE        | ii=1                      | in stage_tile_writer (ocean_drive_filters.cpp:487)   | Not implemented                                                                                         |
+| PIPELINE        | ii=1                      | in stage_tile_writer (ocean_drive_filters.cpp:491)   | Not implemented                                                                                         |
+| PIPELINE        | ii=1                      | in stage_tile_writer (ocean_drive_filters.cpp:495)   | Not implemented                                                                                         |
+| PIPELINE        | ii=1                      | in stage_tile_writer (ocean_drive_filters.cpp:499)   | Not implemented                                                                                         |
+| INTERFACE       | ap_none port=hw_timer     | in ocean_drive_filters (ocean_drive_filters.cpp:582) | Not implemented                                                                                         |
++-----------------+---------------------------+------------------------------------------------------+---------------------------------------------------------------------------------------------------------+
+
+* Inferred Pragmas
++----------------+------------------------------------+------------------------------------------------------------------------------------------------------------------+--------------------------------------+
+| Type           | Options                            | Location                                                                                                         | Inferred From                        |
++----------------+------------------------------------+------------------------------------------------------------------------------------------------------------------+--------------------------------------+
+| LOOP_FLATTEN   |                                    | loop VITIS_LOOP_50_2 (ocean_drive_filters.cpp:50:30) in stage_read_downscale (ocean_drive_filters.cpp:50)        | pipeline ocean_drive_filters.cpp:51  |
+| LOOP_FLATTEN   |                                    | loop VITIS_LOOP_155_2 (ocean_drive_filters.cpp:155:27) in filter_sobel_neon (ocean_drive_filters.cpp:155)        | pipeline ocean_drive_filters.cpp:156 |
+| LOOP_FLATTEN   |                                    | loop VITIS_LOOP_331_2 (ocean_drive_filters.cpp:331:27) in filter_conv3x3 (ocean_drive_filters.cpp:331)           | pipeline ocean_drive_filters.cpp:332 |
+| LOOP_FLATTEN   |                                    | loop VITIS_LOOP_385_2 (ocean_drive_filters.cpp:385:27) in filter_nightvision_retro (ocean_drive_filters.cpp:385) | pipeline ocean_drive_filters.cpp:386 |
+| LOOP_TRIPCOUNT | min=4 max=4 avg=4                  | loop VITIS_LOOP_57_3 (ocean_drive_filters.cpp:57:34) in stage_read_downscale (ocean_drive_filters.cpp:57)        | loop tripcount auto inferring        |
+| LOOP_TRIPCOUNT | min=320 max=320 avg=320            | loop VITIS_LOOP_50_2 (ocean_drive_filters.cpp:50:30) in stage_read_downscale (ocean_drive_filters.cpp:50)        | loop tripcount auto inferring        |
+| LOOP_TRIPCOUNT | min=720 max=720 avg=720            | loop VITIS_LOOP_45_1 (ocean_drive_filters.cpp:45:26) in stage_read_downscale (ocean_drive_filters.cpp:45)        | loop tripcount auto inferring        |
+| LOOP_TRIPCOUNT | min=0 max=1073741823 avg=536870911 | loop VITIS_LOOP_96_5 (ocean_drive_filters.cpp:96:30) in stage_read_downscale (ocean_drive_filters.cpp:96)        | loop tripcount auto inferring        |
+| LOOP_TRIPCOUNT | min=320 max=320 avg=320            | loop VITIS_LOOP_100_6 (ocean_drive_filters.cpp:100:31) in stage_read_downscale (ocean_drive_filters.cpp:100)     | loop tripcount auto inferring        |
+| LOOP_TRIPCOUNT | min=180 max=180 avg=180            | loop VITIS_LOOP_92_4 (ocean_drive_filters.cpp:92:26) in stage_read_downscale (ocean_drive_filters.cpp:92)        | loop tripcount auto inferring        |
+| LOOP_TRIPCOUNT | min=57600 max=57600 avg=57600      | loop VITIS_LOOP_125_1 (ocean_drive_filters.cpp:125:23) in stage_broadcast (ocean_drive_filters.cpp:125)          | loop tripcount auto inferring        |
+| LOOP_TRIPCOUNT | min=320 max=320 avg=320            | loop VITIS_LOOP_155_2 (ocean_drive_filters.cpp:155:27) in filter_sobel_neon (ocean_drive_filters.cpp:155)        | loop tripcount auto inferring        |
+| LOOP_TRIPCOUNT | min=180 max=180 avg=180            | loop VITIS_LOOP_154_1 (ocean_drive_filters.cpp:154:23) in filter_sobel_neon (ocean_drive_filters.cpp:154)        | loop tripcount auto inferring        |
+| LOOP_TRIPCOUNT | min=57600 max=57600 avg=57600      | loop VITIS_LOOP_258_2 (ocean_drive_filters.cpp:258:23) in filter_thermal_lut (ocean_drive_filters.cpp:258)       | loop tripcount auto inferring        |
+| LOOP_TRIPCOUNT | min=3 max=3 avg=3                  | loop VITIS_LOOP_354_4 (ocean_drive_filters.cpp:354:39) in filter_conv3x3 (ocean_drive_filters.cpp:354)           | loop tripcount auto inferring        |
+| LOOP_TRIPCOUNT | min=3 max=3 avg=3                  | loop VITIS_LOOP_352_3 (ocean_drive_filters.cpp:352:35) in filter_conv3x3 (ocean_drive_filters.cpp:352)           | loop tripcount auto inferring        |
+| LOOP_TRIPCOUNT | min=320 max=320 avg=320            | loop VITIS_LOOP_331_2 (ocean_drive_filters.cpp:331:27) in filter_conv3x3 (ocean_drive_filters.cpp:331)           | loop tripcount auto inferring        |
+| LOOP_TRIPCOUNT | min=180 max=180 avg=180            | loop VITIS_LOOP_330_1 (ocean_drive_filters.cpp:330:23) in filter_conv3x3 (ocean_drive_filters.cpp:330)           | loop tripcount auto inferring        |
+| LOOP_TRIPCOUNT | min=320 max=320 avg=320            | loop VITIS_LOOP_385_2 (ocean_drive_filters.cpp:385:27) in filter_nightvision_retro (ocean_drive_filters.cpp:385) | loop tripcount auto inferring        |
+| LOOP_TRIPCOUNT | min=180 max=180 avg=180            | loop VITIS_LOOP_384_1 (ocean_drive_filters.cpp:384:23) in filter_nightvision_retro (ocean_drive_filters.cpp:384) | loop tripcount auto inferring        |
+| LOOP_TRIPCOUNT | min=320 max=320 avg=320            | loop VITIS_LOOP_450_2 (ocean_drive_filters.cpp:450:27) in stage_tile_writer (ocean_drive_filters.cpp:450)        | loop tripcount auto inferring        |
+| LOOP_TRIPCOUNT | min=80 max=80 avg=80               | loop VITIS_LOOP_486_3 (ocean_drive_filters.cpp:486:27) in stage_tile_writer (ocean_drive_filters.cpp:486)        | loop tripcount auto inferring        |
+| LOOP_TRIPCOUNT | min=80 max=80 avg=80               | loop VITIS_LOOP_490_4 (ocean_drive_filters.cpp:490:27) in stage_tile_writer (ocean_drive_filters.cpp:490)        | loop tripcount auto inferring        |
+| LOOP_TRIPCOUNT | min=80 max=80 avg=80               | loop VITIS_LOOP_494_5 (ocean_drive_filters.cpp:494:27) in stage_tile_writer (ocean_drive_filters.cpp:494)        | loop tripcount auto inferring        |
+| LOOP_TRIPCOUNT | min=80 max=80 avg=80               | loop VITIS_LOOP_498_6 (ocean_drive_filters.cpp:498:27) in stage_tile_writer (ocean_drive_filters.cpp:498)        | loop tripcount auto inferring        |
+| LOOP_TRIPCOUNT | min=180 max=180 avg=180            | loop VITIS_LOOP_448_1 (ocean_drive_filters.cpp:448:23) in stage_tile_writer (ocean_drive_filters.cpp:448)        | loop tripcount auto inferring        |
++----------------+------------------------------------+------------------------------------------------------------------------------------------------------------------+--------------------------------------+
+
+* Implemented Pragmas
++-----------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------------------------------------+
+| Type            | Options                                                                                                                                                                                                                                                                       | Location                                                  |
++-----------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------------------------------------+
+| INLINE          |                                                                                                                                                                                                                                                                               | in clamp_u8_i (ocean_drive_filters.cpp:4)                 |
+| INLINE          |                                                                                                                                                                                                                                                                               | in rgb_luma (ocean_drive_filters.cpp:12)                  |
+| BIND_STORAGE    | variable=acc_r type=ram_s2p impl=lutram                                                                                                                                                                                                                                       | in stage_read_downscale (ocean_drive_filters.cpp:41)      |
+| BIND_STORAGE    | variable=acc_g type=ram_s2p impl=lutram                                                                                                                                                                                                                                       | in stage_read_downscale (ocean_drive_filters.cpp:42)      |
+| BIND_STORAGE    | variable=acc_b type=ram_s2p impl=lutram                                                                                                                                                                                                                                       | in stage_read_downscale (ocean_drive_filters.cpp:43)      |
+| PIPELINE        | ii=1                                                                                                                                                                                                                                                                          | in stage_read_downscale (ocean_drive_filters.cpp:51)      |
+| DEPENDENCE      | variable=acc_r false inter                                                                                                                                                                                                                                                    | in stage_read_downscale (ocean_drive_filters.cpp:52)      |
+| DEPENDENCE      | variable=acc_g false inter                                                                                                                                                                                                                                                    | in stage_read_downscale (ocean_drive_filters.cpp:53)      |
+| DEPENDENCE      | variable=acc_b false inter                                                                                                                                                                                                                                                    | in stage_read_downscale (ocean_drive_filters.cpp:54)      |
+| UNROLL          |                                                                                                                                                                                                                                                                               | in stage_read_downscale (ocean_drive_filters.cpp:58)      |
+| PIPELINE        | ii=1                                                                                                                                                                                                                                                                          | in stage_read_downscale (ocean_drive_filters.cpp:97)      |
+| PIPELINE        | ii=1                                                                                                                                                                                                                                                                          | in stage_read_downscale (ocean_drive_filters.cpp:101)     |
+| PIPELINE        | ii=1                                                                                                                                                                                                                                                                          | in stage_broadcast (ocean_drive_filters.cpp:126)          |
+| BIND_STORAGE    | variable=line0 type=ram_s2p impl=bram                                                                                                                                                                                                                                         | in filter_sobel_neon (ocean_drive_filters.cpp:143)        |
+| BIND_STORAGE    | variable=line1 type=ram_s2p impl=bram                                                                                                                                                                                                                                         | in filter_sobel_neon (ocean_drive_filters.cpp:144)        |
+| ARRAY_PARTITION | dim=0 type=complete variable=w                                                                                                                                                                                                                                                | in filter_sobel_neon (ocean_drive_filters.cpp:147)        |
+| PIPELINE        | ii=1                                                                                                                                                                                                                                                                          | in filter_sobel_neon (ocean_drive_filters.cpp:156)        |
+| DEPENDENCE      | variable=line0 false inter                                                                                                                                                                                                                                                    | in filter_sobel_neon (ocean_drive_filters.cpp:157)        |
+| DEPENDENCE      | variable=line1 false inter                                                                                                                                                                                                                                                    | in filter_sobel_neon (ocean_drive_filters.cpp:158)        |
+| BIND_STORAGE    | variable=lut type=ram_1p impl=bram                                                                                                                                                                                                                                            | in filter_thermal_lut (ocean_drive_filters.cpp:252)       |
+| PIPELINE        | ii=1                                                                                                                                                                                                                                                                          | in filter_thermal_lut (ocean_drive_filters.cpp:259)       |
+| BIND_STORAGE    | variable=line0 type=ram_s2p impl=bram                                                                                                                                                                                                                                         | in filter_conv3x3 (ocean_drive_filters.cpp:285)           |
+| BIND_STORAGE    | variable=line1 type=ram_s2p impl=bram                                                                                                                                                                                                                                         | in filter_conv3x3 (ocean_drive_filters.cpp:286)           |
+| ARRAY_PARTITION | dim=0 type=complete variable=wr                                                                                                                                                                                                                                               | in filter_conv3x3 (ocean_drive_filters.cpp:289)           |
+| PIPELINE        | ii=1                                                                                                                                                                                                                                                                          | in filter_conv3x3 (ocean_drive_filters.cpp:332)           |
+| DEPENDENCE      | variable=line0 false inter                                                                                                                                                                                                                                                    | in filter_conv3x3 (ocean_drive_filters.cpp:333)           |
+| DEPENDENCE      | variable=line1 false inter                                                                                                                                                                                                                                                    | in filter_conv3x3 (ocean_drive_filters.cpp:334)           |
+| UNROLL          |                                                                                                                                                                                                                                                                               | in filter_conv3x3 (ocean_drive_filters.cpp:353)           |
+| UNROLL          |                                                                                                                                                                                                                                                                               | in filter_conv3x3 (ocean_drive_filters.cpp:355)           |
+| PIPELINE        | ii=1                                                                                                                                                                                                                                                                          | in filter_nightvision_retro (ocean_drive_filters.cpp:386) |
+| DATAFLOW        |                                                                                                                                                                                                                                                                               | in run_filter_pipeline (ocean_drive_filters.cpp:521)      |
+| STREAM          | variable=s_base type=fifo depth=32                                                                                                                                                                                                                                            | in run_filter_pipeline (ocean_drive_filters.cpp:526)      |
+| STREAM          | variable=s_in0 type=fifo depth=16                                                                                                                                                                                                                                             | in run_filter_pipeline (ocean_drive_filters.cpp:527)      |
+| STREAM          | variable=s_in1 type=fifo depth=16                                                                                                                                                                                                                                             | in run_filter_pipeline (ocean_drive_filters.cpp:528)      |
+| STREAM          | variable=s_in2 type=fifo depth=16                                                                                                                                                                                                                                             | in run_filter_pipeline (ocean_drive_filters.cpp:529)      |
+| STREAM          | variable=s_in3 type=fifo depth=16                                                                                                                                                                                                                                             | in run_filter_pipeline (ocean_drive_filters.cpp:530)      |
+| STREAM          | variable=s_out0 type=fifo depth=16                                                                                                                                                                                                                                            | in run_filter_pipeline (ocean_drive_filters.cpp:531)      |
+| STREAM          | variable=s_out1 type=fifo depth=16                                                                                                                                                                                                                                            | in run_filter_pipeline (ocean_drive_filters.cpp:532)      |
+| STREAM          | variable=s_out2 type=fifo depth=16                                                                                                                                                                                                                                            | in run_filter_pipeline (ocean_drive_filters.cpp:533)      |
+| STREAM          | variable=s_out3 type=fifo depth=16                                                                                                                                                                                                                                            | in run_filter_pipeline (ocean_drive_filters.cpp:534)      |
+| INTERFACE       | port=gmem_in mode=m_axi dir=in bundle=gmem_in depth=230400 latency=64 offset=slave bus_width=128 align_width=128 channel_id=0 channel_base_id=0 channel_max_id=0 ports=1 num_read_outstanding=4 num_write_outstanding=16 max_read_burst_length=64 max_write_burst_length=16   | in ocean_drive_filters (ocean_drive_filters.cpp:564)      |
+| INTERFACE       | port=gmem_out mode=m_axi dir=out bundle=gmem_out depth=57600 latency=64 offset=slave bus_width=128 align_width=128 channel_id=0 channel_base_id=0 channel_max_id=0 ports=1 num_read_outstanding=16 num_write_outstanding=4 max_read_burst_length=16 max_write_burst_length=64 | in ocean_drive_filters (ocean_drive_filters.cpp:565)      |
+| INTERFACE       | port=return mode=s_axilite bundle=control offsets=0x10:0x10                                                                                                                                                                                                                   | in ocean_drive_filters (ocean_drive_filters.cpp:567)      |
+| INTERFACE       | port=src_mem mode=s_axilite bundle=control offsets=0x10:0x1c dir=in interrupt=false                                                                                                                                                                                           | in ocean_drive_filters (ocean_drive_filters.cpp:568)      |
+| INTERFACE       | port=dst_mem mode=s_axilite bundle=control offsets=0x1c:0x28 dir=in interrupt=false                                                                                                                                                                                           | in ocean_drive_filters (ocean_drive_filters.cpp:569)      |
+| INTERFACE       | port=src_w mode=s_axilite bundle=control offsets=0x28:0x30 dir=in interrupt=false                                                                                                                                                                                             | in ocean_drive_filters (ocean_drive_filters.cpp:570)      |
+| INTERFACE       | port=src_h mode=s_axilite bundle=control offsets=0x30:0x38 dir=in interrupt=false                                                                                                                                                                                             | in ocean_drive_filters (ocean_drive_filters.cpp:571)      |
+| INTERFACE       | port=src_stride mode=s_axilite bundle=control offsets=0x38:0x40 dir=in interrupt=false                                                                                                                                                                                        | in ocean_drive_filters (ocean_drive_filters.cpp:572)      |
+| INTERFACE       | port=dst_stride mode=s_axilite bundle=control offsets=0x40:0x48 dir=in interrupt=false                                                                                                                                                                                        | in ocean_drive_filters (ocean_drive_filters.cpp:573)      |
+| INTERFACE       | port=mode mode=s_axilite bundle=control offsets=0x48:0x50 dir=in interrupt=false                                                                                                                                                                                              | in ocean_drive_filters (ocean_drive_filters.cpp:574)      |
+| INTERFACE       | port=sobel_cfg mode=s_axilite bundle=control offsets=0x50:0x58 dir=in interrupt=false                                                                                                                                                                                         | in ocean_drive_filters (ocean_drive_filters.cpp:575)      |
+| INTERFACE       | port=conv_cfg mode=s_axilite bundle=control offsets=0x58:0x60 dir=in interrupt=false                                                                                                                                                                                          | in ocean_drive_filters (ocean_drive_filters.cpp:576)      |
+| INTERFACE       | port=conv_k0 mode=s_axilite bundle=control offsets=0x60:0x68 dir=in interrupt=false                                                                                                                                                                                           | in ocean_drive_filters (ocean_drive_filters.cpp:577)      |
+| INTERFACE       | port=conv_k1 mode=s_axilite bundle=control offsets=0x68:0x70 dir=in interrupt=false                                                                                                                                                                                           | in ocean_drive_filters (ocean_drive_filters.cpp:578)      |
+| INTERFACE       | port=conv_k2 mode=s_axilite bundle=control offsets=0x70:0x78 dir=in interrupt=false                                                                                                                                                                                           | in ocean_drive_filters (ocean_drive_filters.cpp:579)      |
+| INTERFACE       | port=nv_cfg mode=s_axilite bundle=control offsets=0x78:0x80 dir=in interrupt=false                                                                                                                                                                                            | in ocean_drive_filters (ocean_drive_filters.cpp:580)      |
+| INTERFACE       | port=cycle_count mode=s_axilite bundle=control offsets=0x80:0x88 dir=out interrupt=false                                                                                                                                                                                      | in ocean_drive_filters (ocean_drive_filters.cpp:581)      |
++-----------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------------------------------------+
+
+

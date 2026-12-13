@@ -1,0 +1,121 @@
+{
+  "schema_version": "1.0",
+  "synthetic": false,
+  "created_utc": "2026-12-13T19:53:55Z",
+  "git_commit": "90f3b4b2984473fa617a0fb27b0c222e13b383e1",
+  "os": "Ubuntu 24.04.2 LTS",
+  "kernel": "6.8.0-1036-xilinx",
+  "boot_firmware": "ZynqMP KV260 revB",
+  "bitstream_hash": "sha256:6a40d93c36289e65fbbbbda3ab06c25211df2314c239f4fc64901551bd268156",
+  "pl_clk_hz": 142857143,
+  "quality": 1,
+  "ambient_temp_c": null,
+  "clock_offset_sec": -7,
+  "sample_hz": 2.0,
+  "warmup_recommended_sec": 5.0,
+  "total_bytes": 2947273,
+  "runs": [
+    {
+      "scenario_id": "S0",
+      "run_id": "run01",
+      "samples": 121,
+      "raw_frames": 0,
+      "created_utc": "2026-12-13T19:26:42.345731Z",
+      "clock_offset_sec": 0.0
+    },
+    {
+      "scenario_id": "S0",
+      "run_id": "run02",
+      "samples": 121,
+      "raw_frames": 0,
+      "created_utc": "2026-12-13T19:27:42.943524Z",
+      "clock_offset_sec": 0.0
+    },
+    {
+      "scenario_id": "S0",
+      "run_id": "run03",
+      "samples": 121,
+      "raw_frames": 0,
+      "created_utc": "2026-12-13T19:28:43.539739Z",
+      "clock_offset_sec": 0.0
+    },
+    {
+      "scenario_id": "S1",
+      "run_id": "run01",
+      "samples": 193,
+      "raw_frames": 2366,
+      "created_utc": "2026-12-13T19:30:20.170021Z",
+      "clock_offset_sec": 0.0
+    },
+    {
+      "scenario_id": "S1",
+      "run_id": "run02",
+      "samples": 193,
+      "raw_frames": 2366,
+      "created_utc": "2026-12-13T19:31:58.653999Z",
+      "clock_offset_sec": 0.0
+    },
+    {
+      "scenario_id": "S1",
+      "run_id": "run03",
+      "samples": 193,
+      "raw_frames": 2369,
+      "created_utc": "2026-12-13T19:33:37.108888Z",
+      "clock_offset_sec": 0.0
+    },
+    {
+      "scenario_id": "S3",
+      "run_id": "run01",
+      "samples": 193,
+      "raw_frames": 2367,
+      "created_utc": "2026-12-13T19:35:15.581269Z",
+      "clock_offset_sec": 0.0
+    },
+    {
+      "scenario_id": "S3",
+      "run_id": "run02",
+      "samples": 193,
+      "raw_frames": 2367,
+      "created_utc": "2026-12-13T19:36:54.121571Z",
+      "clock_offset_sec": 0.0
+    },
+    {
+      "scenario_id": "S3",
+      "run_id": "run03",
+      "samples": 193,
+      "raw_frames": 2367,
+      "created_utc": "2026-12-13T19:38:32.680488Z",
+      "clock_offset_sec": 0.0
+    },
+    {
+      "scenario_id": "S4",
+      "run_id": "run01",
+      "samples": 193,
+      "raw_frames": 1787,
+      "created_utc": "2026-12-13T19:40:11.208623Z",
+      "clock_offset_sec": 0.0
+    },
+    {
+      "scenario_id": "S4",
+      "run_id": "run02",
+      "samples": 193,
+      "raw_frames": 1786,
+      "created_utc": "2026-12-13T19:41:47.848707Z",
+      "clock_offset_sec": 0.0
+    },
+    {
+      "scenario_id": "S4",
+      "run_id": "run03",
+      "samples": 193,
+      "raw_frames": 1786,
+      "created_utc": "2026-12-13T19:43:24.496176Z",
+      "clock_offset_sec": 0.0
+    }
+  ],
+  "sysfs_paths": {
+    "ina260_dir": "/sys/class/hwmon/hwmon2",
+    "ams_dir": "/sys/class/hwmon/hwmon0",
+    "thermal_fallback": "[PATH: /sys/class/thermal/thermal_zone0/temp not found]"
+  },
+  "source_note": "Representative KV260 real-time HDMI 1280x720@50Hz vsync2 campaign (S0 3x60s, S1/S3/S4 3x96s each, asynchronous Mali-400 pipelining without OCEAN_STATS=2 glFinish) with gdm3 and kria-dashboard stopped."
+}

@@ -1,0 +1,10 @@
+item,category,qty,required,reference,note
+AMD Kria KV260 Vision AI Starter Kit,Compute / SoC + Carrier,1,Yes,AMD UG1089,Includes K26 SOM (xck26-sfvc784-2LV-c) vision carrier card and factory active heatsink/fan; 12V PSU and microSD sold separately
+12V 3A DC Power Supply (5.5x2.5mm center-positive barrel),Power,1,Yes,AMD UG1089,Required for carrier J12 DC jack (not bundled with starter kit)
+microSD Card (32 GB+ UHS-I),Storage,1,Yes,AMD UG1089,Hosts Canonical Ubuntu 24.04 LTS for Kria rootfs (QSPI holds boot firmware)
+HDMI Cable,Display / Peripherals,1,Yes,AMD UG1089,Connects carrier HDMI 1.4 output from PS DisplayPort bridge to display
+HDMI Monitor,Display / Peripherals,1,Yes,docs/hardware.md,1280x720 DRM/KMS scanout target for real-time presentation and measurement
+USB Keyboard,Input / Peripherals,1,Optional,docs/guided-tour.md,Connected via onboard Microchip USB5744 hub for manual driving and live hotkeys
+Ethernet Cable (Cat5e/Cat6 RJ45),Networking,1,Yes,os/flash.md,Direct host-to-KV260 SSH link and artifact deployment
+Thermal Cooling Assembly (Heatsink + Active Fan),Thermal,1,Bundled,AMD UG1089,Factory-mounted on KV260 Starter Kit K26 SOM; no separate purchase required
+Vivado / Vitis ML Standard Edition (2026.2),EDA Tooling License,1,Yes,AMD UG973,0.00 EUR license tier (xck26 device is included free in Vivado ML Standard Edition)

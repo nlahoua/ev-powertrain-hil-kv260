@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "synthetic": false,
+  "capture_mode": "offline_fixed_timestep_40ms",
+  "real_time_hdmi": false,
+  "pl_clk_hz_logged_nominal": 150000000,
+  "pl_clk_hz_actual_routed": 142857143,
+  "source_note": "Historical 2,400-frame KV260 capture recorded with a fixed 0.040 s (25 FPS) simulation timestep and EMA-smoothed frame_ms (dyn_tier=0, 960x540, kria-dashboard active). Not a real-time HDMI vsync pacing run. The fpga_ms column was computed using nominal 150.0 MHz rather than the routed 142.857 MHz clk_pl_0.",
+  "frames": 2400,
+  "os": "Ubuntu 24.04 LTS for Kria",
+  "kernel": "6.8.0-1036-xilinx",
+  "ambient_temp_c": null
+}

@@ -1,0 +1,714 @@
+{
+  "generated_utc": "2026-12-13T19:53:56Z",
+  "input_csv": "data/measured/20261213_kv260/telemetry.csv",
+  "meta_json": "data/measured/20261213_kv260/meta.json",
+  "metadata": {
+    "schema_version": "1.0",
+    "synthetic": false,
+    "created_utc": "2026-12-13T19:53:55Z",
+    "git_commit": "90f3b4b2984473fa617a0fb27b0c222e13b383e1",
+    "os": "Ubuntu 24.04.2 LTS",
+    "kernel": "6.8.0-1036-xilinx",
+    "boot_firmware": "ZynqMP KV260 revB",
+    "bitstream_hash": "sha256:6a40d93c36289e65fbbbbda3ab06c25211df2314c239f4fc64901551bd268156",
+    "pl_clk_hz": 142857143,
+    "quality": 1,
+    "ambient_temp_c": null,
+    "clock_offset_sec": -7,
+    "sample_hz": 2.0,
+    "warmup_recommended_sec": 5.0,
+    "total_bytes": 2947273,
+    "runs": [
+      {
+        "scenario_id": "S0",
+        "run_id": "run01",
+        "samples": 121,
+        "raw_frames": 0,
+        "created_utc": "2026-12-13T19:26:42.345731Z",
+        "clock_offset_sec": 0.0
+      },
+      {
+        "scenario_id": "S0",
+        "run_id": "run02",
+        "samples": 121,
+        "raw_frames": 0,
+        "created_utc": "2026-12-13T19:27:42.943524Z",
+        "clock_offset_sec": 0.0
+      },
+      {
+        "scenario_id": "S0",
+        "run_id": "run03",
+        "samples": 121,
+        "raw_frames": 0,
+        "created_utc": "2026-12-13T19:28:43.539739Z",
+        "clock_offset_sec": 0.0
+      },
+      {
+        "scenario_id": "S1",
+        "run_id": "run01",
+        "samples": 193,
+        "raw_frames": 2366,
+        "created_utc": "2026-12-13T19:30:20.170021Z",
+        "clock_offset_sec": 0.0
+      },
+      {
+        "scenario_id": "S1",
+        "run_id": "run02",
+        "samples": 193,
+        "raw_frames": 2366,
+        "created_utc": "2026-12-13T19:31:58.653999Z",
+        "clock_offset_sec": 0.0
+      },
+      {
+        "scenario_id": "S1",
+        "run_id": "run03",
+        "samples": 193,
+        "raw_frames": 2369,
+        "created_utc": "2026-12-13T19:33:37.108888Z",
+        "clock_offset_sec": 0.0
+      },
+      {
+        "scenario_id": "S3",
+        "run_id": "run01",
+        "samples": 193,
+        "raw_frames": 2367,
+        "created_utc": "2026-12-13T19:35:15.581269Z",
+        "clock_offset_sec": 0.0
+      },
+      {
+        "scenario_id": "S3",
+        "run_id": "run02",
+        "samples": 193,
+        "raw_frames": 2367,
+        "created_utc": "2026-12-13T19:36:54.121571Z",
+        "clock_offset_sec": 0.0
+      },
+      {
+        "scenario_id": "S3",
+        "run_id": "run03",
+        "samples": 193,
+        "raw_frames": 2367,
+        "created_utc": "2026-12-13T19:38:32.680488Z",
+        "clock_offset_sec": 0.0
+      },
+      {
+        "scenario_id": "S4",
+        "run_id": "run01",
+        "samples": 193,
+        "raw_frames": 1787,
+        "created_utc": "2026-12-13T19:40:11.208623Z",
+        "clock_offset_sec": 0.0
+      },
+      {
+        "scenario_id": "S4",
+        "run_id": "run02",
+        "samples": 193,
+        "raw_frames": 1786,
+        "created_utc": "2026-12-13T19:41:47.848707Z",
+        "clock_offset_sec": 0.0
+      },
+      {
+        "scenario_id": "S4",
+        "run_id": "run03",
+        "samples": 193,
+        "raw_frames": 1786,
+        "created_utc": "2026-12-13T19:43:24.496176Z",
+        "clock_offset_sec": 0.0
+      }
+    ],
+    "sysfs_paths": {
+      "ina260_dir": "/sys/class/hwmon/hwmon2",
+      "ams_dir": "/sys/class/hwmon/hwmon0",
+      "thermal_fallback": "[PATH: /sys/class/thermal/thermal_zone0/temp not found]"
+    },
+    "source_note": "Representative KV260 real-time HDMI 1280x720@50Hz vsync2 campaign (S0 3x60s, S1/S3/S4 3x96s each, asynchronous Mali-400 pipelining without OCEAN_STATS=2 glFinish) with gdm3 and kria-dashboard stopped."
+  },
+  "warmup_sec": 5.0,
+  "warmup_mode": "per-run",
+  "pl_clk_hz": 142857143.0,
+  "rows_total": 2100,
+  "rows_evaluated": 1980,
+  "rows_warmup_discarded": 120,
+  "raw_frames_evaluated": 18589,
+  "raw_frames_warmup_discarded": 972,
+  "plausibility_checks": [
+    {
+      "name": "power_ui_consistency",
+      "status": "PASS",
+      "samples": 1980,
+      "mean_rel_err": 0.015231,
+      "median_rel_err": 0.001386,
+      "p95_rel_err": 0.095001,
+      "max_rel_err": 0.293116,
+      "tolerance": 0.05,
+      "detail": "P_meas vs U*I/1000 across 1980 samples (mean 1.52%, median 0.14%, p95 9.50%, max 29.31%)"
+    },
+    {
+      "name": "pl_cycle_latency_consistency",
+      "status": "PASS",
+      "samples": 990,
+      "pl_clk_hz": 142857143.0,
+      "max_rel_err": 0.000347,
+      "mean_rel_err": 0.00012,
+      "tolerance": 0.02,
+      "detail": "fpga_ms vs (fpga_cycles / 142.857 MHz)*1000 (max rel err 0.0347%)"
+    },
+    {
+      "name": "timestamp_monotonicity",
+      "status": "PASS",
+      "samples": 1980,
+      "violations": 0,
+      "detail": "t_rel_s non-decreasing check (0 violations)"
+    },
+    {
+      "name": "physical_range_bounds",
+      "status": "PASS",
+      "samples": 1980,
+      "violations": 0,
+      "detail": "Power 0.1..30W, Temps 0..125C, CPU 0..100% (0 violations)"
+    }
+  ],
+  "scenarios": {
+    "S0": {
+      "sample_count": 333,
+      "metrics": {
+        "power_mw": {
+          "count": 333,
+          "mean": 3175.1952,
+          "median": 3160.0,
+          "p95": 3230.0,
+          "p99": 3240.0,
+          "stdev": 33.2076,
+          "min": 3150.0,
+          "max": 3560.0
+        },
+        "voltage_mv": {
+          "count": 333,
+          "mean": 5059.8048,
+          "median": 5060.0,
+          "p95": 5060.0,
+          "p99": 5061.0,
+          "stdev": 0.6313,
+          "min": 5058.0,
+          "max": 5061.0
+        },
+        "current_ma": {
+          "count": 333,
+          "mean": 631.9219,
+          "median": 627.0,
+          "p95": 650.0,
+          "p99": 652.68,
+          "stdev": 10.2871,
+          "min": 621.0,
+          "max": 703.0
+        },
+        "temp_lpd_c": {
+          "count": 333,
+          "mean": 25.5251,
+          "median": 25.49,
+          "p95": 26.622,
+          "p99": 27.2396,
+          "stdev": 0.6786,
+          "min": 23.97,
+          "max": 27.87
+        },
+        "temp_fpd_c": {
+          "count": 333,
+          "mean": 26.3523,
+          "median": 26.38,
+          "p95": 27.578,
+          "p99": 28.0644,
+          "stdev": 0.6946,
+          "min": 24.48,
+          "max": 28.24
+        },
+        "temp_pl_c": {
+          "count": 333,
+          "mean": 24.8666,
+          "median": 24.84,
+          "p95": 25.884,
+          "p99": 26.3708,
+          "stdev": 0.65,
+          "min": 23.03,
+          "max": 26.89
+        },
+        "cpu_pct": {
+          "count": 333,
+          "mean": 0.4419,
+          "median": 0.5,
+          "p95": 1.202,
+          "p99": 1.5,
+          "stdev": 0.4153,
+          "min": 0.0,
+          "max": 1.51
+        }
+      },
+      "derived": {}
+    },
+    "S1": {
+      "sample_count": 549,
+      "metrics": {
+        "frame_ms": {
+          "count": 6744,
+          "mean": 40.5016,
+          "median": 40.001,
+          "p95": 40.193,
+          "p99": 60.048,
+          "stdev": 3.4577,
+          "min": 33.615,
+          "max": 100.103
+        },
+        "fps": {
+          "count": 6744,
+          "mean": 24.8004,
+          "median": 24.999,
+          "p95": 25.094,
+          "p99": 25.1516,
+          "stdev": 1.3141,
+          "min": 9.99,
+          "max": 29.749
+        },
+        "power_mw": {
+          "count": 549,
+          "mean": 3796.7942,
+          "median": 3720.0,
+          "p95": 4250.0,
+          "p99": 4360.0,
+          "stdev": 220.3471,
+          "min": 3290.0,
+          "max": 4440.0
+        },
+        "voltage_mv": {
+          "count": 549,
+          "mean": 5059.2787,
+          "median": 5060.0,
+          "p95": 5060.0,
+          "p99": 5061.0,
+          "stdev": 1.0058,
+          "min": 5057.0,
+          "max": 5061.0
+        },
+        "current_ma": {
+          "count": 549,
+          "mean": 754.8634,
+          "median": 741.0,
+          "p95": 843.0,
+          "p99": 865.52,
+          "stdev": 44.4275,
+          "min": 650.0,
+          "max": 880.0
+        },
+        "temp_lpd_c": {
+          "count": 549,
+          "mean": 26.5115,
+          "median": 26.48,
+          "p95": 27.692,
+          "p99": 28.0356,
+          "stdev": 0.6872,
+          "min": 24.64,
+          "max": 28.66
+        },
+        "temp_fpd_c": {
+          "count": 549,
+          "mean": 26.9301,
+          "median": 26.97,
+          "p95": 28.002,
+          "p99": 28.5304,
+          "stdev": 0.6931,
+          "min": 24.84,
+          "max": 29.03
+        },
+        "temp_pl_c": {
+          "count": 549,
+          "mean": 25.206,
+          "median": 25.21,
+          "p95": 26.306,
+          "p99": 26.866,
+          "stdev": 0.6718,
+          "min": 23.38,
+          "max": 27.2
+        },
+        "cpu_pct": {
+          "count": 549,
+          "mean": 5.4202,
+          "median": 5.56,
+          "p95": 7.0,
+          "p99": 8.59,
+          "stdev": 0.9316,
+          "min": 3.05,
+          "max": 10.05
+        },
+        "draws": {
+          "count": 6744,
+          "mean": 77.0531,
+          "median": 73.0,
+          "p95": 126.0,
+          "p99": 130.0,
+          "stdev": 26.0818,
+          "min": 26.0,
+          "max": 259.0
+        },
+        "verts": {
+          "count": 6744,
+          "mean": 43992.7638,
+          "median": 46138.5,
+          "p95": 60264.0,
+          "p99": 61504.71,
+          "stdev": 12024.0238,
+          "min": 14523.0,
+          "max": 63321.0
+        }
+      },
+      "derived": {
+        "deadline_40ms_miss_pct": 50.39,
+        "vblank_late_events": 157,
+        "energy_per_frame_mj": {
+          "count": 549,
+          "mean": 152.7302,
+          "median": 148.9228,
+          "p95": 170.9725,
+          "p99": 198.123,
+          "stdev": 12.5501,
+          "min": 131.6132,
+          "max": 256.5988
+        },
+        "fps_per_watt": {
+          "count": 549,
+          "mean": 6.5829,
+          "median": 6.7148,
+          "p95": 7.042,
+          "p99": 7.1245,
+          "stdev": 0.441,
+          "min": 3.8972,
+          "max": 7.5982
+        }
+      },
+      "raw_frame_count": 6744
+    },
+    "S3": {
+      "sample_count": 549,
+      "metrics": {
+        "frame_ms": {
+          "count": 6750,
+          "mean": 40.4892,
+          "median": 40.016,
+          "p95": 47.4825,
+          "p99": 59.9956,
+          "stdev": 6.5164,
+          "min": 31.688,
+          "max": 127.426
+        },
+        "fps": {
+          "count": 6750,
+          "mean": 25.2795,
+          "median": 24.99,
+          "p95": 30.5255,
+          "p99": 31.069,
+          "stdev": 3.7606,
+          "min": 7.848,
+          "max": 31.558
+        },
+        "power_mw": {
+          "count": 549,
+          "mean": 3813.9891,
+          "median": 3770.0,
+          "p95": 4210.0,
+          "p99": 4325.2,
+          "stdev": 213.2575,
+          "min": 3160.0,
+          "max": 4430.0
+        },
+        "voltage_mv": {
+          "count": 549,
+          "mean": 5059.3133,
+          "median": 5060.0,
+          "p95": 5060.0,
+          "p99": 5061.0,
+          "stdev": 1.0037,
+          "min": 5057.0,
+          "max": 5061.0
+        },
+        "current_ma": {
+          "count": 549,
+          "mean": 757.3297,
+          "median": 748.0,
+          "p95": 832.6,
+          "p99": 854.56,
+          "stdev": 41.1446,
+          "min": 625.0,
+          "max": 877.0
+        },
+        "temp_lpd_c": {
+          "count": 549,
+          "mean": 26.6767,
+          "median": 26.67,
+          "p95": 27.71,
+          "p99": 28.4352,
+          "stdev": 0.6652,
+          "min": 24.5,
+          "max": 28.68
+        },
+        "temp_fpd_c": {
+          "count": 549,
+          "mean": 27.1692,
+          "median": 27.18,
+          "p95": 28.362,
+          "p99": 28.7004,
+          "stdev": 0.6979,
+          "min": 25.05,
+          "max": 29.34
+        },
+        "temp_pl_c": {
+          "count": 549,
+          "mean": 25.416,
+          "median": 25.4,
+          "p95": 26.542,
+          "p99": 26.89,
+          "stdev": 0.6561,
+          "min": 23.61,
+          "max": 27.5
+        },
+        "cpu_pct": {
+          "count": 549,
+          "mean": 7.9846,
+          "median": 8.08,
+          "p95": 9.6,
+          "p99": 10.61,
+          "stdev": 1.1916,
+          "min": 4.06,
+          "max": 13.0
+        },
+        "fpga_ms": {
+          "count": 6750,
+          "mean": 1.437,
+          "median": 1.437,
+          "p95": 1.437,
+          "p99": 1.438,
+          "stdev": 0.0002,
+          "min": 1.436,
+          "max": 1.44
+        },
+        "fpga_cycles": {
+          "count": 6750,
+          "mean": 205277.7961,
+          "median": 205276.0,
+          "p95": 205341.0,
+          "p99": 205377.0,
+          "stdev": 37.1836,
+          "min": 205178.0,
+          "max": 205683.0
+        },
+        "draws": {
+          "count": 6750,
+          "mean": 77.0796,
+          "median": 73.0,
+          "p95": 126.0,
+          "p99": 130.0,
+          "stdev": 26.0722,
+          "min": 26.0,
+          "max": 259.0
+        },
+        "verts": {
+          "count": 6750,
+          "mean": 43977.1431,
+          "median": 46176.0,
+          "p95": 60264.0,
+          "p99": 61509.0,
+          "stdev": 11995.9189,
+          "min": 14523.0,
+          "max": 63321.0
+        }
+      },
+      "derived": {
+        "deadline_40ms_miss_pct": 52.92,
+        "vblank_late_events": 150,
+        "energy_per_frame_mj": {
+          "count": 549,
+          "mean": 154.7787,
+          "median": 152.5097,
+          "p95": 193.1974,
+          "p99": 214.8519,
+          "stdev": 23.0895,
+          "min": 104.2674,
+          "max": 251.9363
+        },
+        "fps_per_watt": {
+          "count": 549,
+          "mean": 6.6044,
+          "median": 6.5571,
+          "p95": 8.3455,
+          "p99": 8.7141,
+          "stdev": 0.9827,
+          "min": 3.9692,
+          "max": 9.5908
+        }
+      },
+      "raw_frame_count": 6750
+    },
+    "S4": {
+      "sample_count": 549,
+      "metrics": {
+        "frame_ms": {
+          "count": 5095,
+          "mean": 50.881,
+          "median": 39.962,
+          "p95": 109.53,
+          "p99": 128.3077,
+          "stdev": 32.1682,
+          "min": 16.497,
+          "max": 183.245
+        },
+        "fps": {
+          "count": 5095,
+          "mean": 26.1682,
+          "median": 25.024,
+          "p95": 46.119,
+          "p99": 49.8568,
+          "stdev": 11.6212,
+          "min": 5.457,
+          "max": 60.617
+        },
+        "power_mw": {
+          "count": 549,
+          "mean": 3720.0,
+          "median": 3690.0,
+          "p95": 4170.0,
+          "p99": 4335.6,
+          "stdev": 278.219,
+          "min": 3160.0,
+          "max": 4470.0
+        },
+        "voltage_mv": {
+          "count": 549,
+          "mean": 5059.2678,
+          "median": 5060.0,
+          "p95": 5060.0,
+          "p99": 5060.0,
+          "stdev": 0.9868,
+          "min": 5057.0,
+          "max": 5061.0
+        },
+        "current_ma": {
+          "count": 549,
+          "mean": 739.7832,
+          "median": 735.0,
+          "p95": 832.0,
+          "p99": 861.56,
+          "stdev": 54.8399,
+          "min": 623.0,
+          "max": 882.0
+        },
+        "temp_lpd_c": {
+          "count": 549,
+          "mean": 26.4635,
+          "median": 26.48,
+          "p95": 27.566,
+          "p99": 27.9312,
+          "stdev": 0.6772,
+          "min": 24.78,
+          "max": 28.69
+        },
+        "temp_fpd_c": {
+          "count": 549,
+          "mean": 27.059,
+          "median": 27.06,
+          "p95": 28.1,
+          "p99": 28.5056,
+          "stdev": 0.6526,
+          "min": 25.34,
+          "max": 28.82
+        },
+        "temp_pl_c": {
+          "count": 549,
+          "mean": 25.3573,
+          "median": 25.37,
+          "p95": 26.38,
+          "p99": 26.9104,
+          "stdev": 0.6512,
+          "min": 23.69,
+          "max": 27.09
+        },
+        "cpu_pct": {
+          "count": 549,
+          "mean": 11.7358,
+          "median": 12.5,
+          "p95": 14.57,
+          "p99": 15.3288,
+          "stdev": 2.9377,
+          "min": 0.0,
+          "max": 16.75
+        },
+        "fpga_ms": {
+          "count": 5095,
+          "mean": 2.4509,
+          "median": 2.451,
+          "p95": 2.452,
+          "p99": 2.452,
+          "stdev": 0.0006,
+          "min": 2.449,
+          "max": 2.453
+        },
+        "fpga_cycles": {
+          "count": 5095,
+          "mean": 350128.2181,
+          "median": 350136.0,
+          "p95": 350243.0,
+          "p99": 350307.0,
+          "stdev": 71.1334,
+          "min": 349920.0,
+          "max": 350410.0
+        },
+        "draws": {
+          "count": 5095,
+          "mean": 77.3274,
+          "median": 73.0,
+          "p95": 126.0,
+          "p99": 131.0,
+          "stdev": 27.3892,
+          "min": 26.0,
+          "max": 263.0
+        },
+        "verts": {
+          "count": 5095,
+          "mean": 43932.9209,
+          "median": 46008.0,
+          "p95": 60279.0,
+          "p99": 61656.0,
+          "stdev": 11892.1867,
+          "min": 14445.0,
+          "max": 63321.0
+        }
+      },
+      "derived": {
+        "deadline_40ms_miss_pct": 43.67,
+        "vblank_late_events": 1194,
+        "energy_per_frame_mj": {
+          "count": 525,
+          "mean": 216.2575,
+          "median": 148.4218,
+          "p95": 437.3279,
+          "p99": 487.942,
+          "stdev": 124.7544,
+          "min": 61.5938,
+          "max": 567.6632
+        },
+        "fps_per_watt": {
+          "count": 525,
+          "mean": 6.0644,
+          "median": 6.7376,
+          "p95": 11.2826,
+          "p99": 13.1131,
+          "stdev": 2.7365,
+          "min": 1.7615,
+          "max": 16.2355
+        }
+      },
+      "raw_frame_count": 5095
+    }
+  },
+  "charts": [
+    "docs/assets/eval_scenario_overview.png",
+    "docs/assets/eval_timeseries_small_multiples.png",
+    "docs/assets/eval_frametime_distribution.png"
+  ]
+}

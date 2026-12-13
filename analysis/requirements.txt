@@ -1,0 +1,3 @@
+Pillow>=10.0.0
+# Optional fallback plotting backend (--backend matplotlib):
+# matplotlib>=3.8.0

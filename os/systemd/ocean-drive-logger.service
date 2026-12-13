@@ -1,0 +1,27 @@
+[Unit]
+Description=Ocean Drive KV260 Synchronized Hardware Telemetry Logger
+After=multi-user.target
+Wants=multi-user.target
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+Environment=PYTHONUNBUFFERED=1
+Environment=OCEAN_DRIVE_ROOT=/opt/ocean-drive
+Environment=SCENARIO_ID=S3
+Environment=RUN_ID=boot01
+Environment=SAMPLE_HZ=2
+Environment=QUALITY=1
+EnvironmentFile=-/etc/default/ocean-drive-logger
+WorkingDirectory=/opt/ocean-drive
+ExecStart=/usr/bin/python3 ${OCEAN_DRIVE_ROOT}/analysis/logger.py --scenario ${SCENARIO_ID} --run-id ${RUN_ID} --sample-hz ${SAMPLE_HZ} --quality ${QUALITY} --out-dir ${OCEAN_DRIVE_ROOT}/data/raw
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15
+KillSignal=SIGTERM
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

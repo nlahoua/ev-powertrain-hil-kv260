@@ -1,0 +1,65 @@
+================================================================
+== Design Size Report
+================================================================
+
+* Total Instructions per Compilation Phase
++---------------+----------------------------+--------------+----------------------------------------------------------------------------------------+
+| Phase         | Step                       | Instructions | Description                                                                            |
++---------------+----------------------------+--------------+----------------------------------------------------------------------------------------+
+| Compile/Link  |                            | 2,362        | After all functions are compiled and linked into a single design                       |
+|               |                            |              |                                                                                        |
+| Unroll/Inline |                            |              | After user unroll and inline pragmas are applied                                       |
+|               | (1) unroll                 | 1,514        | user unroll pragmas are applied                                                        |
+|               | (2) simplification         | 1,202        | simplification of applied user unroll pragmas                                          |
+|               | (3) inline                 | 1,177        | user inline pragmas are applied                                                        |
+|               | (4) simplification         | 1,138        | simplification of applied user inline pragmas                                          |
+|               |                            |              |                                                                                        |
+| Array/Struct  |                            |              | After user array partition and struct aggregate/disaggregate pragmas are applied       |
+|               | (1) array partition        | 1,154        | user array partition pragmas are applied                                               |
+|               | (2) simplification         | 1,118        | simplification of applied user array partition & struct aggregate/disaggregate pragmas |
+|               | (3) aggregate/disaggregate | 1,133        | user struct aggregate/disaggregate pragmas are applied                                 |
+|               | (4) array reshape          | 1,113        | apply array reshape pragmas                                                            |
+|               | (5) access patterns        | 1,105        | array access pattern optmizations                                                      |
+|               |                            |              |                                                                                        |
+| Performance   |                            |              | After transformations are applied to meet performance pragma targets                   |
+|               | (1) loop simplification    | 1,103        | loop and instruction simplification                                                    |
+|               | (2) parallelization        | 1,088        | loops are unrolled or pipelined to meet performance targets                            |
+|               | (3) array partition        | 1,088        | arrays are partitioned to meet performance targets                                     |
+|               | (4) simplification         | 1,088        | simplification of design after performance transformations                             |
+|               |                            |              |                                                                                        |
+| HW Transforms |                            |              | After hardware transfomations                                                          |
+|               | (1) lowering               | 1,148        | initial conversion to HW specific instructions                                         |
+|               | (2) optimizations          | 1,373        | high level synthesis optimizations                                                     |
++---------------+----------------------------+--------------+----------------------------------------------------------------------------------------+
+
+* Instructions per Function for each Compilation Phase
++------------------------------+-----------------------------+-----------------+---------------+--------------+-------------+---------------+
+| Function                     | Location                    | Compile/Link    | Unroll/Inline | Array/Struct | Performance | HW Transforms |
++------------------------------+-----------------------------+-----------------+---------------+--------------+-------------+---------------+
+| + ocean_drive_filters        | ocean_drive_filters.cpp:547 | 2,362           | 1,138         | 1,105        | 1,088       | 1,373         |
+|  + run_filter_pipeline       | ocean_drive_filters.cpp:506 | 2,336           | 1,114         | 1,079        | 1,062       | 1,319         |
+|     stage_read_downscale     | ocean_drive_filters.cpp:17  |   413           |   212         |   209        |   209       |   245         |
+|     stage_broadcast          | ocean_drive_filters.cpp:118 |    42           |    16         |    11        |    11       |    25         |
+|   + filter_sobel_neon        | ocean_drive_filters.cpp:136 |   425           |   195         |   206        |   196       |   234         |
+|      rgb_luma                | ocean_drive_filters.cpp:11  |    17           |               |              |             |               |
+|      clamp_u8_i              | ocean_drive_filters.cpp:3   |    70 (7 calls) |               |              |             |               |
+|   + filter_thermal_lut       | ocean_drive_filters.cpp:247 |   175           |    45         |    45        |    45       |    74         |
+|      ironbow_lut_entry       | ocean_drive_filters.cpp:215 |    68           |               |              |             |               |
+|      rgb_luma                | ocean_drive_filters.cpp:11  |    17           |               |              |             |               |
+|      clamp_u8_i              | ocean_drive_filters.cpp:3   |    10           |               |              |             |               |
+|   + filter_conv3x3           | ocean_drive_filters.cpp:275 |   372           |   299         |   260        |   252       |   287         |
+|      clamp_u8_i              | ocean_drive_filters.cpp:3   |    30 (3 calls) |               |              |             |               |
+|   + filter_nightvision_retro | ocean_drive_filters.cpp:373 |   261           |   147         |   148        |   148       |   180         |
+|      rgb_luma                | ocean_drive_filters.cpp:11  |    17           |               |              |             |               |
+|      clamp_u8_i              | ocean_drive_filters.cpp:3   |    40 (4 calls) |               |              |             |               |
+|     stage_tile_writer        | ocean_drive_filters.cpp:430 |   568           |   165         |   165        |   166       |   237         |
++------------------------------+-----------------------------+-----------------+---------------+--------------+-------------+---------------+
+
+* Design Size Message Settings
++---------------------------------------------+--------+------------------------------------------------------------------+
+| Message Setting                             | Value  | Description                                                      |
++---------------------------------------------+--------+------------------------------------------------------------------+
+| config_compile -design_size_maximum_warning | 100000 | Show a warning when total design instructions exceeds this value |
++---------------------------------------------+--------+------------------------------------------------------------------+
+
+

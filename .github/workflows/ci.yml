@@ -1,0 +1,112 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - 'feature/*'
+      - 'refactor/*'
+      - 'ci/*'
+      - 'feat/*'
+      - 'docs/*'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  verify:
+    name: Build, Tests, Evaluation & Hygiene
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Mesa, toolchain, Python/Pillow, and ShellCheck
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            build-essential pkg-config \
+            libgbm-dev libegl-dev libgles-dev libdrm-dev \
+            libegl-mesa0 libgl1-mesa-dri libgles2 \
+            python3 python3-pil shellcheck
+
+      - name: Shell script LF hygiene, executable bits, bash -n, and ShellCheck
+        run: |
+          set -euo pipefail
+          mapfile -t SH_FILES < <(git ls-files '*.sh')
+          for f in "${SH_FILES[@]}"; do
+            cr_count=$(tr -cd '\r' < "$f" | wc -c)
+            if [[ "$cr_count" -ne 0 ]]; then
+              echo "ERROR: $f contains $cr_count CR (CRLF) byte(s); LF required." >&2
+              exit 1
+            fi
+            mode=$(git ls-files -s -- "$f" | awk '{print $1}')
+            if [[ "$mode" != "100755" ]]; then
+              echo "ERROR: $f git mode is $mode (expected 100755)." >&2
+              exit 1
+            fi
+            bash -n "$f"
+          done
+          echo "[ci] LF, +x (100755), & bash -n passed for ${#SH_FILES[@]} shell script(s)."
+          shellcheck -S warning "${SH_FILES[@]}"
+
+      - name: Build engine (PLATFORM=mesa, -Werror) and run headless smoke render
+        env:
+          EGL_PLATFORM: surfaceless
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          GALLIUM_DRIVER: llvmpipe
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/ci_build && mkdir -p /tmp/ci_build/engine /tmp/ci_build/hardware/common /tmp/ci_build/hardware/driver
+          cp engine/*.c engine/*.h engine/Makefile /tmp/ci_build/engine/
+          cp hardware/common/*.h /tmp/ci_build/hardware/common/
+          cp hardware/driver/*.h /tmp/ci_build/hardware/driver/
+          make -C /tmp/ci_build/engine PLATFORM=mesa CC="gcc -Werror" -j"$(nproc)"
+          /tmp/ci_build/engine/ocean_drive --offscreen --mood 0 --frames 3 --screenshot /tmp/ci_build/smoke.ppm
+          python3 - <<'PY'
+          from PIL import Image
+          im = Image.open("/tmp/ci_build/smoke.ppm")
+          im.load()
+          assert im.size == (1280, 720), f"Unexpected smoke frame size: {im.size}"
+          print(f"[ci] Offscreen Mesa smoke frame verified: {im.format} {im.size} {im.mode}")
+          PY
+          gcc -O2 -Wall -Wextra -Werror -std=c99 -Iengine engine/tools/atmo_test.c engine/atmosphere.c -lm -o /tmp/ci_build/atmo_test
+          /tmp/ci_build/atmo_test >/dev/null
+          echo "[ci] atmo_test built (-Werror) and executed cleanly."
+
+      - name: Run C99 unit tests (tests/c)
+        run: |
+          make -C tests/c test
+          make -C tests/c clean
+
+      - name: Run C99 CPU reference filter tests (hardware/cpu_reference)
+        run: |
+          make -C hardware/cpu_reference test
+          make -C hardware/cpu_reference clean
+
+      - name: Run HLS C++17 shim & testbench (tests/hls)
+        run: |
+          make -C tests/hls test
+          make -C tests/hls clean
+
+      - name: Run Python unit tests (tests/python)
+        run: python3 -m unittest discover -s tests/python -v
+
+      - name: Run offline telemetry replay & report (make demo-replay && make report)
+        run: |
+          make demo-replay
+          make report
+
+      - name: Build preview Docker image and run visual + HLS regression
+        run: |
+          docker build -t kv260-preview -f engine/tools/docker/Dockerfile engine/tools/docker
+          bash tools/check_regression.sh
+
+      - name: Check relative Markdown links
+        run: python3 tools/check_links.py
+
+      - name: Scan for forbidden trademarks, private paths/IPs, and secrets
+        env:
+          OD_PRIVATE_PATTERNS: ${{ secrets.OD_PRIVATE_PATTERNS }}
+        run: bash tools/check_brand_and_secrets.sh --scope ci

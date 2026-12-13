@@ -1,0 +1,228 @@
+{
+  "git_commit": "90f3b4b2984473fa617a0fb27b0c222e13b383e1",
+  "pl_clk_hz": 142857143,
+  "compiler_flags_cpu": "-O3 -mcpu=cortex-a53 (scalar C99, non-NEON)",
+  "bit_exact_parity": {
+    "ppm_sha256": "686eee1e28b8cb67f50a8784887315bbde2a97a4ad5f88a4ae2eaf558bcb4c05",
+    "rgba_sha256_pl_vs_cpu_1t_4t": "e43b14d1cac8d02a227652068d81bc84d5224687d5337cb3b313e7ce444e3609",
+    "pixel_diffs": 0
+  },
+  "selftest_idle": {
+    "direct_320x180": {
+      "cycles": {
+        "n": 25,
+        "min": 205189,
+        "median": 205219,
+        "mean": 205223.4,
+        "p95": 205271,
+        "max": 205274
+      },
+      "hw_ms": {
+        "n": 25,
+        "min": 1.436,
+        "median": 1.437,
+        "mean": 1.437,
+        "p95": 1.437,
+        "max": 1.437
+      },
+      "wall_ms": {
+        "n": 25,
+        "min": 1.437,
+        "median": 1.441,
+        "mean": 1.484,
+        "p95": 1.554,
+        "max": 1.555
+      },
+      "mbps": {
+        "n": 25,
+        "min": 801.7,
+        "median": 801.9,
+        "mean": 801.9,
+        "p95": 802.0,
+        "max": 802.0
+      }
+    },
+    "downscale_1280x720": {
+      "cycles": {
+        "n": 25,
+        "min": 349825,
+        "median": 349887,
+        "mean": 349894.8,
+        "p95": 349949,
+        "max": 349972
+      },
+      "hw_ms": {
+        "n": 25,
+        "min": 2.449,
+        "median": 2.449,
+        "mean": 2.449,
+        "p95": 2.45,
+        "max": 2.45
+      },
+      "wall_ms": {
+        "n": 25,
+        "min": 2.451,
+        "median": 2.521,
+        "mean": 2.512,
+        "p95": 2.559,
+        "max": 2.56
+      },
+      "mbps": {
+        "n": 25,
+        "min": 1881.0,
+        "median": 1881.4,
+        "mean": 1881.4,
+        "p95": 1881.6,
+        "max": 1881.8
+      }
+    }
+  },
+  "selftest_concurrent_s1": {
+    "direct_320x180": {
+      "cycles": {
+        "n": 10,
+        "min": 205195,
+        "median": 205255.0,
+        "mean": 205251.6,
+        "p95": 205324,
+        "max": 205324
+      },
+      "hw_ms": {
+        "n": 10,
+        "min": 1.436,
+        "median": 1.437,
+        "mean": 1.437,
+        "p95": 1.437,
+        "max": 1.437
+      },
+      "wall_ms": {
+        "n": 10,
+        "min": 1.439,
+        "median": 1.551,
+        "mean": 1.513,
+        "p95": 1.556,
+        "max": 1.556
+      },
+      "mbps": {
+        "n": 10,
+        "min": 801.5,
+        "median": 801.8,
+        "mean": 801.8,
+        "p95": 802.0,
+        "max": 802.0
+      }
+    },
+    "downscale_1280x720": {
+      "cycles": {
+        "n": 10,
+        "min": 349895,
+        "median": 349935.5,
+        "mean": 350007.3,
+        "p95": 350317,
+        "max": 350317
+      },
+      "hw_ms": {
+        "n": 10,
+        "min": 2.449,
+        "median": 2.45,
+        "mean": 2.45,
+        "p95": 2.452,
+        "max": 2.452
+      },
+      "wall_ms": {
+        "n": 10,
+        "min": 2.453,
+        "median": 2.471,
+        "mean": 2.508,
+        "p95": 2.607,
+        "max": 2.607
+      },
+      "mbps": {
+        "n": 10,
+        "min": 1879.1,
+        "median": 1881.2,
+        "mean": 1880.8,
+        "p95": 1881.4,
+        "max": 1881.4
+      }
+    }
+  },
+  "cpu_1t": {
+    "iters": 25,
+    "threads": 1,
+    "verify_threads": true,
+    "verify_threads_passed": true,
+    "results": [
+      {
+        "mode": "downscale",
+        "src_w": 1280,
+        "src_h": 720,
+        "min_ms": 14.06415,
+        "median_ms": 14.089051,
+        "mean_ms": 14.130951,
+        "p95_ms": 14.188942,
+        "max_ms": 14.664307,
+        "in_mp_s": 65.218539,
+        "out_mp_s": 16.304635,
+        "sha256": "e43b14d1cac8d02a227652068d81bc84d5224687d5337cb3b313e7ce444e3609"
+      },
+      {
+        "mode": "direct",
+        "src_w": 320,
+        "src_h": 180,
+        "min_ms": 9.288863,
+        "median_ms": 9.324743,
+        "mean_ms": 9.347731,
+        "p95_ms": 9.435004,
+        "max_ms": 9.535085,
+        "in_mp_s": 6.161923,
+        "out_mp_s": 24.647692,
+        "sha256": "e43b14d1cac8d02a227652068d81bc84d5224687d5337cb3b313e7ce444e3609"
+      }
+    ]
+  },
+  "cpu_4t": {
+    "iters": 25,
+    "threads": 4,
+    "verify_threads": true,
+    "verify_threads_passed": true,
+    "results": [
+      {
+        "mode": "downscale",
+        "src_w": 1280,
+        "src_h": 720,
+        "min_ms": 4.173481,
+        "median_ms": 4.305793,
+        "mean_ms": 4.319779,
+        "p95_ms": 4.463034,
+        "max_ms": 4.498575,
+        "in_mp_s": 213.344238,
+        "out_mp_s": 53.336059,
+        "sha256": "e43b14d1cac8d02a227652068d81bc84d5224687d5337cb3b313e7ce444e3609"
+      },
+      {
+        "mode": "direct",
+        "src_w": 320,
+        "src_h": 180,
+        "min_ms": 2.783268,
+        "median_ms": 2.875178,
+        "mean_ms": 2.974009,
+        "p95_ms": 3.485175,
+        "max_ms": 4.925889,
+        "in_mp_s": 19.367796,
+        "out_mp_s": 77.471186,
+        "sha256": "e43b14d1cac8d02a227652068d81bc84d5224687d5337cb3b313e7ce444e3609"
+      }
+    ]
+  },
+  "speedups_vs_idle_pl_median": {
+    "downscale_hw_vs_1t": 5.75,
+    "downscale_hw_vs_4t": 1.76,
+    "downscale_wall_vs_1t": 5.59,
+    "downscale_wall_vs_4t": 1.71,
+    "direct_hw_vs_1t": 6.49,
+    "direct_hw_vs_4t": 2.0,
+    "direct_wall_vs_1t": 6.47,
+    "direct_wall_vs_4t": 2.0
+  }
+}

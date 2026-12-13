@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "synthetic": true,
+  "source_note": "SYNTHETIC SAMPLE REPLAY for offline pipeline verification (S0..S5). Derived test data; NOT measured KV260 hardware benchmarks.",
+  "scenario_id": "S0-S5_replay",
+  "run_id": "sample_01",
+  "created_utc": "2026-12-13T14:00:00.000000Z",
+  "git_commit": "synthetic-sample",
+  "os": "Ubuntu 24.04 LTS (synthetic sample replay)",
+  "kernel": "6.8.0-1036-xilinx",
+  "boot_firmware": "Xilinx ZynqMP Kria KV260 Vision AI Starter Kit (synthetic)",
+  "bitstream_hash": "synthetic-sample-no-bitstream",
+  "pl_clk_hz": 142857143,
+  "quality": 1,
+  "ambient_temp_c": 23.0,
+  "clock_offset_sec": 0.0,
+  "sample_hz": 2.0,
+  "warmup_recommended_sec": 5.0,
+  "scenarios": {
+    "S0": "Idle OS baseline (no 3D engine, no PL overlay)",
+    "S1": "3D engine only (Mali-400 MP2, no PL, no HUD)",
+    "S2": "3D engine + telemetry HUD (no PL)",
+    "S3": "Heterogeneous PS+PL standard (320x180 direct FBO + 4-filter PL + HUD)",
+    "S4": "Heterogeneous PS+PL full-res (1280x720 4x4 HW downscale + 4-filter PL + HUD)",
+    "S5": "Continuous thermal soak slice (steady-state S3 profile)"
+  },
+  "sysfs_paths": {
+    "ina260_dir": "[PATH: /sys/class/hwmon/hwmonN (name=ina260*)]",
+    "ams_dir": "[PATH: /sys/class/hwmon/hwmonN (name=ams*)]"
+  }
+}
