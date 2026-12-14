@@ -3,6 +3,11 @@ engine/ocean_drive
 engine/build/
 engine/*.o
 engine/tools/atmo_test
+firmware/r5f/build/
+firmware/r5f/bringup/build/
+firmware/r5f/sil/sil_runner
+firmware/r5f/sil/*.o
+*.elf
 *.o
 *.ko
 *.mod
@@ -22,10 +27,13 @@ hardware/hls/csim_atlas_640x360.ppm
 hardware/hls/test_frame_1280x720.ppm
 hardware/vivado/vivado_proj/
 hardware/vivado/vivado_featurestore.json
+vivado_featurestore.json
 hardware/vivado/repo/
 hardware/vivado/.Xil/
 hardware/package/dist/
+hardware/package/dist_ode/
 hardware/selftest/fpga_selftest
+hardware/selftest/ode_hw_selftest
 hardware/selftest/*.ppm
 hardware/driver/*.ko
 hardware/driver/*.o
@@ -45,6 +53,7 @@ engine/screenshots/
 data/raw/
 
 # Local backups, tool caches & editor configs
+sim/train/thermal_dataset.npz
 backup/
 __pycache__/
 *.pyc

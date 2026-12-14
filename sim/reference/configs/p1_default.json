@@ -1,0 +1,227 @@
+{
+  "spdx_license_identifier": "MIT",
+  "schema_version": "1.0.0",
+  "parameter_set": "P1",
+  "project": "Ocean Drive E",
+  "description": "Parameter Set P1 baseline configuration for AMD Kria KV260 HIL IPMSM electric-drive testbench (ARC-06).",
+  "simulation": {
+    "dt_s": 1.0e-6,
+    "f_pl_clk_hz": 142857143.0,
+    "rng_seed": 20261214
+  },
+  "motor": {
+    "type": "IPMSM",
+    "pole_pairs": 4,
+    "Rs_20c_ohm": 0.010,
+    "alpha_cu_per_k": 0.00393,
+    "Ld_h": 0.0002,
+    "Lq_h": 0.0005,
+    "psi_pm_20c_vs": 0.070,
+    "alpha_pm_per_k": -0.0012,
+    "J_kgm2": 0.025,
+    "B_nms": 0.0005,
+    "i_max_peak_a": 400.0,
+    "i_mtpa_peak_a": 360.0,
+    "n_max_rpm": 12000.0,
+    "saturation_enabled": false,
+    "saturation_lut": {
+      "id_abs_a": [0.0, 100.0, 200.0, 300.0, 400.0],
+      "iq_abs_a": [0.0, 100.0, 200.0, 300.0, 400.0],
+      "Ld_h_grid": [
+        [0.000200, 0.000199, 0.000196, 0.000192, 0.000187],
+        [0.000199, 0.000198, 0.000195, 0.000191, 0.000186],
+        [0.000196, 0.000195, 0.000192, 0.000188, 0.000183],
+        [0.000192, 0.000191, 0.000188, 0.000184, 0.000179],
+        [0.000187, 0.000186, 0.000183, 0.000179, 0.000174]
+      ],
+      "Lq_h_grid": [
+        [0.000500, 0.000492, 0.000468, 0.000425, 0.000375],
+        [0.000496, 0.000488, 0.000464, 0.000421, 0.000371],
+        [0.000488, 0.000480, 0.000456, 0.000414, 0.000365],
+        [0.000478, 0.000470, 0.000447, 0.000405, 0.000357],
+        [0.000466, 0.000458, 0.000436, 0.000395, 0.000348]
+      ]
+    }
+  },
+  "inverter": {
+    "topology": "2-level-3-phase",
+    "vdc_nom_v": 400.0,
+    "vdc_min_v": 150.0,
+    "f_pwm_hz": 20000.0,
+    "f_pl_clk_hz": 142857143.0,
+    "t_dead_s": 1.0e-6,
+    "t_dead_min_s": 0.1e-6,
+    "t_dead_max_s": 2.0e-6,
+    "v_ce_sat_v": 1.5,
+    "r_ce_ohm": 0.002,
+    "v_diode_v": 1.2,
+    "r_diode_ohm": 0.002,
+    "e_sw_on_j": 0.0015,
+    "e_sw_off_j": 0.0010,
+    "sw_v_ref_v": 400.0,
+    "sw_i_ref_a": 300.0,
+    "i_ocp_trip_a": 400.0
+  },
+  "sensors": {
+    "adc_bits": 12,
+    "i_fs_a": 500.0,
+    "i_offset_a": [0.0, 0.0, 0.0],
+    "i_gain_err": [0.0, 0.0, 0.0],
+    "i_noise_std_a": 0.35,
+    "enc_bits": 12,
+    "enc_quantization_enabled": true,
+    "vdc_bits": 12,
+    "vdc_fs_v": 600.0,
+    "vdc_noise_std_v": 0.25,
+    "temp_sensor_tau_s": 2.0
+  },
+  "thermal": {
+    "nodes": ["winding", "stator", "magnet", "coolant"],
+    "T_ambient_c": 25.0,
+    "T_coolant_in_c": 40.0,
+    "T_init_c": [25.0, 25.0, 25.0, 40.0],
+    "C_j_per_k": {
+      "winding": 2500.0,
+      "stator": 10000.0,
+      "magnet": 5000.0,
+      "coolant": 4200.0
+    },
+    "G_w_per_k": {
+      "winding_stator": 26.0,
+      "winding_coolant": 5.0,
+      "stator_coolant": 110.0,
+      "stator_magnet": 8.0,
+      "stator_ambient": 5.0,
+      "magnet_ambient": 1.0,
+      "coolant_inlet": 480.0
+    },
+    "iron_loss_split": {
+      "stator": 0.85,
+      "magnet": 0.15
+    },
+    "steinmetz": {
+      "k_h": 0.65,
+      "k_e": 0.0035,
+      "alpha_f": 1.0,
+      "beta_b": 1.8,
+      "psi_ref_vs": 0.070
+    },
+    "time_lapse_factor": 1.0,
+    "time_lapse_min": 1.0,
+    "time_lapse_max": 100.0
+  },
+  "battery": {
+    "soc_init": 0.80,
+    "capacity_ah": 120.0,
+    "r_int_ohm": 0.045,
+    "ocv_soc_lut": {
+      "soc": [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0],
+      "ocv_v": [319.3, 353.0, 365.7, 372.5, 377.8, 383.2, 388.8, 394.5, 400.0, 412.5, 427.5]
+    }
+  },
+  "vehicle": {
+    "mass_kg": 1600.0,
+    "cd_a_m2": 0.6,
+    "c_rr": 0.012,
+    "wheel_radius_m": 0.32,
+    "gear_ratio": 9.0,
+    "drivetrain_eff": 0.97,
+    "air_density_kgm3": 1.225,
+    "gravity_ms2": 9.81
+  },
+  "controller": {
+    "current_bw_hz": 1000.0,
+    "speed_bw_hz": 15.0,
+    "derate_temp_start_c": 140.0,
+    "derate_temp_max_c": 160.0,
+    "v_util_margin": 0.96,
+    "f_foc_hz": 20000.0,
+    "f_speed_hz": 1000.0
+  },
+  "acts": [
+    {
+      "act_id": 0,
+      "slug": "idle_standby",
+      "title": "Act 0: System Bring-Up & Standby Calibration",
+      "objective": "Verify config SHA-256 lock, zero-current ADC bias, encoder zeroing, and idle telemetry baseline.",
+      "target_speed_rpm": 0.0,
+      "target_torque_nm": 0.0,
+      "duration_s": 5.0,
+      "thermal_time_lapse": 1.0,
+      "load_mode": "dyno",
+      "fault_mode": "none"
+    },
+    {
+      "act_id": 1,
+      "slug": "mtpa_launch",
+      "title": "Act 1: Peak MTPA Launch & Energy Conservation",
+      "objective": "Accelerate under 360 A peak MTPA torque (reluctance + PM torque) and verify <= 0.5% energy balance (VAL-02).",
+      "target_speed_rpm": 3500.0,
+      "target_torque_nm": 233.5,
+      "duration_s": 10.0,
+      "thermal_time_lapse": 1.0,
+      "load_mode": "vehicle",
+      "fault_mode": "none"
+    },
+    {
+      "act_id": 2,
+      "slug": "field_weakening_sprint",
+      "title": "Act 2: Corner Speed & Deep Field-Weakening Sprint",
+      "objective": "Ramp smoothly through corner speed (~3600 rpm) into field weakening and MTPV up to 12000 rpm (VAL-04).",
+      "target_speed_rpm": 12000.0,
+      "target_torque_nm": 233.5,
+      "duration_s": 15.0,
+      "thermal_time_lapse": 1.0,
+      "load_mode": "vehicle",
+      "fault_mode": "none"
+    },
+    {
+      "act_id": 3,
+      "slug": "thermal_soak_derating",
+      "title": "Act 3: Accelerated Thermal Soak & CTL-04 Derating",
+      "objective": "Run 100x thermal time-lapse (SIM-07) to observe 600 s magnet tau, Rs(T)/psi_PM(T) drift, and 140-160 C torque derating.",
+      "target_speed_rpm": 3000.0,
+      "target_torque_nm": 230.0,
+      "duration_s": 10.0,
+      "thermal_time_lapse": 100.0,
+      "load_mode": "dyno",
+      "fault_mode": "none"
+    },
+    {
+      "act_id": 4,
+      "slug": "inverter_nonideal_harmonics",
+      "title": "Act 4: 7 ns PWM Dead-Time & 6k+/-1 Harmonic Audit",
+      "objective": "Compare real inverter (1 us dead-time + IGBT/diode drops) vs ideal inverter to confirm >= 20 dB 6k+/-1 harmonic reduction (VAL-03).",
+      "target_speed_rpm": 1500.0,
+      "target_torque_nm": 100.0,
+      "duration_s": 5.0,
+      "thermal_time_lapse": 1.0,
+      "load_mode": "dyno",
+      "fault_mode": "none"
+    },
+    {
+      "act_id": 5,
+      "slug": "fault_injection_diagnostics",
+      "title": "Act 5: Live Fault Injection (Open Switch, Sensor Offset, DC Sag)",
+      "objective": "Inject open-switch phase fault (DC + even harmonics), phase current offset/gain error, and DC-link voltage sag (SIM-09).",
+      "target_speed_rpm": 2000.0,
+      "target_torque_nm": 120.0,
+      "duration_s": 10.0,
+      "thermal_time_lapse": 1.0,
+      "load_mode": "dyno",
+      "fault_mode": "open_switch_phase_a"
+    },
+    {
+      "act_id": 6,
+      "slug": "overcurrent_protection_regen",
+      "title": "Act 6: Regenerative Braking & Overcurrent Latch Recovery",
+      "objective": "Verify regenerative power return to battery (SIM-12) and >= 400 A OCP immediate gate shutoff latch with explicit reset (SIM-13).",
+      "target_speed_rpm": 4000.0,
+      "target_torque_nm": -180.0,
+      "duration_s": 10.0,
+      "thermal_time_lapse": 1.0,
+      "load_mode": "vehicle",
+      "fault_mode": "ocp_trip_test"
+    }
+  ]
+}

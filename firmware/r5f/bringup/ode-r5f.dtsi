@@ -1,0 +1,58 @@
+// SPDX-License-Identifier: MIT
+/*
+ * Ocean Drive E — M0 Device Tree Overlay for Cortex-R5F_0 Remoteproc (Split Mode, TCM-Only)
+ * Target: AMD Kria KV260, Ubuntu 24.04 (6.8.0-1036-xilinx, zynqmp_r5_remoteproc.ko)
+ *
+ * Uses verified ZynqMP power domain IDs from xlnx-zynqmp-power.h:
+ *   PD_RPU_0     = 7
+ *   PD_R5_0_ATCM = 15 (0xFFE00000, 64 KB)
+ *   PD_R5_0_BTCM = 16 (0xFFE20000, 64 KB)
+ */
+
+/dts-v1/;
+/plugin/;
+
+/ {
+    fragment@0 {
+        target-path = "/";
+        __overlay__ {
+            #address-cells = <2>;
+            #size-cells = <2>;
+
+            tcm_0a: tcm_0a@ffe00000 {
+                compatible = "mmio-sram";
+                reg = <0x0 0xffe00000 0x0 0x10000>;
+                power-domains = <&zynqmp_firmware 15>;
+                status = "okay";
+            };
+
+            tcm_0b: tcm_0b@ffe20000 {
+                compatible = "mmio-sram";
+                reg = <0x0 0xffe20000 0x0 0x10000>;
+                power-domains = <&zynqmp_firmware 16>;
+                status = "okay";
+            };
+
+            rf5ss_ode: rf5ss {
+                compatible = "xlnx,zynqmp-r5-remoteproc";
+                #address-cells = <2>;
+                #size-cells = <2>;
+                ranges;
+                xlnx,cluster-mode = <0>; /* 0 = split mode */
+                status = "okay";
+
+                r5f_0: r5f_0 {
+                    compatible = "xilinx,r5f";
+                    #address-cells = <2>;
+                    #size-cells = <2>;
+                    ranges;
+                    sram = <&tcm_0a &tcm_0b>;
+                    power-domains = <&zynqmp_firmware 7>,
+                                    <&zynqmp_firmware 15>,
+                                    <&zynqmp_firmware 16>;
+                    status = "okay";
+                };
+            };
+        };
+    };
+};

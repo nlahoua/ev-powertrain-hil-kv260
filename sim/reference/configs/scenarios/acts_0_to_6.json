@@ -1,0 +1,265 @@
+{
+  "spdx_license_identifier": "MIT",
+  "schema_version": "1.0",
+  "project": "Ocean Drive E",
+  "config_ref": "../p1_default.json",
+  "total_demo_duration_s": 840,
+  "max_act_restart_s": 2.0,
+  "acts": [
+    {
+      "id": 0,
+      "duration_s": 60,
+      "title_de": "Akt 0: Auftakt — Ein Chip, fuenf Rechenwerke",
+      "title_en": "Act 0: Opening — One Chip, Five Compute Engines",
+      "key_message_de": "Alles hier rechnet live auf einem Board im einstelligen Wattbereich",
+      "key_message_en": "Everything runs live on a single sub-10W board",
+      "default_screen_mode": "A",
+      "secondary_screen_mode": "D",
+      "graphs": ["VIS-02", "VIS-06", "VIS-01", "VIS-11"],
+      "scene_mood": 0,
+      "initial_state": {
+        "speed_kmh": 45.0,
+        "road_grade_pct": 0.0,
+        "torque_ref_nm": 95.0,
+        "t_winding_c": 52.0,
+        "t_magnet_c": 48.0,
+        "t_coolant_c": 40.0,
+        "soc": 0.82
+      },
+      "controls": {
+        "mode": "torque",
+        "enc_enabled": true,
+        "decoupling_enabled": true,
+        "bw_i_hz": 1000.0,
+        "extra_delay_steps": 0,
+        "thermal_time_lapse": 1.0,
+        "fault_mask": 0,
+        "stress_load": false
+      },
+      "live_intervention": {
+        "action": "throttle_step",
+        "target_torque_nm": 210.0,
+        "switch_mode": "D"
+      }
+    },
+    {
+      "id": 1,
+      "duration_s": 120,
+      "title_de": "Akt 1: Elf Groessenordnungen in Echtzeit",
+      "title_en": "Act 1: Eleven Orders of Magnitude in Real Time",
+      "key_message_de": "Von 10 s Fahrt bis zur 7-ns-Schaltflanke laufen alle Zeitskalen gleichzeitig",
+      "key_message_en": "From 10 s trip dynamics down to 7 ns switching edges running simultaneously",
+      "default_screen_mode": "E",
+      "secondary_screen_mode": "E",
+      "graphs": ["VIS-20", "VIS-12", "VIS-01"],
+      "scene_mood": 0,
+      "initial_state": {
+        "speed_kmh": 72.0,
+        "road_grade_pct": 1.5,
+        "torque_ref_nm": 135.0,
+        "t_winding_c": 65.0,
+        "t_magnet_c": 58.0,
+        "t_coolant_c": 42.0,
+        "soc": 0.80
+      },
+      "controls": {
+        "mode": "torque",
+        "enc_enabled": true,
+        "decoupling_enabled": true,
+        "bw_i_hz": 1000.0,
+        "extra_delay_steps": 0,
+        "thermal_time_lapse": 1.0,
+        "fault_mask": 0,
+        "stress_load": false
+      },
+      "live_intervention": {
+        "action": "timescale_zoom_sweep",
+        "span_start_s": 10.0,
+        "span_end_s": 1.0e-8
+      }
+    },
+    {
+      "id": 2,
+      "duration_s": 180,
+      "title_de": "Akt 2: Antrieb, Symmetrie & Regelung",
+      "title_en": "Act 2: Drive Physics, Symmetry & Current Control",
+      "key_message_de": "Feldschwaechung ist Geometrie; 6k+-1 aus Symmetrie; Bode trifft Vorhersage",
+      "key_message_en": "Field weakening is geometry; 6k+-1 from symmetry; Bode matches theory",
+      "default_screen_mode": "B",
+      "secondary_screen_mode": "C",
+      "graphs": ["VIS-01", "VIS-02", "VIS-03", "VIS-04", "VIS-08", "VIS-07"],
+      "scene_mood": 2,
+      "initial_state": {
+        "speed_kmh": 30.0,
+        "road_grade_pct": 0.0,
+        "torque_ref_nm": 180.0,
+        "t_winding_c": 68.0,
+        "t_magnet_c": 60.0,
+        "t_coolant_c": 42.0,
+        "soc": 0.78
+      },
+      "controls": {
+        "mode": "torque",
+        "enc_enabled": true,
+        "decoupling_enabled": true,
+        "bw_i_hz": 1000.0,
+        "extra_delay_steps": 0,
+        "chirp_enabled": true,
+        "chirp_amp_a": 12.0,
+        "chirp_f0_hz": 20.0,
+        "chirp_f1_hz": 3500.0,
+        "thermal_time_lapse": 1.0,
+        "fault_mask": 0,
+        "stress_load": false
+      },
+      "live_intervention": {
+        "action": "step_extra_deadtime",
+        "sequence": [0, 1, 2, 3, 4]
+      }
+    },
+    {
+      "id": 3,
+      "duration_s": 120,
+      "title_de": "Akt 3: Sensorlos — Lock-in-Verstaerker im Regler",
+      "title_en": "Act 3: Sensorless — Lock-In Amplifier Inside the Controller",
+      "key_message_de": "HF-Injektion und synchrone Demodulation finden den Winkel ohne Drehgeber",
+      "key_message_en": "HF carrier injection and lock-in demodulation track rotor angle without encoder",
+      "default_screen_mode": "C",
+      "secondary_screen_mode": "B",
+      "graphs": ["VIS-05"],
+      "scene_mood": 1,
+      "initial_state": {
+        "speed_kmh": 6.0,
+        "road_grade_pct": 0.0,
+        "omega_ref_rpm": 240.0,
+        "torque_ref_nm": 60.0,
+        "t_winding_c": 58.0,
+        "t_magnet_c": 52.0,
+        "t_coolant_c": 40.0,
+        "soc": 0.77
+      },
+      "controls": {
+        "mode": "speed",
+        "enc_enabled": true,
+        "decoupling_enabled": true,
+        "bw_i_hz": 1000.0,
+        "extra_delay_steps": 0,
+        "thermal_time_lapse": 1.0,
+        "fault_mask": 0,
+        "stress_load": false
+      },
+      "live_intervention": {
+        "action": "toggle_encoder_off",
+        "target_enc_enabled": false
+      }
+    },
+    {
+      "id": 4,
+      "duration_s": 120,
+      "title_de": "Akt 4: Virtueller Temperatursensor in der PL",
+      "title_en": "Act 4: Virtual Magnet Temperature NN in FPGA Logic",
+      "key_message_de": "Das NN schaetzt die unmessbare Magnettemperatur; Derating schuetzt ab 140 C",
+      "key_message_en": "Fixed-point PL NN estimates unmeasurable magnet temperature; derating protects at 140 C",
+      "default_screen_mode": "A",
+      "secondary_screen_mode": "C",
+      "graphs": ["VIS-06", "VIS-08", "VIS-07"],
+      "scene_mood": 0,
+      "initial_state": {
+        "speed_kmh": 75.0,
+        "road_grade_pct": 8.0,
+        "torque_ref_nm": 195.0,
+        "t_winding_c": 105.0,
+        "t_magnet_c": 96.0,
+        "t_coolant_c": 55.0,
+        "soc": 0.72
+      },
+      "controls": {
+        "mode": "torque",
+        "enc_enabled": true,
+        "decoupling_enabled": true,
+        "bw_i_hz": 1000.0,
+        "extra_delay_steps": 0,
+        "thermal_time_lapse": 50.0,
+        "fault_mask": 0,
+        "stress_load": false
+      },
+      "live_intervention": {
+        "action": "set_thermal_timelapse",
+        "factor": 50.0
+      }
+    },
+    {
+      "id": 5,
+      "duration_s": 120,
+      "title_de": "Akt 5: Physikalische Fingerabdruecke von Fehlern",
+      "title_en": "Act 5: Physical Spectral Fingerprints of Hardware Faults",
+      "key_message_de": "Offener Schalter (DC + gerade), Offset (1*fe in dq), Gain-Fehler (2*fe in dq)",
+      "key_message_en": "Open switch (DC + even), current offset (1*fe in dq), gain mismatch (2*fe in dq)",
+      "default_screen_mode": "B",
+      "secondary_screen_mode": "C",
+      "graphs": ["VIS-01", "VIS-02", "VIS-03", "VIS-07", "VIS-08", "VIS-06"],
+      "scene_mood": 1,
+      "initial_state": {
+        "speed_kmh": 55.0,
+        "road_grade_pct": 0.0,
+        "omega_ref_rpm": 1500.0,
+        "torque_ref_nm": 100.0,
+        "t_winding_c": 70.0,
+        "t_magnet_c": 62.0,
+        "t_coolant_c": 42.0,
+        "soc": 0.70
+      },
+      "controls": {
+        "mode": "speed",
+        "enc_enabled": true,
+        "decoupling_enabled": true,
+        "bw_i_hz": 1000.0,
+        "extra_delay_steps": 0,
+        "thermal_time_lapse": 1.0,
+        "fault_mask": 0,
+        "stress_load": false
+      },
+      "live_intervention": {
+        "action": "cycle_fault_fingerprints",
+        "faults": ["open_switch_a", "i_offset_a", "i_gain_a"]
+      }
+    },
+    {
+      "id": 6,
+      "duration_s": 120,
+      "title_de": "Akt 6: Ehrliche Zahlen — Determinismus unter Last",
+      "title_en": "Act 6: Honest Numbers — Determinism Under Full Load",
+      "key_message_de": "float64-Validierung live; R5F in TCM (0 Misses) gegen A53 Linux unter Last",
+      "key_message_en": "Live float64 validation; R5F in TCM (0 misses) vs Linux A53 under DDR/GPU load",
+      "default_screen_mode": "B",
+      "secondary_screen_mode": "D",
+      "graphs": ["VIS-10", "VIS-09", "VIS-11", "VIS-12", "VIS-01", "VIS-02"],
+      "scene_mood": 0,
+      "initial_state": {
+        "speed_kmh": 95.0,
+        "road_grade_pct": 2.0,
+        "torque_ref_nm": 150.0,
+        "t_winding_c": 88.0,
+        "t_magnet_c": 78.0,
+        "t_coolant_c": 46.0,
+        "soc": 0.65
+      },
+      "controls": {
+        "mode": "torque",
+        "enc_enabled": true,
+        "decoupling_enabled": true,
+        "bw_i_hz": 1000.0,
+        "extra_delay_steps": 0,
+        "thermal_time_lapse": 1.0,
+        "fault_mask": 0,
+        "stress_load": true
+      },
+      "live_intervention": {
+        "action": "toggle_full_interference_stress",
+        "enable_3d": true,
+        "enable_pl_filters": true,
+        "enable_trace_dma": true
+      }
+    }
+  ]
+}
