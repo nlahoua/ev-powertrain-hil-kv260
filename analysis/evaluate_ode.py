@@ -31,8 +31,13 @@ import math
 import re
 import statistics
 import sys
+import warnings
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+# Ubuntu 24.04 pairs matplotlib 3.6.3 with pyparsing 3.1.1, whose internal
+# _mathtext grammar triggers pyparsing Forward UserWarnings under `-W error`.
+warnings.filterwarnings("ignore", category=UserWarning, module=r"pyparsing(\..*)?$")
 
 import matplotlib
 

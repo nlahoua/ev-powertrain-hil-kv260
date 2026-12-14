@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - ocean-drive-e
       - 'feature/*'
       - 'refactor/*'
       - 'ci/*'
@@ -155,7 +156,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p /tmp/ci_build/ode_assets
-          python3 -W error analysis/evaluate_ode.py --assets-dir /tmp/ci_build/ode_assets
+          python3 -W error -W "ignore::UserWarning:pyparsing" -W "ignore::UserWarning:pyparsing.core" analysis/evaluate_ode.py --assets-dir /tmp/ci_build/ode_assets
 
       - name: Run offline telemetry replay & report (make demo-replay && make report)
         run: |
