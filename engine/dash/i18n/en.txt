@@ -1,0 +1,209 @@
+# SPDX-License-Identifier: MIT
+# Ocean Drive E — English UI Strings (VIS-19)
+# UTF-8 key=value format
+
+# Provenance Tags (VIS-15)
+tag.meas=[MEAS]
+tag.calc=[CALC]
+tag.ref=[REF]
+tag.est=[EST]
+
+# Top & Status Banners
+banner.app=OCEAN DRIVE E • KV260 HIL TESTBENCH
+banner.live=LIVE
+banner.freeze=FROZEN
+banner.timelapse=THERMAL TIME-LAPSE – THERMAL TIME AXIS SCALED ONLY
+banner.sim_clock=SIM TIME
+banner.wall_clock=WALL TIME
+banner.lang=EN
+banner.mode=MODE
+banner.act=ACT
+banner.menu_hint=[M] MENU  [Z] FREEZE  [U/F6] DE/EN  [F1-F5] MODE  [PgUp/PgDn] ACT
+
+# Display Modes A-E (VIS-14)
+mode.a=A: COCKPIT (3D + TELEMETRY)
+mode.b=B: SPLIT (3D + LIVE PLOTS)
+mode.c=C: ENGINEERING (MULTI-PLOT)
+mode.d=D: INSPECTOR (DETAIL + FORMULA)
+mode.e=E: X-RAY (ARCHITECTURE + LATENCY)
+
+# Control Modes
+ctrl.off=OFF (HI-Z)
+ctrl.vf=V/f OPEN-LOOP
+ctrl.dq=dq CURRENT CTRL
+ctrl.mtpa=TORQUE / MTPA
+ctrl.speed=SPEED FOC
+ctrl.chirp=CHIRP SYS-ID
+
+# Fault Names (SIM-09)
+fault.none=NO FAULT
+fault.open_a=OPEN SWITCH PH. A
+fault.open_b=OPEN SWITCH PH. B
+fault.open_c=OPEN SWITCH PH. C
+fault.i_offset=CURRENT OFFSET FAULT
+fault.i_gain=CURRENT GAIN ERROR
+fault.vdc_sag=DC-LINK VOLTAGE SAG
+fault.param=PARAM MISMATCH
+fault.enc_loss=ENCODER LOSS
+fault.ocp=OVERCURRENT TRIP (OCP)
+fault.wdog=WATCHDOG TRIP
+
+# VIS-01 Oscilloscope
+g01.title=VIS-01 • OSCILLOSCOPE (ia, ib, ic & PWM)
+g01.x=TIME
+g01.y=CURRENT [A]
+g01.gates=GATES / CARRIER
+g01.deadtime=DEAD-TIME
+g01.trig_pwm=TRIG: PWM MIDPOINT
+g01.trig_zc=TRIG: ZERO-CROSS
+
+# VIS-02 id-iq Plane
+g02.title=VIS-02 • id-iq CURRENT PLANE (MTPA & FW)
+g02.x=id [A]
+g02.y=iq [A]
+g02.mtpa=MTPA CURVE
+g02.v_ell=VOLTAGE ELLIPSE
+g02.i_lim=CURRENT LIMIT
+g02.iso_t=CONST. TORQUE
+
+# VIS-03 FFT Spectrum
+g03.title=VIS-03 • 4096-PT HANN FFT SPECTRUM
+g03.x=FREQUENCY [Hz]
+g03.y=MAGNITUDE [dBA]
+g03.phase=PHASE ia
+g03.dq=dq CURRENT iq
+g03.thd=THD
+g03.ideal=IDEAL REF
+g03.fp_open=DC + EVEN (OPEN SWITCH)
+g03.fp_off=1·fe IN dq (OFFSET)
+g03.fp_gain=2·fe IN dq (GAIN ERR)
+
+# VIS-04 Bode Plot
+g04.title=VIS-04 • CURRENT-LOOP BODE (H1 & 1.5·Ts)
+g04.x=FREQUENCY [Hz]
+g04.y_mag=MAGNITUDE [dB]
+g04.y_ph=PHASE [°]
+g04.y_coh=COHERENCE γ²
+g04.meas=H1 MEASURED
+g04.theory=THEORY 1.5·Ts
+g04.fc=CROSSOVER fc
+g04.pm=PHASE MARGIN φm
+
+# VIS-05 Sensorless Lock-In
+g05.title=VIS-05 • SENSORLESS HFI LOCK-IN & ANGLE ERR
+g05.x=TIME / Δθe [°]
+g05.y_ang=ANGLE [°]
+g05.y_demod=DEMOD / sin(2Δθ)
+g05.true=TRUE θe
+g05.est=EST θe*
+g05.hist=ERROR HISTOGRAM
+g05.theory=THEORY sin(2Δθe)
+
+# VIS-06 Thermal & NN Derating
+g06.title=VIS-06 • MAGNET & WINDING TEMP (NN DERATE)
+g06.x=TIME [s]
+g06.y=TEMPERATURE [°C]
+g06.t_mag=MAGNET TRUE
+g06.t_nn=MAGNET NN
+g06.t_wnd=WINDING
+g06.t_cool=COOLANT
+g06.derate_lim=DERATE 140 °C
+g06.derate_act=DERATING ACTIVE
+g06.err_hist=NN ERROR [K]
+
+# VIS-07 Vehicle & ACC
+g07.title=VIS-07 • VEHICLE DYNAMICS, ACC PID & BATTERY
+g07.x=TIME [s]
+g07.y_spd=SPEED [km/h]
+g07.y_gap=GAP [m]
+g07.ego=EGO
+g07.lead=LEAD VEHICLE
+g07.gap_ref=TARGET GAP
+g07.headway=HEADWAY
+g07.pid=ACC PID TERMS
+g07.batt=BATTERY / REGEN
+
+# VIS-08 Efficiency Map
+g08.title=VIS-08 • EFFICIENCY MAP η(n, Te)
+g08.x=SPEED [rpm]
+g08.y=TORQUE [N·m]
+g08.env=FULL-LOAD ENVELOPE
+g08.eta=EFFICIENCY η
+
+# VIS-09 Live float64 Validation
+g09.title=VIS-09 • LIVE FLOAT64 VALIDATION (VAL-01)
+g09.x=TIME [ms]
+g09.y=CURRENT [A]
+g09.y_res=RESIDUAL [A]
+g09.pl=PL TRACE
+g09.f64=FLOAT64 REF
+g09.band=±1% BAND
+g09.pass=PASS
+g09.fail=EXCEEDED
+
+# VIS-10 Performance & Determinism
+g10.title=VIS-10 • REAL-TIME DETERMINISM & HW BUDGET
+g10.x=LATENCY [µs] (LOG)
+g10.y=COUNT
+g10.hil=HIL STEP (≤1 µs)
+g10.isr_lat=R5F IRQ LATENCY
+g10.isr_exec=R5F FOC EXEC (≤50 µs)
+g10.misses=DEADLINE MISSES
+g10.power=INA260 POWER
+g10.util=PL UTILIZATION
+
+# VIS-11 Architecture X-Ray
+g11.title=VIS-11 • K26C ARCHITECTURE X-RAY (5 ENGINES)
+g11.pl=PL FPGA @ 142.9 MHz
+g11.r5f=CORTEX-R5F_0 (TCM)
+g11.a53=QUAD CORTEX-A53
+g11.gpu=MALI-400 MP2 GPU
+g11.mem=BRAM IPC + DDR CMA
+
+# VIS-12 Timescale Ladder & VIS-20 Zoom
+g12.title=VIS-12/20 • TIMESCALE LADDER & CONTINUOUS ZOOM
+g12.x=TIMESCALE (10 s → 7 ns)
+g12.y=TIME DOMAIN
+g12.jitter=MEASURED JITTER
+g12.budget=DESIGN BUDGET
+g12.decade=ACTIVE DECADE
+
+# 7-Act Sequencer (DEM-01, DEM-03, DEM-07)
+act.0.title=ACT 0: OPENING – ONE CHIP, FIVE COMPUTE ENGINES
+act.0.desc=Everything here computes live on one sub-10 W Kria KV260 board.
+act.1.title=ACT 1: ELEVEN ORDERS OF MAGNITUDE IN REAL TIME
+act.1.desc=Continuous zoom from 10 s trip dynamics down to a single 7 ns PWM edge.
+act.2.title=ACT 2: DRIVE PHYSICS, SYMMETRY & CURRENT CONTROL
+act.2.desc=Field-weakening geometry, 6k±1 harmonics & Bode 1.5·Ts delay prediction.
+act.3.title=ACT 3: SENSORLESS – LOCK-IN AMPLIFIER IN THE CONTROLLER
+act.3.desc=HF injection + synchronous demodulation ~ sin(2Δθ) with encoder disabled.
+act.4.title=ACT 4: VIRTUAL MAGNET TEMPERATURE NN IN FPGA LOGIC
+act.4.desc=Fixed-point PL NN estimates unmeasurable magnet temp; derating at 140 °C.
+act.5.title=ACT 5: PHYSICAL SPECTRAL FINGERPRINTS OF FAULTS
+act.5.desc=Open switch (DC+even), sensor offset (1·fe in dq), gain error (2·fe in dq).
+act.6.title=ACT 6: HONEST NUMBERS – DETERMINISM UNDER LOAD
+act.6.desc=Live float64 validation (VAL-01); R5F TCM (0 misses) vs. Linux A53 under load.
+
+# Live Parameter & Fault Menu (DEM-05, CTL-07, SIM-09)
+menu.title=LIVE PARAMETERS & FAULT INJECTION
+menu.bw_i=Current-Loop BW [Hz]
+menu.bw_w=Speed-Loop BW [Hz]
+menu.extra_delay=Extra Dead-Time [PWM steps]
+menu.decoupling=dq Decoupling Feedforward
+menu.dt_comp=Dead-Time Compensation
+menu.mtpa=MTPA Trajectory
+menu.fw=Field Weakening
+menu.sensorless=Sensorless (HFI+AF)
+menu.derate=Thermal NN Derating
+menu.timelapse=Thermal Time-Lapse
+menu.chirp=Bode Chirp Excitation
+menu.grade=Road Grade [%]
+menu.acc_spd=ACC Set Speed [km/h]
+menu.acc_hw=ACC Time Headway [s]
+menu.fault_mode=Fault Injection
+menu.ocp_reset=Reset OCP Latch
+menu.zoom=Timescale Zoom
+menu.lang=Language (DE / EN)
+menu.on=ON
+menu.off=OFF
+menu.trigger=TRIGGER

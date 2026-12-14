@@ -77,16 +77,22 @@ static void decay_timer(float *t, float dt) {
 }
 
 static void handle_csi_or_ss3(char prefix, const char *seq, int len,
-                              int *toggle_mode) {
+                              int *toggle_mode, int *ode_next_act, int *ode_prev_act,
+                              int *ode_mode_req, int *ode_menu_up, int *ode_menu_down,
+                              int *ode_menu_left, int *ode_menu_right) {
     if (len <= 0) {
         return;
     }
     if (prefix == 'O') {
         switch (seq[0]) {
-            case 'A': g_in.t_fwd   = TTY_HOLD_SEC; break;
-            case 'B': g_in.t_back  = TTY_HOLD_SEC; break;
-            case 'C': g_in.t_right = TTY_HOLD_SEC; break;
-            case 'D': g_in.t_left  = TTY_HOLD_SEC; break;
+            case 'A': g_in.t_fwd   = TTY_HOLD_SEC; *ode_menu_up = 1; break;
+            case 'B': g_in.t_back  = TTY_HOLD_SEC; *ode_menu_down = 1; break;
+            case 'C': g_in.t_right = TTY_HOLD_SEC; *ode_menu_right = 1; break;
+            case 'D': g_in.t_left  = TTY_HOLD_SEC; *ode_menu_left = 1; break;
+            case 'P': *ode_mode_req = 0; break; /* F1 */
+            case 'Q': *ode_mode_req = 1; break; /* F2 */
+            case 'R': *ode_mode_req = 2; break; /* F3 */
+            case 'S': *ode_mode_req = 3; break; /* F4 */
             default: break;
         }
         return;
@@ -94,12 +100,20 @@ static void handle_csi_or_ss3(char prefix, const char *seq, int len,
     if (prefix == '[') {
         if (len == 1) {
             switch (seq[0]) {
-                case 'A': g_in.t_fwd   = TTY_HOLD_SEC; break;
-                case 'B': g_in.t_back  = TTY_HOLD_SEC; break;
-                case 'C': g_in.t_right = TTY_HOLD_SEC; break;
-                case 'D': g_in.t_left  = TTY_HOLD_SEC; break;
+                case 'A': g_in.t_fwd   = TTY_HOLD_SEC; *ode_menu_up = 1; break;
+                case 'B': g_in.t_back  = TTY_HOLD_SEC; *ode_menu_down = 1; break;
+                case 'C': g_in.t_right = TTY_HOLD_SEC; *ode_menu_right = 1; break;
+                case 'D': g_in.t_left  = TTY_HOLD_SEC; *ode_menu_left = 1; break;
                 case 'Z': *toggle_mode = 1; break; /* Shift+Tab */
                 default: break;
+            }
+        } else if (len >= 2 && seq[len - 1] == '~') {
+            if (seq[0] == '5' && len == 2) {
+                *ode_prev_act = 1; /* PageUp */
+            } else if (seq[0] == '6' && len == 2) {
+                *ode_next_act = 1; /* PageDown */
+            } else if (len == 3 && seq[0] == '1' && seq[1] == '5') {
+                *ode_mode_req = 4; /* F5 */
             }
         }
     }
@@ -151,7 +165,8 @@ int input_init(int enable_tty) {
             memset(key_bits, 0, sizeof(key_bits));
             if (ioctl(fd, EVIOCGBIT(EV_KEY, sizeof(key_bits)), key_bits) >= 0) {
                 if (test_bit(KEY_W, key_bits, KEY_MAX + 1) ||
-                    test_bit(KEY_UP, key_bits, KEY_MAX + 1)) {
+                    test_bit(KEY_UP, key_bits, KEY_MAX + 1) ||
+                    test_bit(KEY_PAGEDOWN, key_bits, KEY_MAX + 1)) {
                     is_kbd = 1;
                 }
             }
@@ -213,6 +228,19 @@ void input_poll(InputState *st, float dt) {
     int toggle_hud = 0;
     int toggle_presentation = 0;
     int quit = 0;
+    int ode_next_act = 0;
+    int ode_prev_act = 0;
+    int ode_restart_act = 0;
+    int ode_mode_req = -1;
+    int ode_toggle_freeze = 0;
+    int ode_toggle_menu = 0;
+    int ode_toggle_lang = 0;
+    int ode_toggle_auto = 0;
+    int ode_toggle_formula = 0;
+    int ode_menu_up = 0;
+    int ode_menu_down = 0;
+    int ode_menu_left = 0;
+    int ode_menu_right = 0;
 
     if (!st) {
         return;
@@ -220,6 +248,7 @@ void input_poll(InputState *st, float dt) {
 
     memset(st, 0, sizeof(*st));
     st->mood_req = -1;
+    st->ode_mode_req = -1;
 
     if (!g_initialized) {
         return;
@@ -302,6 +331,29 @@ void input_poll(InputState *st, float dt) {
                         case KEY_G:   cycle_fpga_preset = 1; break;
                         case KEY_H:   toggle_hud = 1; break;
                         case KEY_T:   toggle_presentation = 1; break;
+                        case KEY_PAGEDOWN:
+                        case KEY_N:   ode_next_act = 1; break;
+                        case KEY_PAGEUP:
+                        case KEY_B:   ode_prev_act = 1; break;
+                        case KEY_BACKSPACE: ode_restart_act = 1; break;
+                        case KEY_F1:  ode_mode_req = 0; break;
+                        case KEY_F2:  ode_mode_req = 1; break;
+                        case KEY_F3:  ode_mode_req = 2; break;
+                        case KEY_F4:  ode_mode_req = 3; break;
+                        case KEY_F5:  ode_mode_req = 4; break;
+                        case KEY_Z:   ode_toggle_freeze = 1; break;
+                        case KEY_M:   ode_toggle_menu = 1; break;
+                        case KEY_U:
+                        case KEY_F6:  ode_toggle_lang = 1; break;
+                        case KEY_F7:  ode_toggle_auto = 1; break;
+                        case KEY_F8:  ode_toggle_formula = 1; break;
+                        case KEY_UP:    ode_menu_up = 1; break;
+                        case KEY_DOWN:  ode_menu_down = 1; break;
+                        case KEY_LEFT:
+                        case KEY_MINUS: ode_menu_left = 1; break;
+                        case KEY_RIGHT:
+                        case KEY_EQUAL:
+                        case KEY_ENTER: ode_menu_right = 1; break;
                         case KEY_X:
                         case KEY_ESC: quit = 1; break;
                         default: break;
@@ -369,7 +421,10 @@ void input_poll(InputState *st, float dt) {
                                 char one[8];
                                 ssize_t r2 = read(STDIN_FILENO, one, sizeof(one));
                                 if (r2 > 0) {
-                                    handle_csi_or_ss3(prefix, one, (int)r2, &toggle_mode);
+                                    handle_csi_or_ss3(prefix, one, (int)r2, &toggle_mode,
+                                                      &ode_next_act, &ode_prev_act, &ode_mode_req,
+                                                      &ode_menu_up, &ode_menu_down,
+                                                      &ode_menu_left, &ode_menu_right);
                                 }
                             }
                         } else if (prefix == '[' && avail >= 2) {
@@ -380,15 +435,19 @@ void input_poll(InputState *st, float dt) {
                                 ++k;
                             }
                             if (k < avail) {
-                                if (k == 1) {
-                                    handle_csi_or_ss3(prefix, tail + 1, 1, &toggle_mode);
-                                }
+                                handle_csi_or_ss3(prefix, tail + 1, (int)k, &toggle_mode,
+                                                  &ode_next_act, &ode_prev_act, &ode_mode_req,
+                                                  &ode_menu_up, &ode_menu_down,
+                                                  &ode_menu_left, &ode_menu_right);
                                 consumed = k + 1;
                             } else {
                                 consumed = avail;
                             }
                         } else if (prefix == 'O' && avail >= 2) {
-                            handle_csi_or_ss3(prefix, tail + 1, 1, &toggle_mode);
+                            handle_csi_or_ss3(prefix, tail + 1, 1, &toggle_mode,
+                                              &ode_next_act, &ode_prev_act, &ode_mode_req,
+                                              &ode_menu_up, &ode_menu_down,
+                                              &ode_menu_left, &ode_menu_right);
                             consumed = 2;
                         }
                         if (extra == 0) {
@@ -428,6 +487,14 @@ void input_poll(InputState *st, float dt) {
                     case 'g': case 'G': cycle_fpga_preset = 1; break;
                     case 'h': case 'H': toggle_hud = 1; break;
                     case 't': case 'T': toggle_presentation = 1; break;
+                    case 'n': case 'N': ode_next_act = 1; break;
+                    case 'b': case 'B': ode_prev_act = 1; break;
+                    case 0x7f: case 0x08: ode_restart_act = 1; break;
+                    case 'z': case 'Z': ode_toggle_freeze = 1; break;
+                    case 'm': case 'M': ode_toggle_menu = 1; break;
+                    case 'u': case 'U': ode_toggle_lang = 1; break;
+                    case '-':           ode_menu_left = 1; break;
+                    case '+': case '=': case '\r': case '\n': ode_menu_right = 1; break;
                     case 'x': case 'X': quit = 1; break;
                     default: break;
                 }
@@ -472,6 +539,19 @@ void input_poll(InputState *st, float dt) {
         st->toggle_hud          = toggle_hud;
         st->toggle_presentation = toggle_presentation;
         st->quit              = quit;
+        st->ode_next_act       = ode_next_act;
+        st->ode_prev_act       = ode_prev_act;
+        st->ode_restart_act    = ode_restart_act;
+        st->ode_mode_req       = ode_mode_req;
+        st->ode_toggle_freeze  = ode_toggle_freeze;
+        st->ode_toggle_menu    = ode_toggle_menu;
+        st->ode_toggle_lang    = ode_toggle_lang;
+        st->ode_toggle_auto    = ode_toggle_auto;
+        st->ode_toggle_formula = ode_toggle_formula;
+        st->ode_menu_up        = ode_menu_up;
+        st->ode_menu_down      = ode_menu_down;
+        st->ode_menu_left      = ode_menu_left;
+        st->ode_menu_right     = ode_menu_right;
 
         st->any_move_key = (st->throttle != 0.0f || st->steer != 0.0f ||
                             st->vertical != 0.0f || st->boost != 0 || st->brake != 0 ||

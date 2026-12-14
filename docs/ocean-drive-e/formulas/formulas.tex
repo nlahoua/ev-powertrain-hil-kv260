@@ -1,0 +1,69 @@
+% SPDX-License-Identifier: MIT
+% Ocean Drive E — Mathematical Formula Reference (VIS-17)
+% All equations correspond to Parameter Set P1 (sim/reference/configs/p1_default.json).
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage[margin=20mm]{geometry}
+
+\title{Ocean Drive E --- Engineering Dashboard Formula Sheet (VIS-17)}
+\author{AMD Kria KV260 Heterogeneous HIL Electric-Drive Testbench}
+\date{Parameter Set P1}
+
+\begin{document}
+\maketitle
+
+\section{IPMSM $dq$-Axis Model \& Electromagnetic Torque (VIS-01, VIS-09)}
+\begin{align}
+u_d &= R_s(T_w)\,i_d + L_d\,\frac{\mathrm{d}i_d}{\mathrm{d}t} - \omega_e L_q i_q \\
+u_q &= R_s(T_w)\,i_q + L_q\,\frac{\mathrm{d}i_q}{\mathrm{d}t} + \omega_e \bigl(L_d i_d + \psi_{\mathrm{PM}}(T_m)\bigr) \\
+T_e &= \frac{3}{2}\,p\,\bigl(\psi_{\mathrm{PM}} i_q + (L_d - L_q)\,i_d i_q\bigr)
+\end{align}
+
+\section{MTPA Trajectory \& Voltage-Limit Field-Weakening Ellipse (VIS-02)}
+\begin{align}
+i_d^{\mathrm{MTPA}} &= \frac{\psi_{\mathrm{PM}}}{2(L_q - L_d)} - \sqrt{\frac{\psi_{\mathrm{PM}}^2}{4(L_q - L_d)^2} + i_q^2} \\
+\bigl(L_d i_d + \psi_{\mathrm{PM}}\bigr)^2 + \bigl(L_q i_q\bigr)^2 &\le \left(\frac{V_{\max}}{\omega_e}\right)^2, \quad V_{\max} = \frac{V_{\mathrm{dc}}}{\sqrt{3}} \\
+i_d^2 + i_q^2 &\le I_{\max}^2
+\end{align}
+
+\section{Inverter Dead-Time \& $6k \pm 1$ Harmonic Spectrum (VIS-03, Act 4/5)}
+\begin{align}
+\Delta u_{\mathrm{dt}}(\theta_e) &= \frac{4}{\pi}\frac{t_{\mathrm{dead}}}{T_s} V_{\mathrm{dc}} \sum_{k=0}^{\infty} \frac{\sin\bigl((6k \pm 1)\theta_e\bigr)}{6k \pm 1} \\
+f_{\mathrm{abc}} &= (6k \pm 1)\,f_e, \qquad f_{dq} = 6k\,f_e, \qquad \mathrm{THD} = \frac{\sqrt{\sum_{h=2}^{H} I_h^2}}{I_1}
+\end{align}
+
+\section{Current-Loop Bode Transfer Function with $1.5\,T_s$ Delay (VIS-04, VAL-05)}
+\begin{align}
+G_{\mathrm{ol}}(j\omega) &= \frac{\omega_{\mathrm{bw}}}{j\omega}\,e^{-j\omega (1.5 + N_{\mathrm{ext}}) T_s}, \qquad T(j\omega) = \frac{G_{\mathrm{ol}}(j\omega)}{1 + G_{\mathrm{ol}}(j\omega)} \\
+\hat{H}_1(f) &= \frac{S_{yu}(f)}{S_{uu}(f)}, \qquad \gamma^2(f) = \frac{|S_{yu}(f)|^2}{S_{uu}(f)\,S_{yy}(f)} \\
+\varphi_m &= 90^\circ - \omega_c (1.5 + N_{\mathrm{ext}}) T_s \cdot \frac{180^\circ}{\pi}
+\end{align}
+
+\section{HFI Lock-In Sensorless Demodulation (VIS-05, CTL-06)}
+\begin{align}
+u_{d,\mathrm{hf}}(t) &= V_{\mathrm{hf}}\cos(\omega_{\mathrm{hf}} t), \qquad \Delta i_{q,\mathrm{hf}} \propto \frac{V_{\mathrm{hf}}}{\omega_{\mathrm{hf}}}\frac{L_q - L_d}{2 L_d L_q}\sin(2\Delta\theta_e) \\
+\varepsilon_{\mathrm{demod}} &= \mathrm{LPF}\!\left\{i_q(t)\cdot 2\sin(\omega_{\mathrm{hf}} t)\right\} \approx K_{\mathrm{hfi}}\sin(2(\theta_e - \hat{\theta}_e))
+\end{align}
+
+\section{4-Node Thermal Network ODE \& Magnet Derating (VIS-06, SIM-06/07)}
+\begin{align}
+C_i\,\frac{\mathrm{d}T_i}{\mathrm{d}t} &= \lambda_{\mathrm{tl}} \left(P_i + \sum_{j} G_{ij}(T_j - T_i)\right) \\
+R_s(T_w) &= R_{s0}\bigl[1 + \alpha_{\mathrm{Cu}}(T_w - 20^\circ\mathrm{C})\bigr], \qquad \psi_{\mathrm{PM}}(T_m) = \psi_0\bigl[1 + \alpha_{\mathrm{PM}}(T_m - 20^\circ\mathrm{C})\bigr] \\
+k_{\mathrm{derate}}(\hat{T}_m) &= \mathrm{clamp}\!\left(1 - 0.8\,\frac{\hat{T}_m - 140^\circ\mathrm{C}}{20\,\mathrm{K}},\;0.2,\;1.0\right)
+\end{align}
+
+\section{Longitudinal Vehicle Dynamics \& ACC PID (VIS-07, SIM-08, CTL-09)}
+\begin{align}
+m\dot{v} &= \frac{\eta i_g}{r_w} T_e - \tfrac{1}{2}\rho c_w A v^2 - c_{rr} m g \cos\alpha - m g \sin\alpha \\
+d_{\mathrm{ref}} &= d_0 + h_t v, \qquad a_{\mathrm{ACC}} = K_p e_d + K_i \int e_d\,\mathrm{d}t + K_d \dot{e}_d^{\mathrm{filt}}
+\end{align}
+
+\section{First-Law Energy Balance \& Efficiency Map (VIS-08, SIM-10, VAL-02)}
+\begin{align}
+P_{\mathrm{dc}} &= P_{\mathrm{inv}} + P_{\mathrm{Cu}} + P_{\mathrm{Fe}} + P_{\mathrm{fric}} + P_{\mathrm{shaft}} + \frac{\mathrm{d}E_{\mathrm{mag}}}{\mathrm{d}t} + \frac{\mathrm{d}E_{\mathrm{kin}}}{\mathrm{d}t} \\
+\eta(n, T_e) &= \frac{T_e\,\omega_m}{P_{\mathrm{dc}}}, \qquad P_{\mathrm{Cu}} = \frac{3}{2} R_s (i_d^2 + i_q^2)
+\end{align}
+
+\end{document}

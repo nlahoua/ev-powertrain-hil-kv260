@@ -1,0 +1,209 @@
+# SPDX-License-Identifier: MIT
+# Ocean Drive E — Deutsche UI-Texte (Standard / Default, VIS-19)
+# UTF-8 key=value format
+
+# Provenance Tags (VIS-15)
+tag.meas=[GEM]
+tag.calc=[BER]
+tag.ref=[SOLL]
+tag.est=[SCHÄTZ]
+
+# Top & Status Banners
+banner.app=OCEAN DRIVE E • KV260 HIL-PRÜFSTAND
+banner.live=LIVE
+banner.freeze=EINGEFROREN
+banner.timelapse=ZEITRAFFER THERMIK – NUR THERMISCHE ZEITACHSE SKALIERT
+banner.sim_clock=SIM-ZEIT
+banner.wall_clock=ECHTZEIT
+banner.lang=DE
+banner.mode=MODUS
+banner.act=AKT
+banner.menu_hint=[M] MENÜ  [Z] FREEZE  [U/F6] DE/EN  [F1-F5] MODUS  [PgUp/PgDn] AKT
+
+# Display Modes A-E (VIS-14)
+mode.a=A: COCKPIT (3D + TELEMETRIE)
+mode.b=B: SPLIT (3D + LIVE-GRAPHEN)
+mode.c=C: ENGINEERING (MULTI-GRAPH)
+mode.d=D: INSPEKTOR (DETAIL + FORMEL)
+mode.e=E: X-RAY (ARCHITEKTUR + LATENZ)
+
+# Control Modes
+ctrl.off=AUS (HI-Z)
+ctrl.vf=U/f STEUERUNG
+ctrl.dq=dq-STROMREGELUNG
+ctrl.mtpa=MOMENT / MTPA
+ctrl.speed=DREHZAHL-FOC
+ctrl.chirp=CHIRP-IDENTIFIKATION
+
+# Fault Names (SIM-09)
+fault.none=KEIN FEHLER
+fault.open_a=OFFENER SCHALTER PH. A
+fault.open_b=OFFENER SCHALTER PH. B
+fault.open_c=OFFENER SCHALTER PH. C
+fault.i_offset=STROM-OFFSET-FEHLER
+fault.i_gain=STROM-VERSTÄRKUNGSFEHLER
+fault.vdc_sag=ZWISCHENKREIS-EINBRUCH
+fault.param=PARAMETER-ABWEICHUNG
+fault.enc_loss=GEBER-AUSFALL
+fault.ocp=ÜBERSTROM-ABSCHALTUNG (OCP)
+fault.wdog=WATCHDOG-AUSLÖSUNG
+
+# VIS-01 Oscilloscope
+g01.title=VIS-01 • OSZILLOSKOP (ia, ib, ic & PWM)
+g01.x=ZEIT
+g01.y=STROM [A]
+g01.gates=GATES / TRÄGER
+g01.deadtime=TOTZEIT
+g01.trig_pwm=TRIG: PWM-MITTE
+g01.trig_zc=TRIG: NULLDURCHGANG
+
+# VIS-02 id-iq Plane
+g02.title=VIS-02 • id-iq STROMEBENE (MTPA & FELDSCHWÄCHUNG)
+g02.x=id [A]
+g02.y=iq [A]
+g02.mtpa=MTPA-KURVE
+g02.v_ell=SPANNUNGSELLIPSE
+g02.i_lim=STROMGRENZE
+g02.iso_t=KONST. MOMENT
+
+# VIS-03 FFT Spectrum
+g03.title=VIS-03 • 4096-PKT HANN-FFT SPEKTRUM
+g03.x=FREQUENZ [Hz]
+g03.y=AMPLITUDE [dBA]
+g03.phase=PHASE ia
+g03.dq=dq-STROM iq
+g03.thd=THD
+g03.ideal=IDEAL-REF
+g03.fp_open=DC + GERADE (OFFENER SCHALTER)
+g03.fp_off=1·fe IN dq (OFFSET)
+g03.fp_gain=2·fe IN dq (VERSTÄRKUNG)
+
+# VIS-04 Bode Plot
+g04.title=VIS-04 • STROMREGELKREIS BODE (H1 & 1,5·Ts)
+g04.x=FREQUENZ [Hz]
+g04.y_mag=BETRAG [dB]
+g04.y_ph=PHASE [°]
+g04.y_coh=KOHÄRENZ γ²
+g04.meas=H1 GEMESSEN
+g04.theory=THEORIE 1,5·Ts
+g04.fc=DURCHTRITT fc
+g04.pm=PHASENRESERVE φm
+
+# VIS-05 Sensorless Lock-In
+g05.title=VIS-05 • GEBERLOS HFI LOCK-IN & WINKELFEHLER
+g05.x=ZEIT / Δθe [°]
+g05.y_ang=WINKEL [°]
+g05.y_demod=DEMOD / sin(2Δθ)
+g05.true=WAHR θe
+g05.est=SCHÄTZ θe*
+g05.hist=FEHLER-HISTOGRAMM
+g05.theory=THEORIE sin(2Δθe)
+
+# VIS-06 Thermal & NN Derating
+g06.title=VIS-06 • MAGNET- & WICKLUNGSTEMPERATUR (NN)
+g06.x=ZEIT [s]
+g06.y=TEMPERATUR [°C]
+g06.t_mag=MAGNET WAHR
+g06.t_nn=MAGNET NN
+g06.t_wnd=WICKLUNG
+g06.t_cool=KÜHLMITTEL
+g06.derate_lim=DERATING 140 °C
+g06.derate_act=DERATING AKTIV
+g06.err_hist=NN-FEHLER [K]
+
+# VIS-07 Vehicle & ACC
+g07.title=VIS-07 • FAHRZEUGDYNAMIK, ACC-PID & BATTERIE
+g07.x=ZEIT [s]
+g07.y_spd=GESCHW. [km/h]
+g07.y_gap=ABSTAND [m]
+g07.ego=EGO
+g07.lead=VORAUSFAHRZEUG
+g07.gap_ref=SOLL-ABSTAND
+g07.headway=ZEITLÜCKE
+g07.pid=ACC PID-ANTEILE
+g07.batt=BATTERIE / REKUP.
+
+# VIS-08 Efficiency Map
+g08.title=VIS-08 • WIRKUNGSGRADKENNFELD η(n, Te)
+g08.x=DREHZAHL [1/min]
+g08.y=DREHMOMENT [N·m]
+g08.env=VOLLLASTKURVE
+g08.eta=WIRKUNGSGRAD η
+
+# VIS-09 Live float64 Validation
+g09.title=VIS-09 • LIVE FLOAT64-VALIDIERUNG (VAL-01)
+g09.x=ZEIT [ms]
+g09.y=STROM [A]
+g09.y_res=RESIDUUM [A]
+g09.pl=PL-TRACE
+g09.f64=FLOAT64-REF
+g09.band=±1% TOLERANZ
+g09.pass=BESTANDEN
+g09.fail=ABWEICHUNG
+
+# VIS-10 Performance & Determinism
+g10.title=VIS-10 • ECHTZEIT-DETERMINISMUS & HARDWARE-BUDGET
+g10.x=LATENZ [µs] (LOG)
+g10.y=HÄUFIGKEIT
+g10.hil=HIL-SCHRITT (≤1 µs)
+g10.isr_lat=R5F IRQ-LATENZ
+g10.isr_exec=R5F FOC-DAUER (≤50 µs)
+g10.misses=FRISTVERLETZUNGEN
+g10.power=INA260 LEISTUNG
+g10.util=PL-AUSLASTUNG
+
+# VIS-11 Architecture X-Ray
+g11.title=VIS-11 • K26C ARCHITEKTUR X-RAY (5 ENGINES)
+g11.pl=PL FPGA @ 142,9 MHz
+g11.r5f=CORTEX-R5F_0 (TCM)
+g11.a53=QUAD CORTEX-A53
+g11.gpu=MALI-400 MP2 GPU
+g11.mem=BRAM IPC + DDR CMA
+
+# VIS-12 Timescale Ladder & VIS-20 Zoom
+g12.title=VIS-12/20 • ZEITSKALEN-LEITER & KONTINUIERLICHER ZOOM
+g12.x=ZEITSKALA (10 s → 7 ns)
+g12.y=ZEITEBENE
+g12.jitter=GEMESSENER JITTER
+g12.budget=DESIGN-BUDGET
+g12.decade=AKTIVE DEKADE
+
+# 7-Act Sequencer (DEM-01, DEM-03, DEM-07)
+act.0.title=AKT 0: AUFTAKT – EIN CHIP, FÜNF RECHENWERKE
+act.0.desc=Alles hier rechnet live auf einem Board im einstelligen Wattbereich.
+act.1.title=AKT 1: ELF GRÖSSENORDNUNGEN IN ECHTZEIT
+act.1.desc=Stufenloser Zoom von 10 s Fahrt bis zur einzelnen 7-ns-Schaltflanke.
+act.2.title=AKT 2: ANTRIEB, SYMMETRIE & STROMREGELUNG
+act.2.desc=Feldschwächung (Geometrie), 6k±1 Harmonische & Bode (1,5·Ts Totzeit).
+act.3.title=AKT 3: SENSORLOS – LOCK-IN-VERSTÄRKER IM REGLER
+act.3.desc=HF-Injektion + synchrone Demodulation ~ sin(2Δθ) ohne Drehgeber.
+act.4.title=AKT 4: VIRTUELLER TEMPERATURSENSOR IN DER PL
+act.4.desc=Festkomma-NN schätzt unmessbare Magnettemperatur; Derating ab 140 °C.
+act.5.title=AKT 5: PHYSIKALISCHE FEHLER-FINGERABDRÜCKE
+act.5.desc=Offener Schalter (DC+gerade), Sensor-Offset (1·fe), Gain-Fehler (2·fe).
+act.6.title=AKT 6: EHRLICHE ZAHLEN – DETERMINISMUS UNTER LAST
+act.6.desc=Live float64-Validierung (VAL-01); R5F in TCM (0 Misses) vs. A53 unter Last.
+
+# Live Parameter & Fault Menu (DEM-05, CTL-07, SIM-09)
+menu.title=LIVE-PARAMETER & FEHLEREINSPEISUNG
+menu.bw_i=Stromregel-Bandbreite [Hz]
+menu.bw_w=Drehzahl-Bandbreite [Hz]
+menu.extra_delay=Zusatz-Totzeit [PWM-Takte]
+menu.decoupling=Entkopplung (dq-Vorsteuerung)
+menu.dt_comp=Totzeitkompensation
+menu.mtpa=MTPA-Trajektorie
+menu.fw=Feldschwächung
+menu.sensorless=Geberlos-Betrieb (HFI+AF)
+menu.derate=Thermisches NN-Derating
+menu.timelapse=Thermik-Zeitraffer
+menu.chirp=Bode-Chirp-Anregung
+menu.grade=Steigung [%]
+menu.acc_spd=ACC Wunschgeschw. [km/h]
+menu.acc_hw=ACC Zeitlücke [s]
+menu.fault_mode=Fehlerinjektion
+menu.ocp_reset=OCP-Schutz zurücksetzen
+menu.zoom=Zeitskalen-Zoom
+menu.lang=Sprache (DE / EN)
+menu.on=EIN
+menu.off=AUS
+menu.trigger=AUSLÖSEN
