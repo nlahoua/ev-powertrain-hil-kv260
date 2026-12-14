@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# Ocean Drive E — Deutsche UI-Texte (Standard / Default, VIS-19)
+# Ocean Drive E – Deutsche UI-Texte (Standard / Default, VIS-19)
 # UTF-8 key=value format
 
 # Provenance Tags (VIS-15)
@@ -9,16 +9,36 @@ tag.ref=[SOLL]
 tag.est=[SCHÄTZ]
 
 # Top & Status Banners
-banner.app=OCEAN DRIVE E • KV260 HIL-PRÜFSTAND
+banner.app=OCEAN DRIVE E
 banner.live=LIVE
-banner.freeze=EINGEFROREN
-banner.timelapse=ZEITRAFFER THERMIK – NUR THERMISCHE ZEITACHSE SKALIERT
-banner.sim_clock=SIM-ZEIT
-banner.wall_clock=ECHTZEIT
+banner.freeze=FROZEN
+banner.timelapse=ZEITRAFFER THERMIK (SIM-07) – NUR THERMISCHE ZEITACHSE SKALIERT
+banner.sim_clock=SIM
+banner.wall_clock=RT
 banner.lang=DE
 banner.mode=MODUS
 banner.act=AKT
-banner.menu_hint=[M] MENÜ  [Z] FREEZE  [U/F6] DE/EN  [F1-F5] MODUS  [PgUp/PgDn] AKT
+banner.menu_hint=[M] MENÜ  [SPACE] FREEZE  [L] DE/EN  [F1-F5] MODUS  [PgUp/Dn] AKT
+nav.sub=KV260 HIL
+nav.tab.a=A · TWIN
+nav.tab.b=B · SPLIT
+nav.tab.c=C · LABOR
+nav.tab.d=D · FOKUS
+nav.tab.e=E · RÖNTGEN
+
+# 3D Digital Twin Workstation Overlays & Hero KPIs
+twin.hdr.motor=3D IPMSM & SiC-INVERTER DIGITAL TWIN  |  8-POL NdFeB · 20 kHz LIVE
+twin.hdr.motor_short=3D IPMSM & SiC DIGITAL TWIN  |  8-POL · 20 kHz
+twin.hdr.road=3D FAHRZEUG-STRECKENSIMULATION (SIM-08)  |  [V] 3D-Motor-Twin
+twin.leg.is=Cyan: i_s Vektor
+twin.leg.d=Grün: d-Achse
+twin.leg.th=Amber: θ_est
+twin.leg.tmag=Magnet: T_mag NN
+twin.leg.road=[V] Straße
+kpi.speed=DREHZAHL / SPEED
+kpi.torque=DREHMOMENT / TORQUE
+kpi.power=LEISTUNG / POWER
+kpi.magnet=ROTOR-MAGNET (PL-NN)
 
 # Display Modes A-E (VIS-14)
 mode.a=A: COCKPIT (3D + TELEMETRIE)
@@ -52,7 +72,7 @@ fault.wdog=WATCHDOG-AUSLÖSUNG
 g01.title=VIS-01 • OSZILLOSKOP (ia, ib, ic & PWM)
 g01.x=ZEIT
 g01.y=STROM [A]
-g01.gates=GATES / TRÄGER
+g01.gates=GATES A/B/C & PWM
 g01.deadtime=TOTZEIT
 g01.trig_pwm=TRIG: PWM-MITTE
 g01.trig_zc=TRIG: NULLDURCHGANG
@@ -153,12 +173,15 @@ g10.power=INA260 LEISTUNG
 g10.util=PL-AUSLASTUNG
 
 # VIS-11 Architecture X-Ray
-g11.title=VIS-11 • K26C ARCHITEKTUR X-RAY (5 ENGINES)
+g11.title=VIS-11 • ZYNQ ULTRASCALE+ XCK26 SoC-FLOORPLAN & INTERCONNECT
+g11.die_pl=PL · FPGA FABRIC
+g11.die_ps=PS · PROCESSING SYSTEM
 g11.pl=PL FPGA @ 142,9 MHz
 g11.r5f=CORTEX-R5F_0 (TCM)
 g11.a53=QUAD CORTEX-A53
 g11.gpu=MALI-400 MP2 GPU
 g11.mem=BRAM IPC + DDR CMA
+g17.title=VIS-17 • MATHEMATIK / THEORIE
 
 # VIS-12 Timescale Ladder & VIS-20 Zoom
 g12.title=VIS-12/20 • ZEITSKALEN-LEITER & KONTINUIERLICHER ZOOM
@@ -169,6 +192,13 @@ g12.budget=DESIGN-BUDGET
 g12.decade=AKTIVE DEKADE
 
 # 7-Act Sequencer (DEM-01, DEM-03, DEM-07)
+act.pill.0=0 Auftakt
+act.pill.1=1 Zeitskalen
+act.pill.2=2 Regelung
+act.pill.3=3 Sensorlos
+act.pill.4=4 Thermik-NN
+act.pill.5=5 Fehler
+act.pill.6=6 Determinismus
 act.0.title=AKT 0: AUFTAKT – EIN CHIP, FÜNF RECHENWERKE
 act.0.desc=Alles hier rechnet live auf einem Board im einstelligen Wattbereich.
 act.1.title=AKT 1: ELF GRÖSSENORDNUNGEN IN ECHTZEIT
@@ -176,7 +206,7 @@ act.1.desc=Stufenloser Zoom von 10 s Fahrt bis zur einzelnen 7-ns-Schaltflanke.
 act.2.title=AKT 2: ANTRIEB, SYMMETRIE & STROMREGELUNG
 act.2.desc=Feldschwächung (Geometrie), 6k±1 Harmonische & Bode (1,5·Ts Totzeit).
 act.3.title=AKT 3: SENSORLOS – LOCK-IN-VERSTÄRKER IM REGLER
-act.3.desc=HF-Injektion + synchrone Demodulation ~ sin(2Δθ) ohne Drehgeber.
+act.3.desc=HF-Injektion + synchrone Demodulation ∝ sin(2Δθ) ohne Drehgeber.
 act.4.title=AKT 4: VIRTUELLER TEMPERATURSENSOR IN DER PL
 act.4.desc=Festkomma-NN schätzt unmessbare Magnettemperatur; Derating ab 140 °C.
 act.5.title=AKT 5: PHYSIKALISCHE FEHLER-FINGERABDRÜCKE

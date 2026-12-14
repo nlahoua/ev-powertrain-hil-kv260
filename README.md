@@ -16,14 +16,14 @@
 
 ![Ocean Drive E — Live 1080p Mali-400 Modes A–E Showcase](docs/media/ocean_drive_e_showcase.gif)
 
-- **Animated Showcase (`docs/media/ocean_drive_e_showcase.gif`):** *How captured:* Real `1920×1080` OpenGL ES 2.0 renders on the KV260 **Arm Mali-400 MP2** GPU (`PLATFORM=mali`, `--ode-e --ode-shots`), stepping through all 5 display modes (`A`–`E`) and the interactive `DEM-05` live parameter menu against the C99 `20 kHz` closed-loop SIL backend (`foc_core.c` + `sil_plant.c`, prior to combined PL bitstream deployment).
+- **Animated Showcase (`docs/media/ocean_drive_e_showcase.gif`):** *How captured:* Real `1920×1080` OpenGL ES 2.0 renders on the KV260 **Arm Mali-400 MP2** GPU (`PLATFORM=mali`, `--ode-e --ode-shots`), stepping through all 5 display modes (`A`–`E`) and the interactive `DEM-05` live parameter menu against the **live 5-engine KV260 PL + Cortex-R5F_0 silicon backend (`HW_PL_R5F`)**.
 - **1080p Live Mali-400 Instrumentation Stills (`docs/media/ode_e/`):**
 
-| Mode A — 3D Drive + HUD & 3 Mini-Graphs | Mode C — 2×2 Engineering Lab Grid | Mode D — Focus + LaTeX Physics (`VIS-17`) | Mode E — 5-Engine X-Ray & 11-Decade Zoom |
+| Mode A — 3D IPMSM & SiC Digital Twin + KPIs | Mode C — 2×2 Engineering Lab Grid | Mode D — Focus + LaTeX Physics (`VIS-17`) | Mode E — 5-Engine X-Ray & 11-Decade Zoom |
 |---|---|---|---|
-| ![Mode A](docs/media/ode_e/01_modeA_drive_de.png) | ![Mode C](docs/media/ode_e/03_modeC_labgrid_de.png) | ![Mode D](docs/media/ode_e/04_modeD_focus_latex_de.png) | ![Mode E](docs/media/ode_e/05_modeE_xray_zoom_en.png) |
+| ![Mode A](docs/media/ode_e/01_modeA_twin_en.png) | ![Mode C](docs/media/ode_e/03_modeC_labgrid_en.png) | ![Mode D](docs/media/ode_e/04_modeD_focus_latex_en.png) | ![Mode E](docs/media/ode_e/05_modeE_xray_zoom_en.png) |
 
-*(Additional 1080p captures: [Mode B Split-Screen](docs/media/ode_e/02_modeB_split_de.png) · [Act 4 Thermal Time-Lapse & `DEM-05` Parameter Menu](docs/media/ode_e/06_act4_thermal_menu_de.png). Legacy `v1.0.0` showcase media remains untouched in [`docs/media/`](docs/media/01_golden_hour_hud.png).)*
+*(Additional 1080p captures: [Mode B Split-Screen](docs/media/ode_e/02_modeB_split_en.png) · [Act 4 Thermal Time-Lapse & `DEM-05` Parameter Menu](docs/media/ode_e/06_act4_thermal_menu_en.png). Legacy `v1.0.0` showcase media remains untouched in [`docs/media/`](docs/media/01_golden_hour_hud.png).)*
 
 ---
 
@@ -196,9 +196,9 @@ bash tools/check_regression.sh
 #    verify all 5 UIO apertures, 507/507 PL NN vectors, closed-loop idle+stress & CTL-12/SIM-13 safety:
 bash hardware/package/deploy_and_measure_ode.sh
 
-# 2. Run live interactive 7-Act showcase (HDMI DRM/KMS, German default, live DE/EN toggle 'L'):
+# 2. Run live interactive 7-Act showcase (HDMI DRM/KMS, English default, live EN/DE toggle 'U'/'F6'):
 LD_LIBRARY_PATH="$HOME/mali-test/lib" ./engine/ocean_drive \
-    --ode-e --act 0 --lang de --refresh 50 --vsync 2
+    --ode-e --act 0 --refresh 50 --vsync 2
 
 # 3. Full reproducible 1-hour determinism (72M FOC / 3.6B HIL) & 2-hour endurance soaks (NFR-01/02/08/11):
 bash analysis/run_soak_campaign.sh --mode full

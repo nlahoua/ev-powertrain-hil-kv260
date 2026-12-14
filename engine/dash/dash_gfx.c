@@ -7,6 +7,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+#define DASH_GFX_PI      3.14159265358979323846f
+#define DASH_GFX_HALF_PI 1.57079632679489661923f
+
 static const char *DASH_VS =
     "precision highp float;\n"
     "attribute vec2 aPos;\n"
@@ -125,23 +128,24 @@ int dash_gfx_init(DashGfx *g) {
         dash_gfx_cleanup(g);
         return 0;
     }
-    glGenBuffers(1, &g->vbo);
+    glGenBuffers(DASH_GFX_VBO_RING, g->vbo_ring);
+    g->vbo_ring_idx = 0;
     g->vert_cap = DASH_GFX_BATCH_VERTS;
     g->verts = (DashVert *)malloc((size_t)g->vert_cap * sizeof(DashVert));
-    if (!g->vbo || !g->verts) {
+    if (!g->vbo_ring[0] || !g->verts) {
         dash_gfx_cleanup(g);
         return 0;
     }
-    glBindBuffer(GL_ARRAY_BUFFER, g->vbo);
-    glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)((size_t)g->vert_cap * sizeof(DashVert)), NULL, GL_DYNAMIC_DRAW);
-    glBindBuffer(GL_ARRAY_BUFFER, 0);
     g->initialized = 1;
     return 1;
 }
 
 void dash_gfx_cleanup(DashGfx *g) {
     if (!g) return;
-    if (g->vbo)      { glDeleteBuffers(1, &g->vbo); g->vbo = 0u; }
+    if (g->vbo_ring[0]) {
+        glDeleteBuffers(DASH_GFX_VBO_RING, g->vbo_ring);
+        memset(g->vbo_ring, 0, sizeof(g->vbo_ring));
+    }
     if (g->font_tex) { glDeleteTextures(1, &g->font_tex); g->font_tex = 0u; }
     if (g->prog)     { glDeleteProgram(g->prog); g->prog = 0u; }
     free(g->verts);
@@ -177,19 +181,23 @@ void dash_gfx_begin(DashGfx *g, int win_w, int win_h) {
 }
 
 void dash_gfx_flush(DashGfx *g) {
+    GLuint cur_vbo;
     if (!g || !g->initialized || g->vert_count <= 0) return;
+    cur_vbo = g->vbo_ring[g->vbo_ring_idx];
+    g->vbo_ring_idx = (g->vbo_ring_idx + 1) & (DASH_GFX_VBO_RING - 1);
+
     glBindTexture(GL_TEXTURE_2D, g->bound_tex);
-    glBindBuffer(GL_ARRAY_BUFFER, g->vbo);
-    glBufferSubData(GL_ARRAY_BUFFER, 0,
-                    (GLsizeiptr)((size_t)g->vert_count * sizeof(DashVert)),
-                    g->verts);
+    glBindBuffer(GL_ARRAY_BUFFER, cur_vbo);
+    glBufferData(GL_ARRAY_BUFFER,
+                 (GLsizeiptr)((size_t)g->vert_count * sizeof(DashVert)),
+                 g->verts, GL_STREAM_DRAW);
 
     glEnableVertexAttribArray(0);
     glEnableVertexAttribArray(1);
     glEnableVertexAttribArray(2);
-    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, (GLsizei)sizeof(DashVert), (const void *)0);
-    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, (GLsizei)sizeof(DashVert), (const void *)(2u * sizeof(float)));
-    glVertexAttribPointer(2, 4, GL_FLOAT, GL_FALSE, (GLsizei)sizeof(DashVert), (const void *)(4u * sizeof(float)));
+    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, (GLsizei)sizeof(DashVert), (const void *)(uintptr_t)0u);
+    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, (GLsizei)sizeof(DashVert), (const void *)(uintptr_t)(2u * sizeof(float)));
+    glVertexAttribPointer(2, 4, GL_FLOAT, GL_FALSE, (GLsizei)sizeof(DashVert), (const void *)(uintptr_t)(4u * sizeof(float)));
 
     glDrawArrays(GL_TRIANGLES, 0, (GLsizei)g->vert_count);
     ++g->draw_calls;
@@ -249,6 +257,17 @@ static inline float px_to_ndc_y(const DashGfx *g, float y) {
     return 1.0f - (y / (float)g->win_h) * 2.0f;
 }
 
+static inline DashColor lerp_color(DashColor a, DashColor b, float t) {
+    DashColor c;
+    if (t < 0.0f) t = 0.0f;
+    if (t > 1.0f) t = 1.0f;
+    c.r = a.r + (b.r - a.r) * t;
+    c.g = a.g + (b.g - a.g) * t;
+    c.b = a.b + (b.b - a.b) * t;
+    c.a = a.a + (b.a - a.a) * t;
+    return c;
+}
+
 static void ensure_tex_and_space(DashGfx *g, GLuint tex, int needed_verts) {
     if (g->bound_tex != tex) {
         dash_gfx_flush(g);
@@ -296,6 +315,7 @@ void dash_draw_rect(DashGfx *g, float x, float y, float w, float h, DashColor co
 
 void dash_draw_rect_grad_h(DashGfx *g, float x, float y, float w, float h, DashColor left, DashColor right) {
     if (!g || !g->initialized || w <= 0.0f || h <= 0.0f) return;
+    if (left.a <= 0.0f && right.a <= 0.0f) return;
     ensure_tex_and_space(g, g->font_tex, 6);
     push_quad_cols(g,
                    x,     y,     DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, left,
@@ -306,6 +326,7 @@ void dash_draw_rect_grad_h(DashGfx *g, float x, float y, float w, float h, DashC
 
 void dash_draw_rect_grad_v(DashGfx *g, float x, float y, float w, float h, DashColor top, DashColor bot) {
     if (!g || !g->initialized || w <= 0.0f || h <= 0.0f) return;
+    if (top.a <= 0.0f && bot.a <= 0.0f) return;
     ensure_tex_and_space(g, g->font_tex, 6);
     push_quad_cols(g,
                    x,     y,     DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, top,
@@ -322,8 +343,259 @@ void dash_draw_rect_outline(DashGfx *g, float x, float y, float w, float h, floa
     dash_draw_rect(g, x + w - thick_px, y + thick_px, thick_px, h - 2.0f * thick_px, col);
 }
 
+/* ============================================================================
+ * Crisp 9-Slice Rounded Rectangles & Watertight Mitered AA Rounded Outlines
+ * ============================================================================ */
+void dash_draw_round_rect_grad_v(DashGfx *g, float x, float y, float w, float h,
+                                 float radius_px, DashColor top, DashColor bot) {
+    float max_r, r;
+    float x0, x1, x2, x3;
+    float y0, y1, y2, y3;
+    float du0, du1, dum, dv0, dv1, dvm, wu, wv;
+    DashColor c0, c1, c2, c3;
+
+    if (!g || !g->initialized || w <= 0.0f || h <= 0.0f) return;
+    if (top.a <= 0.0f && bot.a <= 0.0f) return;
+
+    max_r = 0.5f * ((w < h) ? w : h);
+    r = radius_px;
+    if (r < 0.0f) r = 0.0f;
+    if (r > max_r) r = max_r;
+    if (r < 0.5f) {
+        dash_draw_rect_grad_v(g, x, y, w, h, top, bot);
+        return;
+    }
+
+    x0 = x;
+    x1 = x + r;
+    x2 = x + w - r;
+    x3 = x + w;
+
+    y0 = y;
+    y1 = y + r;
+    y2 = y + h - r;
+    y3 = y + h;
+
+    c0 = top;
+    c1 = lerp_color(top, bot, r / h);
+    c2 = lerp_color(top, bot, (h - r) / h);
+    c3 = bot;
+
+    du0 = DASH_FONT_DISC_U0;
+    du1 = DASH_FONT_DISC_U1;
+    dum = 0.5f * (du0 + du1);
+    dv0 = DASH_FONT_DISC_V0;
+    dv1 = DASH_FONT_DISC_V1;
+    dvm = 0.5f * (dv0 + dv1);
+    wu  = DASH_FONT_WHITE_U;
+    wv  = DASH_FONT_WHITE_V;
+
+    ensure_tex_and_space(g, g->font_tex, 42);
+
+    /* 4 analytical supersampled circular corner quadrants */
+    push_quad_cols(g,
+                   x0, y0, du0, dv0, c0,
+                   x1, y0, dum, dv0, c0,
+                   x1, y1, dum, dvm, c1,
+                   x0, y1, du0, dvm, c1);
+    push_quad_cols(g,
+                   x2, y0, dum, dv0, c0,
+                   x3, y0, du1, dv0, c0,
+                   x3, y1, du1, dvm, c1,
+                   x2, y1, dum, dvm, c1);
+    push_quad_cols(g,
+                   x0, y2, du0, dvm, c2,
+                   x1, y2, dum, dvm, c2,
+                   x1, y3, dum, dv1, c3,
+                   x0, y3, du0, dv1, c3);
+    push_quad_cols(g,
+                   x2, y2, dum, dvm, c2,
+                   x3, y2, du1, dvm, c2,
+                   x3, y3, du1, dv1, c3,
+                   x2, y3, dum, dv1, c3);
+
+    /* Top and bottom center strips */
+    if (x2 - x1 > 1e-3f) {
+        push_quad_cols(g,
+                       x1, y0, wu, wv, c0,
+                       x2, y0, wu, wv, c0,
+                       x2, y1, wu, wv, c1,
+                       x1, y1, wu, wv, c1);
+        push_quad_cols(g,
+                       x1, y2, wu, wv, c2,
+                       x2, y2, wu, wv, c2,
+                       x2, y3, wu, wv, c3,
+                       x1, y3, wu, wv, c3);
+    }
+
+    /* Full-width middle band */
+    if (y2 - y1 > 1e-3f) {
+        push_quad_cols(g,
+                       x0, y1, wu, wv, c1,
+                       x3, y1, wu, wv, c1,
+                       x3, y2, wu, wv, c2,
+                       x0, y2, wu, wv, c2);
+    }
+}
+
+void dash_draw_round_rect(DashGfx *g, float x, float y, float w, float h,
+                          float radius_px, DashColor col) {
+    dash_draw_round_rect_grad_v(g, x, y, w, h, radius_px, col, col);
+}
+
+static void draw_closed_aa_loop(DashGfx *g, const float *px, const float *py,
+                                int n, float thick_px, DashColor col) {
+    float enx[32], eny[32];
+    float mx[32], my[32];
+    float core_half, feather, outer_half;
+    DashColor col_zero;
+    int i;
+
+    if (!g || !g->initialized || n < 3 || n > 32 || col.a <= 0.0f) return;
+
+    for (i = 0; i < n; ++i) {
+        int j = (i + 1) % n;
+        float dx = px[j] - px[i];
+        float dy = py[j] - py[i];
+        float len = hypotf(dx, dy);
+        if (len < 1e-4f) {
+            enx[i] = 0.0f;
+            eny[i] = -1.0f;
+        } else {
+            /* Clockwise screen-space outward normal */
+            enx[i] =  dy / len;
+            eny[i] = -dx / len;
+        }
+    }
+
+    for (i = 0; i < n; ++i) {
+        int prev = (i + n - 1) % n;
+        float bx = enx[prev] + enx[i];
+        float by = eny[prev] + eny[i];
+        float blen = hypotf(bx, by);
+        float dot, sc;
+        if (blen < 1e-4f) {
+            bx = enx[i];
+            by = eny[i];
+        } else {
+            bx /= blen;
+            by /= blen;
+        }
+        dot = bx * enx[i] + by * eny[i];
+        sc = (dot > 0.35f) ? (1.0f / dot) : 2.0f;
+        if (sc > 2.0f) sc = 2.0f;
+        mx[i] = bx * sc;
+        my[i] = by * sc;
+    }
+
+    core_half  = fmaxf(0.5f * thick_px - 0.35f, 0.22f);
+    feather    = 0.95f;
+    outer_half = core_half + feather;
+    col_zero   = dash_rgba_f(col.r, col.g, col.b, 0.0f);
+
+    ensure_tex_and_space(g, g->font_tex, n * 18);
+    for (i = 0; i < n; ++i) {
+        int j = (i + 1) % n;
+        float x0 = px[i], y0 = py[i];
+        float x1 = px[j], y1 = py[j];
+        float c0x = mx[i] * core_half,  c0y = my[i] * core_half;
+        float c1x = mx[j] * core_half,  c1y = my[j] * core_half;
+        float o0x = mx[i] * outer_half, o0y = my[i] * outer_half;
+        float o1x = mx[j] * outer_half, o1y = my[j] * outer_half;
+
+        /* Outward AA feather */
+        push_quad_cols(g,
+                       x0 + o0x, y0 + o0y, DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, col_zero,
+                       x1 + o1x, y1 + o1y, DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, col_zero,
+                       x1 + c1x, y1 + c1y, DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, col,
+                       x0 + c0x, y0 + c0y, DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, col);
+        /* Solid core */
+        push_quad_cols(g,
+                       x0 + c0x, y0 + c0y, DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, col,
+                       x1 + c1x, y1 + c1y, DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, col,
+                       x1 - c1x, y1 - c1y, DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, col,
+                       x0 - c0x, y0 - c0y, DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, col);
+        /* Inward AA feather */
+        push_quad_cols(g,
+                       x0 - c0x, y0 - c0y, DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, col,
+                       x1 - c1x, y1 - c1y, DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, col,
+                       x1 - o1x, y1 - o1y, DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, col_zero,
+                       x0 - o0x, y0 - o0y, DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, col_zero);
+    }
+}
+
+void dash_draw_round_rect_outline(DashGfx *g, float x, float y, float w, float h,
+                                  float radius_px, float thick_px, DashColor col) {
+    float max_r, r, inset, rc;
+    float cx_l, cx_r, cy_t, cy_b;
+    float raw_x[32], raw_y[32];
+    float pts_x[32], pts_y[32];
+    int raw_n = 0, n = 0;
+    int corner, k;
+    const int arc_segs = 6;
+
+    if (!g || !g->initialized || w <= 1.0f || h <= 1.0f || col.a <= 0.0f) return;
+    if (thick_px < 1.0f) thick_px = 1.0f;
+
+    max_r = 0.5f * ((w < h) ? w : h);
+    r = radius_px;
+    if (r < 0.0f) r = 0.0f;
+    if (r > max_r) r = max_r;
+    if (r < 0.5f) {
+        dash_draw_rect_outline(g, x, y, w, h, thick_px, col);
+        return;
+    }
+
+    inset = 0.5f * thick_px;
+    rc = fmaxf(r - inset, 0.0f);
+    cx_l = x + inset + rc;
+    cx_r = x + w - inset - rc;
+    cy_t = y + inset + rc;
+    cy_b = y + h - inset - rc;
+    if (cx_r < cx_l) { cx_l = cx_r = x + 0.5f * w; }
+    if (cy_b < cy_t) { cy_t = cy_b = y + 0.5f * h; }
+
+    for (corner = 0; corner < 4; ++corner) {
+        float ccx = (corner == 0 || corner == 1) ? cx_r : cx_l;
+        float ccy = (corner == 0 || corner == 3) ? cy_t : cy_b;
+        float a_start = -DASH_GFX_HALF_PI + (float)corner * DASH_GFX_HALF_PI;
+        if (rc < 0.25f) {
+            raw_x[raw_n] = ccx;
+            raw_y[raw_n] = ccy;
+            ++raw_n;
+        } else {
+            for (k = 0; k <= arc_segs; ++k) {
+                float a = a_start + ((float)k / (float)arc_segs) * DASH_GFX_HALF_PI;
+                raw_x[raw_n] = ccx + cosf(a) * rc;
+                raw_y[raw_n] = ccy + sinf(a) * rc;
+                ++raw_n;
+            }
+        }
+    }
+
+    for (k = 0; k < raw_n; ++k) {
+        if (n == 0 || hypotf(raw_x[k] - pts_x[n - 1], raw_y[k] - pts_y[n - 1]) > 0.08f) {
+            pts_x[n] = raw_x[k];
+            pts_y[n] = raw_y[k];
+            ++n;
+        }
+    }
+    while (n > 3 && hypotf(pts_x[n - 1] - pts_x[0], pts_y[n - 1] - pts_y[0]) <= 0.08f) {
+        --n;
+    }
+
+    draw_closed_aa_loop(g, pts_x, pts_y, n, thick_px, col);
+}
+
+/* ============================================================================
+ * True 3-Quad GPU-Feathered Anti-Aliased Lines, Polylines & Phosphor Glow
+ * ============================================================================ */
 void dash_draw_line(DashGfx *g, float x0, float y0, float x1, float y1, float thick_px, DashColor col) {
-    float dx, dy, len, nx, ny, half, ex, ey;
+    float dx, dy, len, ux, uy, unx, uny;
+    float core_half, outer_half;
+    float cnx, cny, onx, ony, ex, ey;
+    DashColor col_zero;
+
     if (!g || !g->initialized || col.a <= 0.0f) return;
     if (thick_px < 1.0f) thick_px = 1.0f;
     dx = x1 - x0;
@@ -331,19 +603,47 @@ void dash_draw_line(DashGfx *g, float x0, float y0, float x1, float y1, float th
     len = hypotf(dx, dy);
     if (len < 1e-3f) return;
 
-    half = 0.5f * thick_px;
-    nx = (-dy / len) * half;
-    ny = ( dx / len) * half;
-    /* Subtle 0.35*half end-cap extension prevents hairline cracks at polyline joints */
-    ex = (dx / len) * (0.35f * half);
-    ey = (dy / len) * (0.35f * half);
+    ux = dx / len;
+    uy = dy / len;
+    unx = -uy;
+    uny =  ux;
 
-    ensure_tex_and_space(g, g->font_tex, 6);
+    core_half  = fmaxf(0.5f * thick_px - 0.45f, 0.35f);
+    outer_half = core_half + 1.15f;
+
+    cnx = unx * core_half;
+    cny = uny * core_half;
+    onx = unx * outer_half;
+    ony = uny * outer_half;
+
+    /* Subtle end-cap extension prevents hairline cracks at polyline joints */
+    ex = ux * (0.35f * core_half);
+    ey = uy * (0.35f * core_half);
+
+    col_zero = dash_rgba_f(col.r, col.g, col.b, 0.0f);
+
+    ensure_tex_and_space(g, g->font_tex, 18);
+
+    /* Upper 1.15 px AA feather strip (col_zero -> col) */
     push_quad_cols(g,
-                   x0 - ex + nx, y0 - ey + ny, DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, col,
-                   x1 + ex + nx, y1 + ey + ny, DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, col,
-                   x1 + ex - nx, y1 + ey - ny, DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, col,
-                   x0 - ex - nx, y0 - ey - ny, DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, col);
+                   x0 - ex + onx, y0 - ey + ony, DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, col_zero,
+                   x1 + ex + onx, y1 + ey + ony, DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, col_zero,
+                   x1 + ex + cnx, y1 + ey + cny, DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, col,
+                   x0 - ex + cnx, y0 - ey + cny, DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, col);
+
+    /* Center solid core (col) */
+    push_quad_cols(g,
+                   x0 - ex + cnx, y0 - ey + cny, DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, col,
+                   x1 + ex + cnx, y1 + ey + cny, DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, col,
+                   x1 + ex - cnx, y1 + ey - cny, DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, col,
+                   x0 - ex - cnx, y0 - ey - cny, DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, col);
+
+    /* Lower 1.15 px AA feather strip (col -> col_zero) */
+    push_quad_cols(g,
+                   x0 - ex - cnx, y0 - ey - cny, DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, col,
+                   x1 + ex - cnx, y1 + ey - cny, DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, col,
+                   x1 + ex - onx, y1 + ey - ony, DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, col_zero,
+                   x0 - ex - onx, y0 - ey - ony, DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, col_zero);
 }
 
 void dash_draw_line_dashed(DashGfx *g, float x0, float y0, float x1, float y1,
@@ -372,12 +672,47 @@ void dash_draw_line_dashed(DashGfx *g, float x0, float y0, float x1, float y1,
 
 void dash_draw_polyline(DashGfx *g, const float *xs, const float *ys, int count,
                         float thick_px, DashColor col) {
-    int i;
+    int i, prev;
     if (!xs || !ys || count < 2) return;
-    if (thick_px < 2.0f) thick_px = 2.0f;
-    for (i = 0; i < count - 1; ++i) {
-        dash_draw_line(g, xs[i], ys[i], xs[i + 1], ys[i + 1], thick_px, col);
+    if (thick_px < 1.5f) thick_px = 1.5f;
+    prev = 0;
+    for (i = 1; i < count; ++i) {
+        float manhattan = fabsf(xs[i] - xs[prev]) + fabsf(ys[i] - ys[prev]);
+        if (manhattan >= 1.25f || i == count - 1) {
+            dash_draw_line(g, xs[prev], ys[prev], xs[i], ys[i], thick_px, col);
+            prev = i;
+        }
     }
+}
+
+void dash_draw_polyline_glow(DashGfx *g, const float *xs, const float *ys, int count,
+                             float thick_px, DashColor col) {
+    DashColor glow_col;
+    int i, prev;
+    if (!g || !g->initialized || !xs || !ys || count < 2 || col.a <= 0.0f) return;
+    if (thick_px < 1.5f) thick_px = 1.5f;
+    glow_col = dash_rgba_f(col.r, col.g, col.b, col.a * 0.16f);
+    prev = 0;
+    for (i = 1; i < count; ++i) {
+        float dx = xs[i] - xs[prev];
+        float dy = ys[i] - ys[prev];
+        if (fabsf(dx) + fabsf(dy) >= 2.0f || i == count - 1) {
+            float len = hypotf(dx, dy);
+            if (len > 1e-3f) {
+                float hw = thick_px * 1.45f;
+                float nx = (-dy / len) * hw;
+                float ny = ( dx / len) * hw;
+                ensure_tex_and_space(g, g->font_tex, 6);
+                push_quad_cols(g,
+                               xs[prev] + nx, ys[prev] + ny, DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, glow_col,
+                               xs[i]    + nx, ys[i]    + ny, DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, glow_col,
+                               xs[i]    - nx, ys[i]    - ny, DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, glow_col,
+                               xs[prev] - nx, ys[prev] - ny, DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, glow_col);
+            }
+            prev = i;
+        }
+    }
+    dash_draw_polyline(g, xs, ys, count, thick_px, col);
 }
 
 void dash_draw_polyline_dashed(DashGfx *g, const float *xs, const float *ys, int count,
@@ -387,7 +722,7 @@ void dash_draw_polyline_dashed(DashGfx *g, const float *xs, const float *ys, int
     int i;
 
     if (!xs || !ys || count < 2 || period <= 1.0f) return;
-    if (thick_px < 2.0f) thick_px = 2.0f;
+    if (thick_px < 1.5f) thick_px = 1.5f;
 
     for (i = 0; i < count - 1; ++i) {
         float x0 = xs[i], y0 = ys[i];
@@ -436,7 +771,7 @@ void dash_draw_area(DashGfx *g, const float *xs, const float *ys, int count,
     }
 }
 
-/* VIS-13: Min/Max per-pixel-column waveform rendering (zero peak aliasing!) */
+/* VIS-13: Digital Phosphor Min/Max per-pixel-column waveform rendering */
 void dash_draw_minmax_trace(DashGfx *g, DashRect plot,
                             const float *y_samples, int n_samples,
                             float y_min, float y_max,
@@ -446,21 +781,30 @@ void dash_draw_minmax_trace(DashGfx *g, DashRect plot,
     float inv_span;
     float prev_x = 0.0f;
     float prev_y = 0.0f;
+    DashColor glow_col, env_col;
 
     if (!g || !g->initialized || !y_samples || n_samples < 2 || plot.w < 4.0f || plot.h < 4.0f) return;
-    if (line_px < 2.0f) line_px = 2.0f;
+    if (line_px < 1.6f) line_px = 1.6f;
     inv_span = (fabsf(y_max - y_min) > 1e-9f) ? (1.0f / (y_max - y_min)) : 1.0f;
     cols = (int)plot.w;
     if (cols > 1920) cols = 1920;
 
+    glow_col = dash_rgba_f(col.r, col.g, col.b, col.a * 0.16f);
+    env_col  = dash_rgba_f(col.r, col.g, col.b, col.a * 0.78f);
+
     if (n_samples <= cols) {
-        for (col_idx = 0; col_idx < n_samples - 1; ++col_idx) {
-            float x0 = plot.x + ((float)col_idx / (float)(n_samples - 1)) * plot.w;
-            float x1 = plot.x + ((float)(col_idx + 1) / (float)(n_samples - 1)) * plot.w;
-            float y0 = plot.y + plot.h - ((y_samples[col_idx] - y_min) * inv_span) * plot.h;
-            float y1 = plot.y + plot.h - ((y_samples[col_idx + 1] - y_min) * inv_span) * plot.h;
-            dash_draw_line(g, x0, y0, x1, y1, line_px, col);
+        int prev_i = 0;
+        for (col_idx = 1; col_idx < n_samples; ++col_idx) {
+            float x0 = plot.x + ((float)prev_i / (float)(n_samples - 1)) * plot.w;
+            float x1 = plot.x + ((float)col_idx / (float)(n_samples - 1)) * plot.w;
+            float y0 = plot.y + plot.h - ((y_samples[prev_i] - y_min) * inv_span) * plot.h;
+            float y1 = plot.y + plot.h - ((y_samples[col_idx] - y_min) * inv_span) * plot.h;
+            if (fabsf(x1 - x0) + fabsf(y1 - y0) >= 1.35f || col_idx == n_samples - 1) {
+                dash_draw_line(g, x0, y0, x1, y1, line_px, col);
+                prev_i = col_idx;
+            }
         }
+        (void)glow_col;
         return;
     }
 
@@ -483,11 +827,9 @@ void dash_draw_minmax_trace(DashGfx *g, DashRect plot,
         py_lo = plot.y + plot.h - ((vmin - y_min) * inv_span) * plot.h;
         py_mid = 0.5f * (py_hi + py_lo);
 
-        /* Vertical min..max envelope bar ensures every spike/ripple is drawn */
-        if (py_lo - py_hi < line_px) {
-            dash_draw_rect(g, px - 0.5f * line_px, py_mid - 0.5f * line_px, line_px, line_px, col);
-        } else {
-            dash_draw_rect(g, px - 0.5f * line_px, py_hi, line_px, py_lo - py_hi, col);
+        /* Anti-aliased vertical min..max envelope bar preserves transient spikes */
+        if (py_lo - py_hi >= 0.8f) {
+            dash_draw_line(g, px, py_hi, px, py_lo, line_px, env_col);
         }
 
         if (col_idx > 0) {
@@ -501,32 +843,68 @@ void dash_draw_minmax_trace(DashGfx *g, DashRect plot,
 void dash_draw_marker(DashGfx *g, float cx, float cy, float radius_px,
                       DashGlyphMarker shape, DashColor col) {
     float r = (radius_px > 2.0f) ? radius_px : 3.0f;
-    if (!g || !g->initialized) return;
+    if (!g || !g->initialized || col.a <= 0.0f) return;
 
     if (shape == DASH_MARKER_SQUARE) {
-        dash_draw_rect(g, cx - r, cy - r, 2.0f * r, 2.0f * r, col);
+        dash_draw_round_rect(g, cx - r, cy - r, 2.0f * r, 2.0f * r, r * 0.28f, col);
     } else if (shape == DASH_MARKER_CROSS) {
-        dash_draw_line(g, cx - r, cy - r, cx + r, cy + r, 2.2f, col);
-        dash_draw_line(g, cx - r, cy + r, cx + r, cy - r, 2.2f, col);
+        dash_draw_line(g, cx - r, cy - r, cx + r, cy + r, 2.0f, col);
+        dash_draw_line(g, cx - r, cy + r, cx + r, cy - r, 2.0f, col);
     } else if (shape == DASH_MARKER_DIAMOND) {
+        float px[4], py[4];
         ensure_tex_and_space(g, g->font_tex, 6);
         push_quad_cols(g,
                        cx,     cy - r, DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, col,
                        cx + r, cy,     DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, col,
                        cx,     cy + r, DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, col,
                        cx - r, cy,     DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, col);
+        px[0] = cx;     py[0] = cy - r;
+        px[1] = cx + r; py[1] = cy;
+        px[2] = cx;     py[2] = cy + r;
+        px[3] = cx - r; py[3] = cy;
+        draw_closed_aa_loop(g, px, py, 4, 1.1f, col);
     } else {
-        /* 8-sided octagon approximation of filled circle */
-        int k;
-        for (k = 0; k < 8; ++k) {
-            float a0 = (float)k * (6.2831853f / 8.0f);
-            float a1 = (float)(k + 1) * (6.2831853f / 8.0f);
-            ensure_tex_and_space(g, g->font_tex, 3);
-            push_vert(g, cx, cy, DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, col);
-            push_vert(g, cx + cosf(a0) * r, cy + sinf(a0) * r, DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, col);
-            push_vert(g, cx + cosf(a1) * r, cy + sinf(a1) * r, DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, col);
-        }
+        /* Crisp 4x-supersampled analytical circular disc sprite */
+        ensure_tex_and_space(g, g->font_tex, 6);
+        push_quad_cols(g,
+                       cx - r, cy - r, DASH_FONT_DISC_U0, DASH_FONT_DISC_V0, col,
+                       cx + r, cy - r, DASH_FONT_DISC_U1, DASH_FONT_DISC_V0, col,
+                       cx + r, cy + r, DASH_FONT_DISC_U1, DASH_FONT_DISC_V1, col,
+                       cx - r, cy + r, DASH_FONT_DISC_U0, DASH_FONT_DISC_V1, col);
     }
+}
+
+void dash_draw_glow_dot(DashGfx *g, float cx, float cy, float core_r, float glow_r, DashColor col) {
+    float cr, gr, hr;
+    DashColor glow_col, hi_col;
+
+    if (!g || !g->initialized || col.a <= 0.0f) return;
+    cr = (core_r > 1.5f) ? core_r : 1.5f;
+    gr = (glow_r > cr * 1.4f) ? glow_r : (cr * 2.4f);
+    hr = cr * 0.42f;
+
+    glow_col = dash_rgba_f(col.r, col.g, col.b, col.a * 0.55f);
+    hi_col   = dash_rgba_f(1.0f, 1.0f, 1.0f, col.a * 0.82f);
+
+    ensure_tex_and_space(g, g->font_tex, 18);
+    /* Outer Gaussian radial glow */
+    push_quad_cols(g,
+                   cx - gr, cy - gr, DASH_FONT_GLOW_U0, DASH_FONT_GLOW_V0, glow_col,
+                   cx + gr, cy - gr, DASH_FONT_GLOW_U1, DASH_FONT_GLOW_V0, glow_col,
+                   cx + gr, cy + gr, DASH_FONT_GLOW_U1, DASH_FONT_GLOW_V1, glow_col,
+                   cx - gr, cy + gr, DASH_FONT_GLOW_U0, DASH_FONT_GLOW_V1, glow_col);
+    /* Crisp AA core disc */
+    push_quad_cols(g,
+                   cx - cr, cy - cr, DASH_FONT_DISC_U0, DASH_FONT_DISC_V0, col,
+                   cx + cr, cy - cr, DASH_FONT_DISC_U1, DASH_FONT_DISC_V0, col,
+                   cx + cr, cy + cr, DASH_FONT_DISC_U1, DASH_FONT_DISC_V1, col,
+                   cx - cr, cy + cr, DASH_FONT_DISC_U0, DASH_FONT_DISC_V1, col);
+    /* Specular white center highlight */
+    push_quad_cols(g,
+                   cx - hr, cy - hr, DASH_FONT_DISC_U0, DASH_FONT_DISC_V0, hi_col,
+                   cx + hr, cy - hr, DASH_FONT_DISC_U1, DASH_FONT_DISC_V0, hi_col,
+                   cx + hr, cy + hr, DASH_FONT_DISC_U1, DASH_FONT_DISC_V1, hi_col,
+                   cx - hr, cy + hr, DASH_FONT_DISC_U0, DASH_FONT_DISC_V1, hi_col);
 }
 
 void dash_draw_arrow(DashGfx *g, float x0, float y0, float x1, float y1,
@@ -534,8 +912,8 @@ void dash_draw_arrow(DashGfx *g, float x0, float y0, float x1, float y1,
     float dx = x1 - x0;
     float dy = y1 - y0;
     float len = hypotf(dx, dy);
-    float ux, uy, nx, ny, bx, by;
-    if (len < 2.0f) return;
+    float ux, uy, nx, ny, bx, by, lx, ly, rx, ry;
+    if (!g || !g->initialized || len < 2.0f || col.a <= 0.0f) return;
     ux = dx / len;
     uy = dy / len;
     nx = -uy;
@@ -543,12 +921,22 @@ void dash_draw_arrow(DashGfx *g, float x0, float y0, float x1, float y1,
     if (head_px > len * 0.45f) head_px = len * 0.45f;
     bx = x1 - ux * head_px;
     by = y1 - uy * head_px;
-    dash_draw_line(g, x0, y0, bx, by, thick_px, col);
+    lx = bx + nx * (0.52f * head_px);
+    ly = by + ny * (0.52f * head_px);
+    rx = bx - nx * (0.52f * head_px);
+    ry = by - ny * (0.52f * head_px);
+
+    dash_draw_line(g, x0, y0, bx + ux * 0.5f, by + uy * 0.5f, thick_px, col);
 
     ensure_tex_and_space(g, g->font_tex, 3);
     push_vert(g, x1, y1, DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, col);
-    push_vert(g, bx + nx * (0.55f * head_px), by + ny * (0.55f * head_px), DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, col);
-    push_vert(g, bx - nx * (0.55f * head_px), by - ny * (0.55f * head_px), DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, col);
+    push_vert(g, lx, ly, DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, col);
+    push_vert(g, rx, ry, DASH_FONT_WHITE_U, DASH_FONT_WHITE_V, col);
+
+    /* AA feather along arrowhead edges for crisp diagonal rendering */
+    dash_draw_line(g, lx, ly, x1, y1, 1.2f, col);
+    dash_draw_line(g, rx, ry, x1, y1, 1.2f, col);
+    dash_draw_line(g, lx, ly, rx, ry, 1.1f, col);
 }
 
 void dash_draw_texture(DashGfx *g, GLuint tex, float x, float y, float w, float h,
@@ -567,7 +955,7 @@ void dash_draw_texture(DashGfx *g, GLuint tex, float x, float y, float w, float 
 }
 
 /* ============================================================================
- * UTF-8 Decoder & Anti-Aliased Glyph Atlas Text Rendering
+ * UTF-8 Decoder & 2x-Supersampled Modern Sans-Serif + Tabular-Numeral Text
  * ============================================================================ */
 static uint32_t utf8_next(const char **p) {
     const unsigned char *s = (const unsigned char *)(*p);
@@ -585,6 +973,13 @@ static uint32_t utf8_next(const char **p) {
     if ((s[0] & 0xF0u) == 0xE0u && (s[1] & 0xC0u) == 0x80u && (s[2] & 0xC0u) == 0x80u) {
         cp = (((uint32_t)s[0] & 0x0Fu) << 12) | (((uint32_t)s[1] & 0x3Fu) << 6) | ((uint32_t)s[2] & 0x3Fu);
         *p += 3;
+        return cp;
+    }
+    if ((s[0] & 0xF8u) == 0xF0u && (s[1] & 0xC0u) == 0x80u &&
+        (s[2] & 0xC0u) == 0x80u && (s[3] & 0xC0u) == 0x80u) {
+        cp = (((uint32_t)s[0] & 0x07u) << 18) | (((uint32_t)s[1] & 0x3Fu) << 12) |
+             (((uint32_t)s[2] & 0x3Fu) <<  6) |  ((uint32_t)s[3] & 0x3Fu);
+        *p += 4;
         return cp;
     }
     *p += 1;
@@ -610,7 +1005,7 @@ float dash_text_width(const DashGfx *g, const char *utf8, float height_px) {
     float total = 0.0f;
     (void)g;
     if (!utf8 || height_px <= 0.0f) return 0.0f;
-    scale = height_px / (float)(DASH_FONT_CELL_H - 2u);
+    scale = height_px / DASH_FONT_BASE_PX;
     while (*p != '\0') {
         uint32_t cp = utf8_next(&p);
         const DashGlyphInfo *gi = lookup_glyph(cp);
@@ -627,15 +1022,15 @@ void dash_draw_text(DashGfx *g, float x, float y, float height_px, DashColor col
     float inv_ah = 1.0f / (float)DASH_FONT_ATLAS_H;
 
     if (!g || !g->initialized || !utf8 || height_px <= 0.0f || col.a <= 0.0f) return;
-    scale = height_px / (float)(DASH_FONT_CELL_H - 2u);
+    scale = height_px / DASH_FONT_BASE_PX;
 
     while (*p != '\0') {
         uint32_t cp = utf8_next(&p);
         const DashGlyphInfo *gi = lookup_glyph(cp);
         float gw = (float)gi->w * scale;
         float gh = (float)gi->h * scale;
-        float gx = pen_x - 1.5f * scale;
-        float gy = y;
+        float gx = pen_x - DASH_FONT_X_OFF * scale;
+        float gy = y - DASH_FONT_Y_OFF * scale;
 
         if (cp != ' ') {
             float u0 = (float)gi->x * inv_aw;
@@ -664,73 +1059,183 @@ void dash_draw_text_center(DashGfx *g, float cx, float y, float height_px, DashC
 }
 
 /* ============================================================================
- * High-Level Instrumentation Widgets (Cards, Badges, Scientific Grid)
+ * High-Level Instrumentation Widgets (Capsule Pill Badges, Glass Cards, Grids)
  * ============================================================================ */
+static void strip_badge_brackets(const char *utf8, char *out, size_t out_cap) {
+    size_t len;
+    const char *start;
+    const char *end;
+    size_t n;
+
+    if (!out || out_cap == 0u) return;
+    if (!utf8 || utf8[0] == '\0') {
+        out[0] = '\0';
+        return;
+    }
+    len = strlen(utf8);
+    start = utf8;
+    end = utf8 + len;
+    if (len >= 2u && start[0] == '[' && end[-1] == ']') {
+        ++start;
+        --end;
+        while (start < end && *start == ' ') ++start;
+        while (end > start && end[-1] == ' ') --end;
+    }
+    n = (size_t)(end - start);
+    if (n >= out_cap) n = out_cap - 1u;
+    memcpy(out, start, n);
+    out[n] = '\0';
+}
+
 void dash_draw_badge(DashGfx *g, float x, float y, float height_px,
                      DashColor accent, DashColor bg, const char *utf8) {
-    float pad_x = height_px * 0.40f;
-    float pad_y = height_px * 0.14f;
-    float tw = dash_text_width(g, utf8, height_px);
-    float bw = tw + 2.0f * pad_x;
-    float bh = height_px + 2.0f * pad_y;
+    char clean[96];
+    float pad_x, pad_y, tw, bw, bh, radius;
+    DashColor border_col;
 
-    dash_draw_rect(g, x, y, bw, bh, bg);
-    dash_draw_rect_outline(g, x, y, bw, bh, 1.0f, accent);
-    dash_draw_text(g, x + pad_x, y + pad_y, height_px, accent, utf8);
+    if (!g || !g->initialized || !utf8 || height_px <= 0.0f) return;
+    strip_badge_brackets(utf8, clean, sizeof(clean));
+    if (clean[0] == '\0') return;
+
+    pad_x  = height_px * 0.56f;
+    pad_y  = height_px * 0.17f;
+    tw     = dash_text_width(g, clean, height_px);
+    bw     = tw + 2.0f * pad_x;
+    bh     = height_px + 2.0f * pad_y;
+    radius = bh * 0.50f;
+
+    border_col = dash_rgba_f(accent.r, accent.g, accent.b, accent.a * 0.28f);
+    dash_draw_round_rect(g, x, y, bw, bh, radius, bg);
+    dash_draw_round_rect_outline(g, x, y, bw, bh, radius, 1.0f, border_col);
+    dash_draw_text_center(g, x + 0.5f * bw, y + pad_y, height_px, accent, clean);
 }
 
 float dash_draw_badge_right(DashGfx *g, float x_right, float y, float height_px,
                             DashColor accent, DashColor bg, const char *utf8) {
-    float pad_x = height_px * 0.40f;
-    float tw = dash_text_width(g, utf8, height_px);
-    float bw = tw + 2.0f * pad_x;
+    char clean[96];
+    float pad_x, tw, bw;
+
+    if (!utf8 || height_px <= 0.0f) return 0.0f;
+    strip_badge_brackets(utf8, clean, sizeof(clean));
+    if (clean[0] == '\0') return 0.0f;
+
+    pad_x = height_px * 0.56f;
+    tw    = dash_text_width(g, clean, height_px);
+    bw    = tw + 2.0f * pad_x;
     dash_draw_badge(g, x_right - bw, y, height_px, accent, bg, utf8);
     return bw;
 }
 
 DashRect dash_draw_card(DashGfx *g, DashRect outer, DashColor accent,
                         const char *title, const char *prov_tag, const char *right_metric) {
-    float hdr_h = dash_gfx_px(g, 34.0f);
-    float pad   = dash_gfx_px(g, 10.0f);
-    float f_hdr = dash_gfx_px(g, 20.0f);
-    float f_tag = dash_gfx_px(g, 16.0f);
-    float right_cursor = outer.x + outer.w - pad;
+    float r_card = dash_gfx_px(g, 14.0f);
+    float hdr_h  = dash_gfx_px(g, 36.0f);
+    float pad    = dash_gfx_px(g, 11.0f);
+    float f_hdr  = dash_gfx_px(g, 19.5f);
+    float f_tag  = dash_gfx_px(g, 15.0f);
+    float pill_x, pill_y, pill_w, pill_h;
+    float title_x, right_cursor, title_max_x;
     DashRect inner;
 
-    dash_draw_rect(g, outer.x, outer.y, outer.w, outer.h, DASH_COL_CARD);
-    dash_draw_rect(g, outer.x, outer.y, outer.w, hdr_h, DASH_COL_CARD_HDR);
-    /* Crisp top accent gradient bar */
-    dash_draw_rect_grad_h(g, outer.x, outer.y, outer.w, dash_gfx_px(g, 3.0f),
-                          accent, dash_rgba_f(accent.r, accent.g, accent.b, 0.25f));
-    dash_draw_rect_outline(g, outer.x, outer.y, outer.w, outer.h, 1.0f, DASH_COL_BORDER);
-    dash_draw_rect(g, outer.x + 1.0f, outer.y + hdr_h, outer.w - 2.0f, 1.0f, DASH_COL_BORDER);
+    /* 1. Zero-overdraw bottom ambient elevation shadow strip (5 px under card base) */
+    dash_draw_rect_grad_v(g,
+                          outer.x + r_card * 0.65f,
+                          outer.y + outer.h,
+                          outer.w - r_card * 1.30f,
+                          dash_gfx_px(g, 5.0f),
+                          dash_rgba_f(0.0f, 0.0f, 0.0f, 0.38f),
+                          dash_rgba_f(0.0f, 0.0f, 0.0f, 0.00f));
 
+    /* 2. Frosted dark-graphite vertical glass gradient (#181B23 @ 0.93 -> #111319 @ 0.95) */
+    dash_draw_round_rect_grad_v(g, outer.x, outer.y, outer.w, outer.h, r_card,
+                                dash_hex(0x181B23u, 0.93f),
+                                dash_hex(0x111319u, 0.95f));
+
+    /* 3. Whisper-thin 1 px header divider */
+    dash_draw_rect(g, outer.x + 1.5f, outer.y + hdr_h, outer.w - 3.0f, 1.0f,
+                   dash_rgba_f(1.0f, 1.0f, 1.0f, 0.06f));
+
+    /* 4. Whisper-thin 1 px translucent white outer glass rim outline */
+    dash_draw_round_rect_outline(g, outer.x, outer.y, outer.w, outer.h, r_card, 1.0f,
+                                 dash_rgba_f(1.0f, 1.0f, 1.0f, 0.09f));
+
+    /* 5. Minimalist 3.5 px x 14 px rounded accent pill indicator beside the title */
+    pill_w = dash_gfx_px(g, 3.5f);
+    pill_h = dash_gfx_px(g, 14.0f);
+    pill_x = outer.x + dash_gfx_px(g, 12.0f);
+    pill_y = outer.y + (hdr_h - pill_h) * 0.5f;
+    dash_draw_round_rect(g, pill_x, pill_y, pill_w, pill_h, pill_w * 0.5f, accent);
+
+    title_x = pill_x + pill_w + dash_gfx_px(g, 8.5f);
+    right_cursor = outer.x + outer.w - pad;
+
+    /* 6. Frosted provenance capsule pill on far right */
     if (prov_tag && prov_tag[0] != '\0') {
-        DashColor tag_bg = dash_rgba_f(accent.r, accent.g, accent.b, 0.16f);
+        DashColor tag_bg = dash_rgba_f(accent.r, accent.g, accent.b, 0.11f);
+        float bh = f_tag * 1.34f;
         float bw = dash_draw_badge_right(g, right_cursor,
-                                         outer.y + (hdr_h - f_tag * 1.28f) * 0.5f,
+                                         outer.y + (hdr_h - bh) * 0.5f,
                                          f_tag, accent, tag_bg, prov_tag);
-        right_cursor -= bw + pad;
+        right_cursor -= bw + pad * 0.8f;
     }
 
-    float title_max_x = right_cursor;
+    /* 7. Smart title + metric fit: shrink right_metric down to 13.5 px before ever clipping title */
+    title_max_x = right_cursor;
     if (right_metric && right_metric[0] != '\0') {
-        float mw = dash_text_width(g, right_metric, f_tag);
         float title_w = (title && title[0] != '\0') ? dash_text_width(g, title, f_hdr) : 0.0f;
-        if (outer.x + pad + title_w + pad <= right_cursor - mw) {
-            dash_draw_text_right(g, right_cursor, outer.y + (hdr_h - f_tag) * 0.5f + 1.0f,
+        float gap = pad * 0.7f;
+        float avail_for_metric = right_cursor - (title_x + title_w + gap);
+        float f_min_metric = dash_gfx_px(g, 13.5f);
+        float mw_full = dash_text_width(g, right_metric, f_tag);
+
+        if (mw_full <= avail_for_metric) {
+            dash_draw_text_right(g, right_cursor, outer.y + (hdr_h - f_tag) * 0.5f,
                                  f_tag, DASH_COL_MUTED, right_metric);
-            title_max_x = right_cursor - mw - pad * 0.5f;
+            title_max_x = right_cursor - mw_full - gap * 0.5f;
+        } else if (avail_for_metric > 12.0f && mw_full > 1.0f) {
+            float f_fit = f_tag * (avail_for_metric / mw_full);
+            float mw_min;
+            if (f_fit >= f_min_metric) {
+                float mw_fit = dash_text_width(g, right_metric, f_fit);
+                dash_draw_text_right(g, right_cursor, outer.y + (hdr_h - f_fit) * 0.5f,
+                                     f_fit, DASH_COL_MUTED, right_metric);
+                title_max_x = right_cursor - mw_fit - gap * 0.5f;
+            } else {
+                mw_min = dash_text_width(g, right_metric, f_min_metric);
+                if (title_x + title_w * 0.90f + gap <= right_cursor - mw_min) {
+                    dash_draw_text_right(g, right_cursor, outer.y + (hdr_h - f_min_metric) * 0.5f,
+                                         f_min_metric, DASH_COL_MUTED, right_metric);
+                    title_max_x = right_cursor - mw_min - gap * 0.5f;
+                }
+            }
         }
     }
 
     if (title && title[0] != '\0') {
-        DashRect tclip = { outer.x + pad, outer.y, title_max_x - (outer.x + pad), hdr_h };
-        if (tclip.w > 8.0f) {
-            dash_gfx_clip_push(g, tclip);
-            dash_draw_text(g, outer.x + pad, outer.y + (hdr_h - f_hdr) * 0.5f + 1.0f,
-                           f_hdr, DASH_COL_TEXT, title);
-            dash_gfx_clip_pop(g);
+        float avail_title = title_max_x - title_x;
+        if (avail_title > 12.0f) {
+            float tw = dash_text_width(g, title, f_hdr);
+            float f_draw = f_hdr;
+            float f_min_hdr = dash_gfx_px(g, 14.5f);
+            DashRect tclip;
+            if (tw > avail_title && tw > 1.0f) {
+                f_draw = f_hdr * (avail_title / tw);
+                if (f_draw < f_min_hdr) f_draw = f_min_hdr;
+            }
+            if (tw * (f_draw / f_hdr) > avail_title + 2.0f) {
+                tclip.x = title_x - dash_gfx_px(g, 3.0f);
+                tclip.y = outer.y;
+                tclip.w = avail_title + dash_gfx_px(g, 5.0f);
+                tclip.h = hdr_h;
+                dash_gfx_clip_push(g, tclip);
+                dash_draw_text(g, title_x, outer.y + (hdr_h - f_draw) * 0.5f,
+                               f_draw, DASH_COL_TEXT, title);
+                dash_gfx_clip_pop(g);
+            } else {
+                (void)tclip;
+                dash_draw_text(g, title_x, outer.y + (hdr_h - f_draw) * 0.5f,
+                               f_draw, DASH_COL_TEXT, title);
+            }
         }
     }
 
@@ -748,22 +1253,39 @@ void dash_draw_plot_grid(DashGfx *g, DashRect plot,
                          float y_min, float y_max, int y_divs,
                          const char *x_label, const char *y_label,
                          int x_log) {
-    float f_tick = dash_gfx_px(g, 15.0f);
+    float f_tick = dash_gfx_px(g, 14.5f);
+    float r_well = dash_gfx_px(g, 8.0f);
+    float tick_len = dash_gfx_px(g, 4.0f);
+    DashColor tick_col;
     int i;
     char buf[32];
 
+    if (!g || !g->initialized || plot.w <= 2.0f || plot.h <= 2.0f) return;
     if (x_divs < 2) x_divs = 2;
     if (y_divs < 2) y_divs = 2;
 
-    dash_draw_rect(g, plot.x, plot.y, plot.w, plot.h, dash_hex(0x0D1420u, 0.88f));
+    /* Recessed carbon-graphite inner plot surface (r = 8 px) */
+    dash_draw_round_rect(g, plot.x, plot.y, plot.w, plot.h, r_well,
+                         dash_rgba_f(0.035f, 0.039f, 0.052f, 0.72f));
+    tick_col = dash_rgba_f(1.0f, 1.0f, 1.0f, 0.09f);
 
-    /* Horizontal grid lines & Y tick labels */
+    /* Horizontal grid lines & Y tick labels (with top/bottom vertical inset so stacked plots never collide) */
     for (i = 0; i <= y_divs; ++i) {
         float frac = (float)i / (float)y_divs;
         float py = plot.y + plot.h - frac * plot.h;
         float val = y_min + frac * (y_max - y_min);
-        DashColor lc = (fabsf(val) < (y_max - y_min) * 0.02f) ? DASH_COL_GRID_AXIS : DASH_COL_GRID;
-        dash_draw_rect(g, plot.x, py, plot.w, 1.0f, lc);
+        int is_zero = (fabsf(val) < (y_max - y_min) * 0.018f);
+        float ty;
+
+        if (i > 0 && i < y_divs) {
+            if (is_zero) {
+                dash_draw_rect(g, plot.x + 1.0f, py - 0.5f, plot.w - 2.0f, 1.2f, DASH_COL_GRID_AXIS);
+            } else {
+                dash_draw_rect(g, plot.x + 1.0f, py, plot.w - 2.0f, 1.0f, DASH_COL_GRID);
+                dash_draw_rect(g, plot.x + 1.0f, py, tick_len, 1.0f, tick_col);
+                dash_draw_rect(g, plot.x + plot.w - 1.0f - tick_len, py, tick_len, 1.0f, tick_col);
+            }
+        }
 
         if (fabsf(y_max - y_min) >= 20.0f) {
             snprintf(buf, sizeof(buf), "%.0f", val);
@@ -772,7 +1294,14 @@ void dash_draw_plot_grid(DashGfx *g, DashRect plot,
         } else {
             snprintf(buf, sizeof(buf), "%.2f", val);
         }
-        dash_draw_text_right(g, plot.x - dash_gfx_px(g, 5.0f), py - f_tick * 0.5f,
+
+        ty = py - f_tick * 0.5f;
+        if (i == y_divs) {
+            ty += dash_gfx_px(g, 4.0f); /* Top tick inset downward */
+        } else if (i == 0) {
+            ty -= dash_gfx_px(g, 4.0f); /* Bottom tick inset upward */
+        }
+        dash_draw_text_right(g, plot.x - dash_gfx_px(g, 6.0f), ty,
                              f_tick, DASH_COL_MUTED, buf);
     }
 
@@ -781,12 +1310,26 @@ void dash_draw_plot_grid(DashGfx *g, DashRect plot,
         float frac = (float)i / (float)x_divs;
         float px = plot.x + frac * plot.w;
         float val;
-        dash_draw_rect(g, px, plot.y, 1.0f, plot.h, DASH_COL_GRID);
+        int is_zero;
+
         if (x_log && x_min > 0.0f && x_max > x_min) {
             val = x_min * powf(x_max / x_min, frac);
+            is_zero = 0;
         } else {
             val = x_min + frac * (x_max - x_min);
+            is_zero = (fabsf(val) < (x_max - x_min) * 0.018f);
         }
+
+        if (i > 0 && i < x_divs) {
+            if (is_zero) {
+                dash_draw_rect(g, px - 0.5f, plot.y + 1.0f, 1.2f, plot.h - 2.0f, DASH_COL_GRID_AXIS);
+            } else {
+                dash_draw_rect(g, px, plot.y + 1.0f, 1.0f, plot.h - 2.0f, DASH_COL_GRID);
+                dash_draw_rect(g, px, plot.y + 1.0f, 1.0f, tick_len, tick_col);
+                dash_draw_rect(g, px, plot.y + plot.h - 1.0f - tick_len, 1.0f, tick_len, tick_col);
+            }
+        }
+
         if (fabsf(val) >= 1000.0f) {
             snprintf(buf, sizeof(buf), "%.1fk", val * 1e-3f);
         } else if (fabsf(x_max - x_min) >= 10.0f) {
@@ -795,19 +1338,21 @@ void dash_draw_plot_grid(DashGfx *g, DashRect plot,
             snprintf(buf, sizeof(buf), "%.2f", val);
         }
         if (x_label != NULL) {
-            dash_draw_text_center(g, px, plot.y + plot.h + dash_gfx_px(g, 3.0f),
+            dash_draw_text_center(g, px, plot.y + plot.h + dash_gfx_px(g, 3.5f),
                                   f_tick, DASH_COL_MUTED, buf);
         }
     }
 
-    dash_draw_rect_outline(g, plot.x, plot.y, plot.w, plot.h, 1.0f, DASH_COL_BORDER);
+    /* Whisper-subtle translucent white specular rim around plot well */
+    dash_draw_round_rect_outline(g, plot.x, plot.y, plot.w, plot.h, r_well, 1.0f,
+                                 dash_rgba_f(1.0f, 1.0f, 1.0f, 0.07f));
 
     if (x_label && x_label[0] != '\0') {
-        dash_draw_text_right(g, plot.x + plot.w, plot.y + plot.h + f_tick + dash_gfx_px(g, 4.0f),
+        dash_draw_text_right(g, plot.x + plot.w, plot.y + plot.h + f_tick + dash_gfx_px(g, 4.5f),
                              f_tick, DASH_COL_TEXT, x_label);
     }
     if (y_label && y_label[0] != '\0') {
-        dash_draw_text(g, plot.x + dash_gfx_px(g, 4.0f), plot.y + dash_gfx_px(g, 3.0f),
+        dash_draw_text(g, plot.x + dash_gfx_px(g, 6.0f), plot.y + dash_gfx_px(g, 4.0f),
                        f_tick, DASH_COL_MUTED, y_label);
     }
 }

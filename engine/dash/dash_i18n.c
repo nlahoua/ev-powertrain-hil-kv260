@@ -11,39 +11,72 @@ typedef struct {
 } DashI18nFallback;
 
 static const DashI18nFallback FALLBACK_TABLE[] = {
-    { "tag.meas",        "[GEM]",    "[MEAS]" },
-    { "tag.calc",        "[BER]",    "[CALC]" },
-    { "tag.ref",         "[SOLL]",   "[REF]" },
-    { "tag.est",         "[SCHÄTZ]", "[EST]" },
-    { "banner.app",      "OCEAN DRIVE E • KV260 HIL-PRÜFSTAND", "OCEAN DRIVE E • KV260 HIL TESTBENCH" },
-    { "banner.live",     "LIVE", "LIVE" },
-    { "banner.freeze",   "EINGEFROREN", "FROZEN" },
-    { "banner.timelapse","ZEITRAFFER THERMIK – NUR THERMISCHE ZEITACHSE SKALIERT",
-                         "THERMAL TIME-LAPSE – THERMAL TIME AXIS SCALED ONLY" },
-    { "banner.sim_clock","SIM-ZEIT", "SIM TIME" },
-    { "banner.wall_clock","ECHTZEIT", "WALL TIME" },
-    { "banner.lang",     "DE", "EN" },
-    { "banner.mode",     "MODUS", "MODE" },
-    { "banner.act",      "AKT", "ACT" },
-    { "mode.a",          "A: COCKPIT (3D + TELEMETRIE)", "A: COCKPIT (3D + TELEMETRY)" },
-    { "mode.b",          "B: SPLIT (3D + LIVE-GRAPHEN)", "B: SPLIT (3D + LIVE PLOTS)" },
-    { "mode.c",          "C: ENGINEERING (MULTI-GRAPH)", "C: ENGINEERING (MULTI-PLOT)" },
-    { "mode.d",          "D: INSPEKTOR (DETAIL + FORMEL)", "D: INSPECTOR (DETAIL + FORMULA)" },
-    { "mode.e",          "E: X-RAY (ARCHITEKTUR + LATENZ)", "E: X-RAY (ARCHITECTURE + LATENCY)" },
-    { "g01.title",       "VIS-01 • OSZILLOSKOP (ia, ib, ic & PWM)", "VIS-01 • OSCILLOSCOPE (ia, ib, ic & PWM)" },
-    { "g02.title",       "VIS-02 • id-iq STROMEBENE (MTPA & FELDSCHWÄCHUNG)", "VIS-02 • id-iq CURRENT PLANE (MTPA & FW)" },
-    { "g03.title",       "VIS-03 • 4096-PKT HANN-FFT SPEKTRUM", "VIS-03 • 4096-PT HANN FFT SPECTRUM" },
-    { "g04.title",       "VIS-04 • STROMREGELKREIS BODE (H1 & 1,5·Ts)", "VIS-04 • CURRENT-LOOP BODE (H1 & 1.5·Ts)" },
-    { "g05.title",       "VIS-05 • GEBERLOS HFI LOCK-IN & WINKELFEHLER", "VIS-05 • SENSORLESS HFI LOCK-IN & ANGLE ERR" },
-    { "g06.title",       "VIS-06 • MAGNET- & WICKLUNGSTEMPERATUR (NN)", "VIS-06 • MAGNET & WINDING TEMP (NN DERATE)" },
-    { "g07.title",       "VIS-07 • FAHRZEUGDYNAMIK, ACC-PID & BATTERIE", "VIS-07 • VEHICLE DYNAMICS, ACC PID & BATTERY" },
-    { "g08.title",       "VIS-08 • WIRKUNGSGRADKENNFELD η(n, Te)", "VIS-08 • EFFICIENCY MAP η(n, Te)" },
-    { "g09.title",       "VIS-09 • LIVE FLOAT64-VALIDIERUNG (VAL-01)", "VIS-09 • LIVE FLOAT64 VALIDATION (VAL-01)" },
-    { "g10.title",       "VIS-10 • ECHTZEIT-DETERMINISMUS & HARDWARE-BUDGET", "VIS-10 • REAL-TIME DETERMINISM & HW BUDGET" },
-    { "g11.title",       "VIS-11 • K26C ARCHITEKTUR X-RAY (5 ENGINES)", "VIS-11 • K26C ARCHITECTURE X-RAY (5 ENGINES)" },
-    { "g12.title",       "VIS-12/20 • ZEITSKALEN-LEITER & KONTINUIERLICHER ZOOM", "VIS-12/20 • TIMESCALE LADDER & CONTINUOUS ZOOM" },
-    { "menu.on",         "EIN", "ON" },
-    { "menu.off",        "AUS", "OFF" },
+    { "tag.meas",            "[GEM]",    "[MEAS]" },
+    { "tag.calc",            "[BER]",    "[CALC]" },
+    { "tag.ref",             "[SOLL]",   "[REF]" },
+    { "tag.est",             "[SCHÄTZ]", "[EST]" },
+    { "banner.app",          "OCEAN DRIVE E", "OCEAN DRIVE E" },
+    { "banner.live",         "LIVE", "LIVE" },
+    { "banner.freeze",       "FROZEN", "FROZEN" },
+    { "banner.timelapse",    "ZEITRAFFER THERMIK (SIM-07) – NUR THERMISCHE ZEITACHSE SKALIERT",
+                             "THERMAL TIME-LAPSE (SIM-07) – THERMAL TIME AXIS SCALED ONLY" },
+    { "banner.sim_clock",    "SIM", "SIM" },
+    { "banner.wall_clock",   "RT", "RT" },
+    { "banner.lang",         "DE", "EN" },
+    { "banner.mode",         "MODUS", "MODE" },
+    { "banner.act",          "AKT", "ACT" },
+    { "nav.sub",             "KV260 HIL", "KV260 HIL" },
+    { "nav.tab.a",           "A · TWIN", "A · TWIN" },
+    { "nav.tab.b",           "B · SPLIT", "B · SPLIT" },
+    { "nav.tab.c",           "C · LABOR", "C · LAB" },
+    { "nav.tab.d",           "D · FOKUS", "D · FOCUS" },
+    { "nav.tab.e",           "E · RÖNTGEN", "E · X-RAY" },
+    { "twin.hdr.motor",      "3D IPMSM & SiC-INVERTER DIGITAL TWIN  |  8-POL NdFeB · 20 kHz LIVE",
+                             "3D IPMSM & SiC-INVERTER DIGITAL TWIN  |  8-POLE NdFeB · 20 kHz LIVE" },
+    { "twin.hdr.motor_short","3D IPMSM & SiC DIGITAL TWIN  |  8-POL · 20 kHz",
+                             "3D IPMSM & SiC DIGITAL TWIN  |  8-POLE · 20 kHz" },
+    { "twin.hdr.road",       "3D FAHRZEUG-STRECKENSIMULATION (SIM-08)  |  [V] 3D-Motor-Twin",
+                             "3D VEHICLE ROAD SIMULATION (SIM-08)  |  [V] 3D Motor Twin" },
+    { "twin.leg.is",         "Cyan: i_s Vektor", "Cyan: i_s Vector" },
+    { "twin.leg.d",          "Grün: d-Achse", "Green: d-Axis" },
+    { "twin.leg.th",         "Amber: θ_est", "Amber: θ_est" },
+    { "twin.leg.tmag",       "Magnet: T_mag NN", "Magnet: T_mag NN" },
+    { "twin.leg.road",       "[V] Straße", "[V] Road" },
+    { "kpi.speed",           "DREHZAHL / SPEED", "SPEED / VELOCITY" },
+    { "kpi.torque",          "DREHMOMENT / TORQUE", "TORQUE / CURRENT" },
+    { "kpi.power",           "LEISTUNG / POWER", "POWER / EFFICIENCY" },
+    { "kpi.magnet",          "ROTOR-MAGNET (PL-NN)", "ROTOR MAGNET (PL-NN)" },
+    { "act.pill.0",          "0 Auftakt", "0 Prologue" },
+    { "act.pill.1",          "1 Zeitskalen", "1 Timescales" },
+    { "act.pill.2",          "2 Regelung", "2 Control" },
+    { "act.pill.3",          "3 Sensorlos", "3 Sensorless" },
+    { "act.pill.4",          "4 Thermik-NN", "4 Thermal NN" },
+    { "act.pill.5",          "5 Fehler", "5 Faults" },
+    { "act.pill.6",          "6 Determinismus", "6 Determinism" },
+    { "mode.a",              "A: COCKPIT (3D + TELEMETRIE)", "A: COCKPIT (3D + TELEMETRY)" },
+    { "mode.b",              "B: SPLIT (3D + LIVE-GRAPHEN)", "B: SPLIT (3D + LIVE PLOTS)" },
+    { "mode.c",              "C: ENGINEERING (MULTI-GRAPH)", "C: ENGINEERING (MULTI-PLOT)" },
+    { "mode.d",              "D: INSPEKTOR (DETAIL + FORMEL)", "D: INSPECTOR (DETAIL + FORMULA)" },
+    { "mode.e",              "E: X-RAY (ARCHITEKTUR + LATENZ)", "E: X-RAY (ARCHITECTURE + LATENCY)" },
+    { "g01.title",           "VIS-01 • OSZILLOSKOP (ia, ib, ic & PWM)", "VIS-01 • OSCILLOSCOPE (ia, ib, ic & PWM)" },
+    { "g01.gates",           "GATES A/B/C & PWM", "GATES A/B/C & PWM" },
+    { "g02.title",           "VIS-02 • id-iq STROMEBENE (MTPA & FELDSCHWÄCHUNG)", "VIS-02 • id-iq CURRENT PLANE (MTPA & FW)" },
+    { "g03.title",           "VIS-03 • 4096-PKT HANN-FFT SPEKTRUM", "VIS-03 • 4096-PT HANN FFT SPECTRUM" },
+    { "g04.title",           "VIS-04 • STROMREGELKREIS BODE (H1 & 1,5·Ts)", "VIS-04 • CURRENT-LOOP BODE (H1 & 1.5·Ts)" },
+    { "g05.title",           "VIS-05 • GEBERLOS HFI LOCK-IN & WINKELFEHLER", "VIS-05 • SENSORLESS HFI LOCK-IN & ANGLE ERR" },
+    { "g06.title",           "VIS-06 • MAGNET- & WICKLUNGSTEMPERATUR (NN)", "VIS-06 • MAGNET & WINDING TEMP (NN DERATE)" },
+    { "g07.title",           "VIS-07 • FAHRZEUGDYNAMIK, ACC-PID & BATTERIE", "VIS-07 • VEHICLE DYNAMICS, ACC PID & BATTERY" },
+    { "g08.title",           "VIS-08 • WIRKUNGSGRADKENNFELD η(n, Te)", "VIS-08 • EFFICIENCY MAP η(n, Te)" },
+    { "g09.title",           "VIS-09 • LIVE FLOAT64-VALIDIERUNG (VAL-01)", "VIS-09 • LIVE FLOAT64 VALIDATION (VAL-01)" },
+    { "g10.title",           "VIS-10 • ECHTZEIT-DETERMINISMUS & HARDWARE-BUDGET", "VIS-10 • REAL-TIME DETERMINISM & HW BUDGET" },
+    { "g11.title",           "VIS-11 • ZYNQ ULTRASCALE+ XCK26 SoC-FLOORPLAN & INTERCONNECT",
+                             "VIS-11 • ZYNQ ULTRASCALE+ XCK26 SoC FLOORPLAN & INTERCONNECT" },
+    { "g11.die_pl",          "PL · FPGA FABRIC", "PL · FPGA FABRIC" },
+    { "g11.die_ps",          "PS · PROCESSING SYSTEM", "PS · PROCESSING SYSTEM" },
+    { "g12.title",           "VIS-12/20 • ZEITSKALEN-LEITER & KONTINUIERLICHER ZOOM", "VIS-12/20 • TIMESCALE LADDER & CONTINUOUS ZOOM" },
+    { "g17.title",           "VIS-17 • MATHEMATIK / THEORIE", "VIS-17 • ANALYTICAL MODEL / THEORY" },
+    { "menu.on",             "EIN", "ON" },
+    { "menu.off",            "AUS", "OFF" },
     { NULL, NULL, NULL }
 };
 
@@ -158,16 +191,16 @@ const char *dash_i18n_get(const DashI18n *ctx, const char *key) {
     }
     for (i = 0u; FALLBACK_TABLE[i].key != NULL; ++i) {
         if (strcmp(FALLBACK_TABLE[i].key, key) == 0) {
-            if (ctx && ctx->lang == DASH_LANG_EN) {
-                return FALLBACK_TABLE[i].en;
+            if (ctx && ctx->lang == DASH_LANG_DE) {
+                return FALLBACK_TABLE[i].de;
             }
-            return FALLBACK_TABLE[i].de;
+            return FALLBACK_TABLE[i].en;
         }
     }
     return key;
 }
 
 const char *dash_i18n_lang_code(const DashI18n *ctx) {
-    if (ctx && ctx->lang == DASH_LANG_EN) return "EN";
-    return "DE";
+    if (ctx && ctx->lang == DASH_LANG_DE) return "DE";
+    return "EN";
 }

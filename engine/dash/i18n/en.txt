@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# Ocean Drive E — English UI Strings (VIS-19)
+# Ocean Drive E – English UI Strings (VIS-19)
 # UTF-8 key=value format
 
 # Provenance Tags (VIS-15)
@@ -9,16 +9,36 @@ tag.ref=[REF]
 tag.est=[EST]
 
 # Top & Status Banners
-banner.app=OCEAN DRIVE E • KV260 HIL TESTBENCH
+banner.app=OCEAN DRIVE E
 banner.live=LIVE
 banner.freeze=FROZEN
-banner.timelapse=THERMAL TIME-LAPSE – THERMAL TIME AXIS SCALED ONLY
-banner.sim_clock=SIM TIME
-banner.wall_clock=WALL TIME
+banner.timelapse=THERMAL TIME-LAPSE (SIM-07) – THERMAL TIME AXIS SCALED ONLY
+banner.sim_clock=SIM
+banner.wall_clock=RT
 banner.lang=EN
 banner.mode=MODE
 banner.act=ACT
-banner.menu_hint=[M] MENU  [Z] FREEZE  [U/F6] DE/EN  [F1-F5] MODE  [PgUp/PgDn] ACT
+banner.menu_hint=[M] MENU  [SPACE] FREEZE  [L] DE/EN  [F1-F5] MODE  [PgUp/Dn] ACT
+nav.sub=KV260 HIL
+nav.tab.a=A · TWIN
+nav.tab.b=B · SPLIT
+nav.tab.c=C · LAB
+nav.tab.d=D · FOCUS
+nav.tab.e=E · X-RAY
+
+# 3D Digital Twin Workstation Overlays & Hero KPIs
+twin.hdr.motor=3D IPMSM & SiC-INVERTER DIGITAL TWIN  |  8-POLE NdFeB · 20 kHz LIVE
+twin.hdr.motor_short=3D IPMSM & SiC DIGITAL TWIN  |  8-POLE · 20 kHz
+twin.hdr.road=3D VEHICLE ROAD SIMULATION (SIM-08)  |  [V] 3D Motor Twin
+twin.leg.is=Cyan: i_s Vector
+twin.leg.d=Green: d-Axis
+twin.leg.th=Amber: θ_est
+twin.leg.tmag=Magnet: T_mag NN
+twin.leg.road=[V] Road
+kpi.speed=SPEED / VELOCITY
+kpi.torque=TORQUE / CURRENT
+kpi.power=POWER / EFFICIENCY
+kpi.magnet=ROTOR MAGNET (PL-NN)
 
 # Display Modes A-E (VIS-14)
 mode.a=A: COCKPIT (3D + TELEMETRY)
@@ -52,7 +72,7 @@ fault.wdog=WATCHDOG TRIP
 g01.title=VIS-01 • OSCILLOSCOPE (ia, ib, ic & PWM)
 g01.x=TIME
 g01.y=CURRENT [A]
-g01.gates=GATES / CARRIER
+g01.gates=GATES A/B/C & PWM
 g01.deadtime=DEAD-TIME
 g01.trig_pwm=TRIG: PWM MIDPOINT
 g01.trig_zc=TRIG: ZERO-CROSS
@@ -153,12 +173,15 @@ g10.power=INA260 POWER
 g10.util=PL UTILIZATION
 
 # VIS-11 Architecture X-Ray
-g11.title=VIS-11 • K26C ARCHITECTURE X-RAY (5 ENGINES)
+g11.title=VIS-11 • ZYNQ ULTRASCALE+ XCK26 SoC FLOORPLAN & INTERCONNECT
+g11.die_pl=PL · FPGA FABRIC
+g11.die_ps=PS · PROCESSING SYSTEM
 g11.pl=PL FPGA @ 142.9 MHz
 g11.r5f=CORTEX-R5F_0 (TCM)
 g11.a53=QUAD CORTEX-A53
 g11.gpu=MALI-400 MP2 GPU
 g11.mem=BRAM IPC + DDR CMA
+g17.title=VIS-17 • ANALYTICAL MODEL / THEORY
 
 # VIS-12 Timescale Ladder & VIS-20 Zoom
 g12.title=VIS-12/20 • TIMESCALE LADDER & CONTINUOUS ZOOM
@@ -169,6 +192,13 @@ g12.budget=DESIGN BUDGET
 g12.decade=ACTIVE DECADE
 
 # 7-Act Sequencer (DEM-01, DEM-03, DEM-07)
+act.pill.0=0 Prologue
+act.pill.1=1 Timescales
+act.pill.2=2 Control
+act.pill.3=3 Sensorless
+act.pill.4=4 Thermal NN
+act.pill.5=5 Faults
+act.pill.6=6 Determinism
 act.0.title=ACT 0: OPENING – ONE CHIP, FIVE COMPUTE ENGINES
 act.0.desc=Everything here computes live on one sub-10 W Kria KV260 board.
 act.1.title=ACT 1: ELEVEN ORDERS OF MAGNITUDE IN REAL TIME
@@ -176,7 +206,7 @@ act.1.desc=Continuous zoom from 10 s trip dynamics down to a single 7 ns PWM edg
 act.2.title=ACT 2: DRIVE PHYSICS, SYMMETRY & CURRENT CONTROL
 act.2.desc=Field-weakening geometry, 6k±1 harmonics & Bode 1.5·Ts delay prediction.
 act.3.title=ACT 3: SENSORLESS – LOCK-IN AMPLIFIER IN THE CONTROLLER
-act.3.desc=HF injection + synchronous demodulation ~ sin(2Δθ) with encoder disabled.
+act.3.desc=HF injection + synchronous demodulation ∝ sin(2Δθ) with encoder disabled.
 act.4.title=ACT 4: VIRTUAL MAGNET TEMPERATURE NN IN FPGA LOGIC
 act.4.desc=Fixed-point PL NN estimates unmeasurable magnet temp; derating at 140 °C.
 act.5.title=ACT 5: PHYSICAL SPECTRAL FINGERPRINTS OF FAULTS

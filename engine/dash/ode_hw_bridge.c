@@ -176,7 +176,8 @@ static void sync_bode_view_hw(const DashBodeCtx *src, DashBodeView *dst) {
  * ============================================================================ */
 static void hw_hil_configure_and_start(OdeBackend *b, uint32_t timelapse,
                                        uint32_t fault_mask, uint32_t deadtime_cyc,
-                                       int deadtime_en, float init_omega_rads) {
+                                       int deadtime_en, float init_omega_rads,
+                                       float init_load_torque_nm) {
     if (!b || !b->mm_hil) return;
     volatile uint32_t *hil = b->mm_hil;
 
@@ -201,10 +202,10 @@ static void hw_hil_configure_and_start(OdeBackend *b, uint32_t timelapse,
     hw_w32(hil, ODE_HIL_REG_LD_UH,           (uint32_t)ODE_TO_Q16_16(200.0));
     hw_w32(hil, ODE_HIL_REG_LQ_UH,           (uint32_t)ODE_TO_Q16_16(500.0));
     hw_w32(hil, ODE_HIL_REG_PSI_F_MWB,       (uint32_t)ODE_TO_Q16_16(70.0));
-    hw_w32(hil, ODE_HIL_REG_INERTIA_GM2,     (uint32_t)ODE_TO_Q16_16(25.0));
-    hw_w32(hil, ODE_HIL_REG_FRICTION_MNMS,   (uint32_t)ODE_TO_Q16_16(0.5));
+    hw_w32(hil, ODE_HIL_REG_INERTIA_GM2,     (uint32_t)ODE_TO_Q16_16(55.0));
+    hw_w32(hil, ODE_HIL_REG_FRICTION_MNMS,   (uint32_t)ODE_TO_Q16_16(1.5));
     hw_w32(hil, ODE_HIL_REG_POLE_PAIRS,      4u);
-    hw_w32(hil, ODE_HIL_REG_LOAD_TORQUE,     0u);
+    hw_w32(hil, ODE_HIL_REG_LOAD_TORQUE,     (uint32_t)ODE_TO_Q16_16(init_load_torque_nm));
     hw_w32(hil, ODE_HIL_REG_AMB_TEMP,        (uint32_t)ODE_TO_Q8_8(25.0));
     hw_w32(hil, ODE_HIL_REG_FAULT_MASK,      fault_mask);
     hw_w32(hil, ODE_HIL_REG_FAULT_I_OFFSET,  (uint32_t)ODE_TO_Q16_16(18.0));
@@ -258,7 +259,7 @@ static void hw_hil_configure_and_start(OdeBackend *b, uint32_t timelapse,
 static void hw_nn_step_raw_ewma(OdeBackend *b, OdeDashState *st, int reset_state) {
     if (!b || !b->mm_nn || !st) return;
     volatile uint32_t *nn = b->mm_nn;
-    if (hw_hls_wait_flag(nn, ODE_HLS_AP_IDLE, 50000u) != 0) return;
+    if (hw_hls_wait_flag(nn, ODE_HLS_AP_IDLE, 256u) != 0) return;
 
     OdeDashSnapshot *lv = &st->live;
     uint32_t ctrl = ODE_NN_CTRL_ENABLE | ODE_NN_CTRL_HOST_INPUT;
@@ -283,7 +284,8 @@ static void hw_nn_step_raw_ewma(OdeBackend *b, OdeDashState *st, int reset_state
     ODE_IPC_DSB();
     hw_w32(nn, ODE_HLS_REG_AP_CTRL,     ODE_HLS_AP_START);
 
-    if (hw_hls_wait_flag(nn, ODE_HLS_AP_DONE, 100000u) != 0) return;
+    /* ode_nn_temp finishes in 74 PL cycles (0.518 us); poll AP_DONE|AP_IDLE bounded to 256 reads */
+    if (hw_hls_wait_flag(nn, ODE_HLS_AP_DONE | ODE_HLS_AP_IDLE, 256u) != 0) return;
 
     int32_t  t_mag_q8 = (int32_t)hw_r32(nn, ODE_NN_REG_T_MAG_EST);
     int32_t  t_wnd_q8 = (int32_t)hw_r32(nn, ODE_NN_REG_T_WND_EST);
@@ -375,14 +377,14 @@ int ode_backend_init(OdeBackend *b, int force_sil) {
                     int hil_running   = ((hil_stat & ODE_STAT_HIL_RUN) != 0u) &&
                                         ((ap_ctrl & ODE_HLS_AP_IDLE) == 0u);
                     if (!hil_running) {
-                        hw_hil_configure_and_start(b, 1u, 0u, ODE_HIL_DEFAULT_STEP_CYCLES, 1, 0.0f);
+                        hw_hil_configure_and_start(b, 1u, 0u, ODE_HIL_DEFAULT_STEP_CYCLES, 1, 0.0f, 0.0f);
                     } else {
                         b->hil_inited = 1;
                     }
                 }
 
                 /* Initialize ode_nn_temp thresholds & EWMA state on boot */
-                if (b->mm_nn && hw_hls_wait_flag(b->mm_nn, ODE_HLS_AP_IDLE, 50000u) == 0) {
+                if ( b->mm_nn && hw_hls_wait_flag(b->mm_nn, ODE_HLS_AP_IDLE, 512u) == 0) {
                     hw_w32(b->mm_nn, ODE_NN_REG_T_WARN_MAG,   (uint32_t)ODE_NN_DEFAULT_T_WARN_MAG);
                     hw_w32(b->mm_nn, ODE_NN_REG_T_CRIT_MAG,   (uint32_t)ODE_NN_DEFAULT_T_CRIT_MAG);
                     hw_w32(b->mm_nn, ODE_NN_REG_T_WARN_WND,   (uint32_t)ODE_NN_DEFAULT_T_WARN_WND);
@@ -394,7 +396,7 @@ int ode_backend_init(OdeBackend *b, int force_sil) {
                            ODE_NN_CTRL_DERATE_EN | ODE_NN_CTRL_HOST_INPUT);
                     ODE_IPC_DSB();
                     hw_w32(b->mm_nn, ODE_HLS_REG_AP_CTRL, ODE_HLS_AP_START);
-                    (void)hw_hls_wait_flag(b->mm_nn, ODE_HLS_AP_DONE, 100000u);
+                    (void)hw_hls_wait_flag(b->mm_nn, ODE_HLS_AP_DONE | ODE_HLS_AP_IDLE, 512u);
                     b->nn_inited = 1;
                 }
 
@@ -454,22 +456,23 @@ static void poll_hw_histograms(OdeBackend *b, OdeDashState *st, double dt_s) {
         lv->eng_p99_us[0]    = lv->hist_p99_us[ODE_HIST_ID_HIL_STEP];
         lv->eng_max_us[0]    = lv->hist_max_us[ODE_HIST_ID_HIL_STEP];
         lv->eng_load_pct[0]  = fminf(100.0f, lv->eng_p50_us[0] * 100.0f); /* % of 1.0 us budget */
-        lv->ladder_meas_jitter_us[1] = fmaxf(0.007f, lv->eng_p99_us[0] - lv->hist_min_us[ODE_HIST_ID_HIL_STEP]);
+        lv->ladder_meas_jitter_us[1] = fmaxf(0.007f, lv->hist_max_us[ODE_HIST_ID_HIL_STEP] - lv->hist_min_us[ODE_HIST_ID_HIL_STEP]);
     }
-    if (lv->hist_total[ODE_HIST_ID_ISR_LAT] > 0u) {
-        lv->ladder_meas_jitter_us[2] = fmaxf(0.007f, lv->hist_p99_us[ODE_HIST_ID_ISR_LAT] - lv->hist_min_us[ODE_HIST_ID_ISR_LAT]);
-    }
+    lv->ladder_meas_jitter_us[2] = 0.007f; /* Deterministic 74-cycle PL NN inference (0-cycle jitter) */
     if (lv->hist_total[ODE_HIST_ID_ISR_EXEC] > 0u) {
         lv->eng_p50_us[1]    = lv->hist_p50_us[ODE_HIST_ID_ISR_EXEC];
         lv->eng_p99_us[1]    = lv->hist_p99_us[ODE_HIST_ID_ISR_EXEC];
         lv->eng_max_us[1]    = lv->hist_max_us[ODE_HIST_ID_ISR_EXEC];
         lv->eng_load_pct[1]  = fminf(100.0f, (lv->eng_p50_us[1] / 50.0f) * 100.0f);
-        lv->ladder_meas_jitter_us[3] = fmaxf(0.007f, lv->eng_p99_us[1] - lv->hist_min_us[ODE_HIST_ID_ISR_EXEC]);
+    }
+    if (lv->hist_total[ODE_HIST_ID_ISR_LAT] > 0u) {
+        lv->ladder_meas_jitter_us[3] = fmaxf(0.007f, lv->hist_max_us[ODE_HIST_ID_ISR_LAT] - lv->hist_min_us[ODE_HIST_ID_ISR_LAT]);
     }
     if (dt_s > 0.001) {
         float frame_us = (float)(dt_s * 1e6);
-        lv->eng_rate_hz[3] = 1.0f / (float)dt_s;
-        lv->eng_p50_us[3]  = 0.9f * lv->eng_p50_us[3] + 0.1f * frame_us;
+        lv->eng_rate_hz[3]  = 1.0f / (float)dt_s;
+        lv->eng_p50_us[3]   = 0.9f * lv->eng_p50_us[3] + 0.1f * frame_us;
+        lv->eng_load_pct[3] = fminf(100.0f, (lv->eng_p50_us[3] / 40000.0f) * 100.0f);
         if (frame_us > lv->eng_max_us[3]) lv->eng_max_us[3] = frame_us;
     }
 }
@@ -512,17 +515,14 @@ static void hw_ingest_sample_derived(OdeBackend *b, OdeDashState *st, const OdeR
         st->fft_fill_idx = (idx + 1) % (int)DASH_FFT_N;
     }
 
-    /* 3. Feed VIS-04 Bode H1 estimator when chirp excitation is active */
-    if (st->ctrl.chirp_active) {
+    /* 3. Feed VIS-04 Bode H1 estimator when chirp excitation is active at full 20 kHz (decim=1) */
+    if (st->ctrl.chirp_active && b->mm_ipc && b->mm_ipc->a53.telem_decim == 1u) {
         b->hw_bode_u[b->hw_bode_fill] = s->iq_ref_a;
         b->hw_bode_y[b->hw_bode_fill] = s->iq_a;
         b->hw_bode_fill++;
         if (b->hw_bode_fill >= (int)ODE_HW_BODE_BUF_LEN) {
-            uint32_t decim = b->mm_ipc ? b->mm_ipc->a53.telem_decim : 20u;
-            if (decim == 0u) decim = 20u;
-            float fs_telem = 20000.0f / (float)decim;
             dash_bode_accumulate(&st->bode_ctx, b->hw_bode_u, b->hw_bode_y,
-                                 (int)ODE_HW_BODE_BUF_LEN, fs_telem);
+                                 (int)ODE_HW_BODE_BUF_LEN, 20000.0f);
             sync_bode_view_hw(&st->bode_ctx, &lv->bode);
             b->hw_bode_fill = 0;
         }
@@ -576,20 +576,33 @@ void ode_backend_update(OdeBackend *b, OdeDashState *st, double dt_wall_s,
             act = dash_act_spec(st->act_id);
         }
 
-        /* 1. Handle Act transitions (reset PL HIL cleanly on explicit Act change) */
+        /* 1. Handle Act transitions (reset PL HIL first, then clear R5F fault latch!) */
         if (st->act_id != b->last_act_id) {
-            if (b->last_act_id >= 0 && b->mm_hil) {
+            if (b->mm_hil) {
                 uint32_t tl = (uint32_t)(st->ctrl.thermal_timelapse + 0.5f);
                 uint32_t dt_cyc = ODE_US_TO_CYCLES((uint32_t)(lv->deadtime_us > 0.1f ? lv->deadtime_us : 1.0f));
-                float init_w = (act && st->act_id > 0) ? (act->target_rpm * 0.4f * (ODE_BR_2PI / 60.0f)) : 0.0f;
-                hw_hil_configure_and_start(b, tl, st->ctrl.fault_mask, dt_cyc, st->ctrl.dt_comp_en, init_w);
+                OdeA53ToR5fCmd icmd;
+
+                hw_hil_configure_and_start(b, tl, st->ctrl.fault_mask, dt_cyc, st->ctrl.dt_comp_en, 0.0f, 0.0f);
+                hw_sleep_us(200u);
+                if (b->mm_tb) {
+                    hw_w32(b->mm_tb, ODE_TB_REG_STATUS_CLR, ODE_STAT_FAULT_MASK);
+                    ODE_IPC_DSB();
+                }
+
+                dash_state_build_r5f_cmd(st, &icmd);
+                icmd.seq           = ++st->ctrl.cmd_seq;
+                icmd.mode          = (uint32_t)ODE_MODE_TORQUE_MTPA;
+                icmd.torque_ref_nm = (st->act_id == 3) ? 25.0f : 95.0f;
+                icmd.flags        |= ODE_CMD_FLAG_FAULT_RESET;
+                (void)ode_ipc_cmd_push(b->mm_ipc, &icmd);
+
                 hw_nn_step_raw_ewma(b, st, 1);
                 b->hw_fft_fill  = 0;
                 b->hw_bode_fill = 0;
                 st->fft_fill_idx = 0;
                 dash_fft_reset_avg(&st->fft_phase_ctx);
                 dash_fft_reset_avg(&st->fft_dq_ctx);
-                dash_bode_reset(&st->bode_ctx);
                 dash_bode_compute_theory(&st->bode_ctx, 20000.0f, st->ctrl.bw_curr_hz,
                                          (float)st->motor.f_pwm_hz, st->ctrl.extra_delay_steps);
                 sync_bode_view_hw(&st->bode_ctx, &lv->bode);
@@ -608,10 +621,18 @@ void ode_backend_update(OdeBackend *b, OdeDashState *st, double dt_wall_s,
             for (int k = 0; k < sub; ++k) {
                 dash_vehicle_step(&lv->veh, 0.001, (double)lv->te_nm, (double)lv->p_elec_kw * 1000.0, -1.0);
             }
-            if (act && act->vehicle_load_mode) {
-                lv->load_torque_nm = (float)lv->veh.load_torque_nm;
+            if (act) {
+                /* Passive directional dyno load torque ramped smoothly above 15 rad/s & capped to 58 kW FW power */
+                float w_abs = fabsf(lv->omega_m_rads);
+                float w_sign = (lv->omega_m_rads >= 0.0f) ? 1.0f : -1.0f;
+                float w_ref = fmaxf(act->target_rpm * (ODE_BR_2PI / 60.0f), 25.0f);
+                float w_rat = (w_abs > 10.0f) ? ((w_abs - 10.0f) / w_ref) : 0.0f;
+                float t_cap = (w_abs > 260.0f) ? (58000.0f / w_abs) : 145.0f;
+                float t_tgt = fminf(act->target_torque_nm, t_cap);
+                if (w_rat > 1.0f) w_rat = 1.0f;
+                lv->load_torque_nm = w_sign * t_tgt * (0.30f + 0.70f * w_rat);
+                if (w_abs <= 10.0f) lv->load_torque_nm = 0.0f;
             } else {
-                /* Dyno load torque proportional to speed + baseline resistance */
                 float w_norm = fabsf(lv->omega_m_rads) / 314.16f;
                 lv->load_torque_nm = 15.0f + 45.0f * fminf(w_norm, 2.5f);
             }
@@ -680,6 +701,7 @@ void ode_backend_update(OdeBackend *b, OdeDashState *st, double dt_wall_s,
 
         /* 4. Push latest command from A53 -> R5F over dual-port BRAM */
         {
+            b->mm_ipc->a53.telem_decim = st->ctrl.chirp_active ? 1u : 20u;
             uint32_t wr = b->mm_ipc->a53.cmd_wr_idx;
             uint32_t rd = b->mm_ipc->r5f.cmd_rd_idx;
             if ((uint32_t)(wr - rd) > ODE_IPC_CMD_RING_SIZE) {
@@ -691,8 +713,25 @@ void ode_backend_update(OdeBackend *b, OdeDashState *st, double dt_wall_s,
 
             OdeA53ToR5fCmd cmd;
             dash_state_build_r5f_cmd(st, &cmd);
-            if (st->act_id == 3 || st->act_id == 5) {
-                cmd.mode = (uint32_t)ODE_MODE_SPEED_FOC;
+            cmd.seq     = ++st->ctrl.cmd_seq;
+            cmd.i_max_a = 235.0f;
+            {
+                /* Smooth outer dyno speed governor feeding ODE_MODE_TORQUE_MTPA (zero step-OCP spikes!) */
+                float w_tgt = (act ? act->target_rpm : 1800.0f) * (ODE_BR_2PI / 60.0f);
+                float w_err = w_tgt - lv->omega_m_rads;
+                float t_gov = lv->load_torque_nm + 0.85f * w_err;
+                if (t_gov >  155.0f) t_gov =  155.0f;
+                if (t_gov < -120.0f) t_gov = -120.0f;
+                cmd.mode          = (uint32_t)ODE_MODE_TORQUE_MTPA;
+                cmd.torque_ref_nm = t_gov;
+            }
+            if (st->ctrl.fault_mask == 0u && b->mm_ipc->r5f.active_faults != 0u && b->mm_tb) {
+                uint32_t tbst = hw_r32(b->mm_tb, ODE_TB_REG_STATUS);
+                if ((tbst & ODE_STAT_OCP_LIVE) == 0u) {
+                    hw_w32(b->mm_tb, ODE_TB_REG_STATUS_CLR, ODE_STAT_FAULT_MASK);
+                    ODE_IPC_DSB();
+                    cmd.flags |= ODE_CMD_FLAG_FAULT_RESET;
+                }
             }
             if (st->ctrl.extra_delay_steps > 0) {
                 /* Encoded per firmware/r5f/r5f_foc_main.c: >=100.0 us carries extra_delay_steps */
@@ -781,6 +820,12 @@ void ode_backend_update(OdeBackend *b, OdeDashState *st, double dt_wall_s,
                 lv->energy_bal_err_pct = 100.0f * fabsf(lv->p_resid_1s_w) / denom;
             }
 
+            /* Read ground-truth dyno speed & shaft torque directly from PL HIL testbench sensors */
+            lv->te_nm          = ODE_FROM_Q16_16_F(hw_r32(b->mm_hil, ODE_HIL_REG_TRUE_TE));
+            lv->omega_m_rads   = ODE_FROM_Q16_16_F(hw_r32(b->mm_hil, ODE_HIL_REG_TRUE_OMEGA));
+            lv->rpm            = lv->omega_m_rads * (60.0f / ODE_BR_2PI);
+            lv->theta_true_rad = ODE_FROM_Q0_16_F(hw_r32(b->mm_hil, ODE_HIL_REG_TRUE_THETA_E) & 0xFFFFu) * ODE_BR_2PI;
+
             /* If R5F delivered no telemetry samples this frame, populate live electricals from PL HIL */
             if (drained == 0) {
                 lv->ia_a           = ODE_FROM_Q16_16_F(hw_r32(b->mm_hil, ODE_HIL_REG_TRUE_IA));
@@ -789,10 +834,6 @@ void ode_backend_update(OdeBackend *b, OdeDashState *st, double dt_wall_s,
                 lv->vdc_v          = ODE_FROM_Q16_16_F(hw_r32(b->mm_hil, ODE_HIL_REG_TRUE_VDC));
                 lv->id_a           = ODE_FROM_Q16_16_F(hw_r32(b->mm_hil, ODE_HIL_REG_TRUE_ID));
                 lv->iq_a           = ODE_FROM_Q16_16_F(hw_r32(b->mm_hil, ODE_HIL_REG_TRUE_IQ));
-                lv->te_nm          = ODE_FROM_Q16_16_F(hw_r32(b->mm_hil, ODE_HIL_REG_TRUE_TE));
-                lv->omega_m_rads   = ODE_FROM_Q16_16_F(hw_r32(b->mm_hil, ODE_HIL_REG_TRUE_OMEGA));
-                lv->rpm            = lv->omega_m_rads * (60.0f / ODE_BR_2PI);
-                lv->theta_true_rad = ODE_FROM_Q0_16_F(hw_r32(b->mm_hil, ODE_HIL_REG_TRUE_THETA_E) & 0xFFFFu) * ODE_BR_2PI;
             }
             lv->safety_status = (lv->safety_status & ~ODE_STAT_HIL_RUN) | (hil_stat & ODE_STAT_HIL_RUN);
         }

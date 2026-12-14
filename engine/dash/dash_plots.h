@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 /*
- * Ocean Drive E — Complete 12-Graph Scientific Dashboard Renderer (VIS-01..VIS-20)
+ * Ocean Drive E – Complete 12-Graph Scientific Dashboard Renderer (VIS-01..VIS-20)
  * Renders Modes A-E, all 12 graphs with side-by-side theory overlays, LaTeX formulas,
  * provenance tags, persistent SIM-07 thermal time-lapse banner, 7-Act bar & Live Menu.
  */
@@ -19,6 +19,7 @@ typedef struct {
     DashGfx         gfx;
     DashFormulaBank formulas;
     GLuint          eff_tex;
+    int             view_3d_road;   /* 0 = 3D IPMSM Digital Twin Studio, 1 = 3D Road Test */
     int             initialized;
 } DashRenderer;
 

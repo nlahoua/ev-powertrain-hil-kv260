@@ -1,0 +1,78 @@
+{
+  "command": "closed-loop",
+  "pass": true,
+  "nfr01_hil_pass": true,
+  "nfr02_foc_pass": true,
+  "ctl11_lat_pass": true,
+  "ctl12_wdog_pass": true,
+  "duration_requested_s": 5.000,
+  "duration_actual_s": 5.006,
+  "timelapse": 1,
+  "stress_enabled": false,
+  "stress": {
+    "ddr_mb_per_s": 0.00,
+    "cpu_iters": 0,
+    "pl_filter_dma_active": false,
+    "pl_filter_dma_frames": 0
+  },
+  "hil_step_count": 5036261,
+  "r5f_telem_samples": 5026,
+  "r5f_telem_dropped": 0,
+  "nn_inferences": 50,
+  "nn_max_lat_cyc": 97,
+  "wdog_feeds": 100121,
+  "wdog_trips": 0,
+  "tb_status_end": "0x00000321",
+  "energy_balance": {
+    "p_dc_1s_w": -7067.887,
+    "p_resid_1s_w": 32722.961,
+    "err_pct": 462.9808,
+    "e_dc_j": -40633.293,
+    "e_resid_mj": 83655.883
+  },
+  "ina260": {
+    "samples": 50,
+    "avg_w": 3.2572,
+    "min_w": 3.2400,
+    "max_w": 3.2800
+  },
+  "ams_pl_max_c": 25.84,
+  "histograms": {
+    "hist_hil_step": {
+      "total": 5006023,
+      "min_cyc": 63, "min_us": 0.4410,
+      "p50_cyc": 63, "p50_us": 0.4410,
+      "p99_cyc": 64, "p99_us": 0.4480,
+      "p999_cyc": 64, "p999_us": 0.4480,
+      "max_cyc": 64, "max_us": 0.4480,
+      "deadline_cyc": 143, "deadline_us": 1.0010,
+      "overflow": 0,
+      "misses": 0,
+      "bins": [0,0,0,4905904,100121,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+    },
+    "hist_isr_lat": {
+      "total": 100121,
+      "min_cyc": 51, "min_us": 0.3570,
+      "p50_cyc": 55, "p50_us": 0.3850,
+      "p99_cyc": 55, "p99_us": 0.3850,
+      "p999_cyc": 55, "p999_us": 0.3850,
+      "max_cyc": 55, "max_us": 0.3850,
+      "deadline_cyc": 714, "deadline_us": 4.9980,
+      "overflow": 0,
+      "misses": 0,
+      "bins": [0,0,0,100121,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+    },
+    "hist_isr_exec": {
+      "total": 100121,
+      "min_cyc": 900, "min_us": 6.3000,
+      "p50_cyc": 959, "p50_us": 6.7130,
+      "p99_cyc": 1535, "p99_us": 10.7450,
+      "p999_cyc": 1535, "p999_us": 10.7450,
+      "max_cyc": 2440, "max_us": 17.0800,
+      "deadline_cyc": 7143, "deadline_us": 50.0010,
+      "overflow": 0,
+      "misses": 0,
+      "bins": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,62357,1547,0,9163,16154,10850,0,31,0,0,18,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+    }
+  }
+}

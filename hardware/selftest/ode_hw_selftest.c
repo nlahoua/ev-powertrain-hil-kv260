@@ -1112,8 +1112,10 @@ static int cmd_nn_verify(const char *csv_path, const char *out_json) {
             has_hot_vec = 1;
         }
 
-        int16_t t_mag_q7 = (int16_t)(t_mag_q8 >> 1);
-        int16_t t_wnd_q7 = (int16_t)(t_wnd_q8 >> 1);
+        int32_t m7 = t_mag_q8 >> 1;
+        int32_t w7 = t_wnd_q8 >> 1;
+        int16_t t_mag_q7 = (int16_t)(m7 > 32767 ? 32767 : (m7 < -32768 ? -32768 : m7));
+        int16_t t_wnd_q7 = (int16_t)(w7 > 32767 ? 32767 : (w7 < -32768 ? -32768 : w7));
         int exact = (t_mag_q8 == gv.exp_t_mag_q8_8) &&
                     (t_wnd_q8 == gv.exp_t_wnd_q8_8) &&
                     (t_mag_q7 == gv.exp_t_mag_q8_7) &&
@@ -1498,8 +1500,8 @@ static int cmd_closed_loop(double duration_s, int enable_stress, const char *out
             cmd.bw_curr_hz  = 1000.0f;
             cmd.bw_speed_hz = 15.0f;
             cmd.deadtime_us = 1.0f;
-            cmd.i_max_a     = 360.0f;
-            cmd.v_max_ratio = 0.96f;
+            cmd.i_max_a     = 270.0f;
+            cmd.v_max_ratio = 0.94f;
 
             if (frac < 0.20) {
                 phase = 0;

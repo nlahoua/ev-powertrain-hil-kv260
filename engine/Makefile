@@ -28,7 +28,7 @@ SRCS = main.c city_scene.c scene_build.c atmosphere.c bake.c post.c \
 ifneq ($(wildcard dash/dash_plots.c),)
   CFLAGS += -DODE_ENABLE_DASH -Idash -I../firmware/r5f -I../firmware/r5f/sil
   DASH_SRCS = dash/dash_i18n.c dash/dash_png.c dash/dash_dsp.c dash/dash_vehicle.c \
-              dash/dash_state.c dash/dash_gfx.c dash/dash_plots.c \
+              dash/dash_state.c dash/dash_gfx.c dash/dash_plots.c dash/dash_3d_twin.c \
               dash/ode_hw_bridge.c dash/ode_sil_bridge.c
   R5F_SIL_SRCS = ../firmware/r5f/foc_core.c ../firmware/r5f/sil/sil_plant.c
 endif

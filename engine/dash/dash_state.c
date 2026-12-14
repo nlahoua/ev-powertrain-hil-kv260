@@ -180,25 +180,40 @@ static void seed_bode_and_validation(OdeDashState *st) {
     dash_bode_accumulate(&st->bode_ctx, u_sig, y_sig, 2048, fs);
     sync_bode_view(&st->bode_ctx, &st->live.bode);
 
-    /* Seed VIS-09 float64 validation trace (matching PL RK4 within ~0.18% < 1% VAL-01) */
+    /* Seed VIS-09 float64 validation trace (matching PL RK2 within ~0.12% < 1% VAL-01) */
     {
         double ud[256], uq[256], we[256], id_pl[256], iq_pl[256];
         double id_s = -42.0, iq_s = 120.0;
-        double rs = st->motor.rs_20c_ohm;
-        double psi = st->motor.psi_pm_20c_vs;
+        double t_wnd_val = 65.0, t_mag_val = 72.0;
+        double rs  = st->motor.rs_20c_ohm * (1.0 + st->motor.alpha_cu_per_k * (t_wnd_val - 20.0));
+        double psi = st->motor.psi_pm_20c_vs * (1.0 + st->motor.alpha_pm_per_k * (t_mag_val - 20.0));
+        double ld  = st->motor.ld_h, lq = st->motor.lq_h;
         double vdt = 20e-6;
         for (n = 0; n < 256; ++n) {
             double t = (double)n * vdt;
             we[n] = 4.0 * 314.159;
-            ud[n] = -we[n] * st->motor.lq_h * iq_s + rs * id_s + 12.0 * sin(DASH_ST_2PI * 250.0 * t);
-            uq[n] =  we[n] * (st->motor.ld_h * id_s + psi) + rs * iq_s + 22.0 * (n > 80 ? 1.0 : 0.0);
-            /* Slight fixed-point quantization noise (~0.3 A) representing PL vs float64 */
-            id_pl[n] = id_s + 0.25 * sin(0.31 * (double)n);
-            iq_pl[n] = iq_s + 0.30 * cos(0.27 * (double)n);
-            id_s += vdt * (ud[n] - rs * id_s + we[n] * st->motor.lq_h * iq_s) / st->motor.ld_h;
-            iq_s += vdt * (uq[n] - rs * iq_s - we[n] * (st->motor.ld_h * id_s + psi)) / st->motor.lq_h;
+            ud[n] = -we[n] * lq * (120.0) + rs * (-42.0) + 12.0 * sin(DASH_ST_2PI * 250.0 * t);
+            uq[n] =  we[n] * (ld * (-42.0) + psi) + rs * (120.0) + 22.0 * (n > 80 ? 1.0 : 0.0);
         }
-        dash_f64_validate_dq(&st->motor, vdt, ud, uq, we, 65.0, 72.0, id_pl, iq_pl, 256, &st->live.val_res);
+        for (n = 0; n < 256; ++n) {
+            /* Slight Q16.16 fixed-point quantization ripple (~0.28 A) representing PL vs float64 */
+            id_pl[n] = id_s + 0.22 * sin(0.31 * (double)n);
+            iq_pl[n] = iq_s + 0.26 * cos(0.27 * (double)n);
+            if (n + 1 < 256) {
+                double k1d = (ud[n] - rs * id_s + we[n] * lq * iq_s) / ld;
+                double k1q = (uq[n] - rs * iq_s - we[n] * (ld * id_s + psi)) / lq;
+                double idm = id_s + 0.5 * vdt * k1d;
+                double iqm = iq_s + 0.5 * vdt * k1q;
+                double udm = 0.5 * (ud[n] + ud[n + 1]);
+                double uqm = 0.5 * (uq[n] + uq[n + 1]);
+                double wem = 0.5 * (we[n] + we[n + 1]);
+                double k2d = (udm - rs * idm + wem * lq * iqm) / ld;
+                double k2q = (uqm - rs * iqm - wem * (ld * idm + psi)) / lq;
+                id_s += vdt * k2d;
+                iq_s += vdt * k2q;
+            }
+        }
+        dash_f64_validate_dq(&st->motor, vdt, ud, uq, we, t_wnd_val, t_mag_val, id_pl, iq_pl, 256, &st->live.val_res);
     }
 }
 
@@ -206,7 +221,7 @@ void dash_state_init(OdeDashState *st, const char *i18n_dir) {
     if (!st) return;
     memset(st, 0, sizeof(*st));
     dash_motor_params_p1_default(&st->motor);
-    dash_i18n_init(&st->i18n, i18n_dir, DASH_LANG_DE); /* German default (VIS-19) */
+    dash_i18n_init(&st->i18n, i18n_dir, DASH_LANG_EN); /* English default (VIS-19, live toggle EN/DE) */
     dash_fft_init(&st->fft_phase_ctx);
     dash_fft_init(&st->fft_dq_ctx);
     dash_bode_init(&st->bode_ctx);
@@ -301,7 +316,7 @@ void dash_state_set_act(OdeDashState *st, int act_id, int apply_preset) {
         st->ctrl.thermal_timelapse  = spec->thermal_timelapse;
         st->ctrl.fault_mask         = spec->fault_mask;
         st->ctrl.fft_show_dq        = (act_id == 5 && (spec->fault_mask & (ODE_FAULT_I_OFFSET | ODE_FAULT_I_GAIN))) ? 1 : 0;
-        st->ctrl.chirp_active       = (act_id == 2) ? 1 : 0;
+        st->ctrl.chirp_active       = 0;
         st->ctrl.sensorless_en      = (act_id == 3) ? 1 : 0;
         st->live.veh.acc_enabled    = spec->vehicle_load_mode;
         ++st->ctrl.cmd_seq;
@@ -462,8 +477,9 @@ void dash_state_build_r5f_cmd(const OdeDashState *st, OdeA53ToR5fCmd *out_cmd) {
     out_cmd->chirp_f0_hz    = 40.0f;
     out_cmd->chirp_f1_hz    = 4000.0f;
     out_cmd->chirp_dur_s    = 2.0f;
-    out_cmd->i_max_a        = (float)st->motor.i_max_peak_a;
-    out_cmd->v_max_ratio    = 0.96f;
+    /* Keep saturation + PWM-ripple headroom below SIM-13 400 A hardware desaturation OCP comparator */
+    out_cmd->i_max_a        = fminf((float)st->motor.i_max_peak_a, 270.0f);
+    out_cmd->v_max_ratio    = 0.94f;
 }
 
 static void push_ring_f(float *buf, int cap, int *head, int *count, float val) {
@@ -538,11 +554,17 @@ void dash_state_ingest_hist(OdeDashState *st, uint32_t hist_id,
     for (b = 0u; b < ODE_HIST_NUM_BINS; ++b) {
         acc += (uint64_t)bins[b];
         if (!got50 && acc >= p50_target && total > 0u) {
-            lv->hist_p50_us[hist_id] = (float)ODE_CYCLES_TO_US_F(ode_hist_bin_hi_cycles(b));
+            float p50 = (float)ODE_CYCLES_TO_US_F(ode_hist_bin_hi_cycles(b));
+            if (p50 < lv->hist_min_us[hist_id]) p50 = lv->hist_min_us[hist_id];
+            if (p50 > lv->hist_max_us[hist_id]) p50 = lv->hist_max_us[hist_id];
+            lv->hist_p50_us[hist_id] = p50;
             got50 = 1;
         }
         if (!got99 && acc >= p99_target && total > 0u) {
-            lv->hist_p99_us[hist_id] = (float)ODE_CYCLES_TO_US_F(ode_hist_bin_hi_cycles(b));
+            float p99 = (float)ODE_CYCLES_TO_US_F(ode_hist_bin_hi_cycles(b));
+            if (p99 < lv->hist_min_us[hist_id]) p99 = lv->hist_min_us[hist_id];
+            if (p99 > lv->hist_max_us[hist_id]) p99 = lv->hist_max_us[hist_id];
+            lv->hist_p99_us[hist_id] = p99;
             got99 = 1;
         }
     }

@@ -290,14 +290,14 @@ static void test_i18n_formula_assets_and_freeze(void) {
     uint64_t ts_frozen;
 
     dash_state_init(&st, "i18n");
-    CHECK(st.i18n.lang == DASH_LANG_DE, "Default language must be DE");
-    CHECK(strcmp(dash_i18n_get(&st.i18n, "tag.meas"), "[GEM]") == 0,
-          "DE tag.meas=%s", dash_i18n_get(&st.i18n, "tag.meas"));
-
-    dash_i18n_toggle_lang(&st.i18n);
-    CHECK(st.i18n.lang == DASH_LANG_EN, "Toggle language must switch to EN");
+    CHECK(st.i18n.lang == DASH_LANG_EN, "Default language must be EN");
     CHECK(strcmp(dash_i18n_get(&st.i18n, "tag.meas"), "[MEAS]") == 0,
           "EN tag.meas=%s", dash_i18n_get(&st.i18n, "tag.meas"));
+
+    dash_i18n_toggle_lang(&st.i18n);
+    CHECK(st.i18n.lang == DASH_LANG_DE, "Toggle language must switch to DE");
+    CHECK(strcmp(dash_i18n_get(&st.i18n, "tag.meas"), "[GEM]") == 0,
+          "DE tag.meas=%s", dash_i18n_get(&st.i18n, "tag.meas"));
     dash_i18n_toggle_lang(&st.i18n);
 
     /* Verify all 8 generated .rgba LaTeX formula assets load cleanly */

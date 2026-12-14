@@ -44,4 +44,4 @@ cat /sys/class/fpga_manager/fpga0/state
 for u in /sys/class/uio/uio*; do
     [[ -f "${u}/name" ]] && echo "  $(basename "${u}"): $(cat "${u}/name")"
 done
-xmutil listapps
+sudo xmutil listapps

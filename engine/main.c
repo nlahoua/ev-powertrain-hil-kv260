@@ -13,6 +13,7 @@
 
 #ifdef ODE_ENABLE_DASH
 #include "dash/dash_plots.h"
+#include "dash/dash_3d_twin.h"
 #include "dash/ode_hw_bridge.h"
 #endif
 
@@ -110,7 +111,7 @@ static void print_usage(const char *prog) {
         "  --ode-e                  Enable Ocean Drive E HIL/SIL EV testbench dashboard (VIS-01..20)\n"
         "  --act <0..6>             Starting Act for Ocean Drive E (default 0)\n"
         "  --ode-mode <A|B|C|D|E>   Starting display mode (A=Drive, B=Lab/Split, C=Grid, D=Focus, E=X-Ray)\n"
-        "  --lang <de|en>           Dashboard language (default: de, live toggle with U/F6)\n"
+        "  --lang <en|de>           Dashboard language (default: en, live toggle with U/F6)\n"
         "  --sil                    Force C99 SIL closed-loop engine (foc_core.c + sil_plant.c)\n"
         "  --ode-auto               Auto-loop Acts 0..6 (booth mode, DEM-07)\n"
         "  --ode-shots <dir>        Capture live Mali-400 PPMs of all 5 Ocean Drive E modes and exit\n"
@@ -272,7 +273,7 @@ int main(int argc, char **argv) {
     int ode_enable = 0;
     int ode_act = 0;
     int ode_mode_init = -1;
-    int ode_lang_en = 0;
+    int ode_lang_en = 1;
     int ode_force_sil = 0;
     int ode_auto = 0;
     const char *ode_shots_dir = NULL;
@@ -473,10 +474,11 @@ int main(int argc, char **argv) {
     int kms_ok = 0, egl_ok = 0, input_ok = 0, scene_ok = 0, fpga_ok = 0, hud_ok = 0;
     int exit_code = 0;
 #ifdef ODE_ENABLE_DASH
-    OdeDashState *ode_st  = NULL;
-    DashRenderer *ode_ren = NULL;
-    OdeBackend   *ode_be  = NULL;
-    int           ode_ok  = 0;
+    OdeDashState *ode_st   = NULL;
+    DashRenderer *ode_ren  = NULL;
+    Dash3dTwin   *ode_twin = NULL;
+    OdeBackend   *ode_be   = NULL;
+    int           ode_ok   = 0;
 #else
     (void)ode_enable; (void)ode_act; (void)ode_mode_init;
     (void)ode_lang_en; (void)ode_force_sil; (void)ode_auto; (void)ode_shots_dir;
@@ -497,10 +499,16 @@ int main(int argc, char **argv) {
                kms.width, kms.height, (unsigned)kms.mode.vrefresh, kms.swap_interval);
     }
 
-    /* with the post chain the scene FBO carries the MSAA, the window needs none */
+    /* with the post chain the scene FBO carries the MSAA, the window needs none;
+     * in Ocean Drive E native 1080p Digital Twin mode, analytical shader/quad AA keeps
+     * Mali-400 MP2 at 30 fps (NFR-04 <= 50 ms) while still honoring explicit --msaa 4. */
+    int win_msaa = rc.use_post ? 0 : rc.msaa;
+#ifdef ODE_ENABLE_DASH
+    if (ode_enable) win_msaa = (msaa >= 0) ? msaa : 0;
+#endif
     if (egl_ctx_init(&egl, kms.gbm, kms.gbm_surf,
                      (int)kms.width, (int)kms.height, offscreen,
-                     rc.use_post ? 0 : rc.msaa) != 0) {
+                     win_msaa) != 0) {
         fprintf(stderr, "egl_ctx_init failed.\n");
         exit_code = 1;
         goto cleanup;
@@ -567,7 +575,7 @@ int main(int argc, char **argv) {
 
 #ifdef ODE_ENABLE_DASH
     if (ode_enable) {
-        const char *i18n_dir   = (access("dash/i18n/de.txt", R_OK) == 0) ? "dash/i18n" : "engine/dash/i18n";
+        const char *i18n_dir   = (access("dash/i18n/en.txt", R_OK) == 0) ? "dash/i18n" : "engine/dash/i18n";
         const char *assets_dir = (access("dash/assets/formula_ipmsm_dq.rgba", R_OK) == 0)
                                  ? "dash/assets" : "engine/dash/assets";
         ode_st  = (OdeDashState *)calloc(1u, sizeof(OdeDashState));
@@ -579,9 +587,7 @@ int main(int argc, char **argv) {
             goto cleanup;
         }
         dash_state_init(ode_st, i18n_dir);
-        if (ode_lang_en) {
-            dash_i18n_set_lang(&ode_st->i18n, DASH_LANG_EN);
-        }
+        dash_i18n_set_lang(&ode_st->i18n, ode_lang_en ? DASH_LANG_EN : DASH_LANG_DE);
         ode_st->act_auto_advance = ode_auto;
         dash_state_set_act(ode_st, ode_act, 1);
         if (ode_mode_init >= 0 && ode_mode_init < DASH_MODE_COUNT) {
@@ -591,6 +597,11 @@ int main(int argc, char **argv) {
             fprintf(stderr, "dash_renderer_init failed.\n");
             exit_code = 1;
             goto cleanup;
+        }
+        ode_twin = dash_3d_twin_create();
+        if (!ode_twin) {
+            fprintf(stderr, "dash_3d_twin_create warning: falling back to 3D road view.\n");
+            ode_ren->view_3d_road = 1;
         }
         if (ode_backend_init(ode_be, ode_force_sil) != 0) {
             fprintf(stderr, "ode_backend_init failed.\n");
@@ -736,6 +747,9 @@ int main(int argc, char **argv) {
             if (in.ode_toggle_lang)    dash_i18n_toggle_lang(&ode_st->i18n);
             if (in.ode_toggle_auto)    ode_st->act_auto_advance = !ode_st->act_auto_advance;
             if (in.ode_toggle_formula) ode_st->show_formula = !ode_st->show_formula;
+            if (in.toggle_cam && ode_twin) {
+                ode_ren->view_3d_road = !ode_ren->view_3d_road;
+            }
             if (ode_st->menu_open) {
                 if (in.ode_menu_up)    dash_state_menu_move(ode_st, -1);
                 if (in.ode_menu_down)  dash_state_menu_move(ode_st, +1);
@@ -753,15 +767,15 @@ int main(int argc, char **argv) {
                     int lang_en;
                     const char *fname;
                 } ode_shots[6] = {
-                    {  8, 0, DASH_MODE_A_COCKPIT,     DASH_G02_IDIQ,      0, 0, "01_modeA_drive_de.ppm" },
-                    { 16, 2, DASH_MODE_B_SPLIT,       DASH_G04_BODE,      0, 0, "02_modeB_split_de.ppm" },
-                    { 24, 2, DASH_MODE_C_ENGINEERING, DASH_G03_FFT,       0, 0, "03_modeC_labgrid_de.ppm" },
-                    { 32, 3, DASH_MODE_D_INSPECTOR,   DASH_G05_SENSORLESS,0, 0, "04_modeD_focus_latex_de.ppm" },
-                    { 40, 1, DASH_MODE_E_XRAY,        DASH_G11_XRAY,      0, 1, "05_modeE_xray_zoom_en.ppm" },
-                    { 48, 4, DASH_MODE_C_ENGINEERING, DASH_G06_THERMAL,   1, 0, "06_act4_thermal_menu_de.ppm" }
+                    { 18, 0, DASH_MODE_A_COCKPIT,     DASH_G02_IDIQ,      0, 1, "01_modeA_twin_en.ppm" },
+                    { 36, 2, DASH_MODE_B_SPLIT,       DASH_G04_BODE,      0, 1, "02_modeB_split_en.ppm" },
+                    { 54, 2, DASH_MODE_C_ENGINEERING, DASH_G03_FFT,       0, 1, "03_modeC_labgrid_en.ppm" },
+                    { 72, 3, DASH_MODE_D_INSPECTOR,   DASH_G05_SENSORLESS,0, 1, "04_modeD_focus_latex_en.ppm" },
+                    { 90, 1, DASH_MODE_E_XRAY,        DASH_G11_XRAY,      0, 1, "05_modeE_xray_zoom_en.ppm" },
+                    {108, 4, DASH_MODE_C_ENGINEERING, DASH_G06_THERMAL,   1, 1, "06_act4_thermal_menu_en.ppm" }
                 };
                 for (int s = 0; s < 6; ++s) {
-                    if (frame == ode_shots[s].frame_at - 4) {
+                    if (frame == ode_shots[s].frame_at - 14) {
                         dash_i18n_set_lang(&ode_st->i18n, ode_shots[s].lang_en ? DASH_LANG_EN : DASH_LANG_DE);
                         dash_state_set_act(ode_st, ode_shots[s].act, 1);
                         dash_state_set_mode(ode_st, (DashDisplayMode)ode_shots[s].mode);
@@ -800,7 +814,26 @@ int main(int argc, char **argv) {
 
             int need_3d = (ode_st->mode == DASH_MODE_A_COCKPIT ||
                            ode_st->mode == DASH_MODE_B_SPLIT);
-            if (need_3d) {
+            if (need_3d && ode_ren->view_3d_road == 0 && ode_twin != NULL) {
+                float uis = (float)egl.height / 1080.0f;
+                if (uis < 0.66f) uis = 0.66f;
+                if (uis > 1.50f) uis = 1.50f;
+                int top_px = (int)(54.0f * uis);
+                int bot_px = (int)(60.0f * uis);
+                int vp_w = (ode_st->mode == DASH_MODE_A_COCKPIT)
+                         ? (int)((float)egl.width * 0.70f)
+                         : (int)((float)egl.width * 0.47f);
+                int vp_h = egl.height - top_px - bot_px;
+                if (vp_h < 64) vp_h = 64;
+                if (!offscreen) (void)drm_kms_acquire(&kms);
+                glBindFramebuffer(GL_FRAMEBUFFER, 0);
+                glViewport(0, 0, egl.width, egl.height);
+                glDisable(GL_SCISSOR_TEST);
+                glClearColor(0.035f, 0.039f, 0.055f, 1.0f);
+                glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+                dash_3d_twin_render(ode_twin, ode_st, 0, top_px, vp_w, vp_h,
+                                    egl.width, egl.height, sim_dt);
+            } else if (need_3d) {
                 city_scene_update(&scene, &in, sim_dt);
                 city_scene_render(&scene);
                 if (fpga_ok && fpga.available) {
@@ -810,7 +843,7 @@ int main(int argc, char **argv) {
                 if (!offscreen) (void)drm_kms_acquire(&kms);
                 glBindFramebuffer(GL_FRAMEBUFFER, 0);
                 glViewport(0, 0, egl.width, egl.height);
-                glClearColor(0.043f, 0.063f, 0.094f, 1.0f);
+                glClearColor(0.035f, 0.039f, 0.055f, 1.0f);
                 glClear(GL_COLOR_BUFFER_BIT);
             }
             dash_renderer_draw(ode_ren, ode_st, egl.width, egl.height);
@@ -938,12 +971,12 @@ int main(int argc, char **argv) {
                 int frame_at;
                 const char *fname;
             } cap_tab[6] = {
-                {  8, "01_modeA_drive_de.ppm" },
-                { 16, "02_modeB_split_de.ppm" },
-                { 24, "03_modeC_labgrid_de.ppm" },
-                { 32, "04_modeD_focus_latex_de.ppm" },
-                { 40, "05_modeE_xray_zoom_en.ppm" },
-                { 48, "06_act4_thermal_menu_de.ppm" }
+                { 18, "01_modeA_twin_en.ppm" },
+                { 36, "02_modeB_split_en.ppm" },
+                { 54, "03_modeC_labgrid_en.ppm" },
+                { 72, "04_modeD_focus_latex_en.ppm" },
+                { 90, "05_modeE_xray_zoom_en.ppm" },
+                {108, "06_act4_thermal_menu_en.ppm" }
             };
             for (int s = 0; s < 6; ++s) {
                 if (frame == cap_tab[s].frame_at) {
@@ -1180,8 +1213,9 @@ cleanup:
     free(rec_rgba);
     free(rec_rgb);
 #ifdef ODE_ENABLE_DASH
-    if (ode_be)  { ode_backend_cleanup(ode_be); free(ode_be); }
-    if (ode_ren) { dash_renderer_cleanup(ode_ren); free(ode_ren); }
+    if (ode_be)   { ode_backend_cleanup(ode_be); free(ode_be); }
+    if (ode_twin) { dash_3d_twin_destroy(ode_twin); ode_twin = NULL; }
+    if (ode_ren)  { dash_renderer_cleanup(ode_ren); free(ode_ren); }
     free(ode_st);
 #endif
     if (hud_ok)   hud_cleanup(&hud);

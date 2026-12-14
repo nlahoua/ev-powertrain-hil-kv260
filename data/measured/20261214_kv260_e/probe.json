@@ -1,0 +1,36 @@
+{
+  "command": "probe",
+  "pass": true,
+  "uio": {
+    "ocean_drive_filters": {"ok": true, "dev": "/dev/uio4"},
+    "ode_timebase": {"ok": true, "dev": "/dev/uio5"},
+    "ode_hil_plant": {"ok": true, "dev": "/dev/uio6"},
+    "ode_nn_temp": {"ok": true, "dev": "/dev/uio7"},
+    "ode_ipc_bram": {"ok": true, "dev": "/dev/uio8"}
+  },
+  "timebase": {
+    "magic": "0x4F444554",
+    "magic_ok": true,
+    "version": "0x00010000",
+    "clk_hz_reg": 142857143,
+    "monotonic_ok": true,
+    "measured_mhz": 142.854241,
+    "freq_ok": true
+  },
+  "nn_temp": {
+    "model_hash_hi": "0xBA1AAA04",
+    "model_hash_lo": "0x9688D15A",
+    "model_hash_ok": true
+  },
+  "ipc_bram": {
+    "spare_rw_ok": true,
+    "r5f_magic": "0x52354631",
+    "r5f_live": true,
+    "r5f_state": 1,
+    "r5f_heartbeat": 0,
+    "r5f_isr_count": 0
+  },
+  "cma": {"present": false, "ok": false, "phys_hex": "0x0"},
+  "ina260": {"valid": true, "power_w": 3.3000, "voltage_v": 5.0600, "current_a": 0.6520},
+  "ams": {"valid": true, "temp_lpd_c": 28.74, "temp_fpd_c": 30.14, "temp_pl_c": 28.60}
+}
