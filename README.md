@@ -1,12 +1,12 @@
 # Ocean Drive E — Hard-Real-Time EV Powertrain HIL Testbench on AMD Kria KV260
 
-[![CI](https://github.com/nlahoua/ocean-drive-kv260/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
+[![CI](https://github.com/nlahoua/ev-powertrain-hil-kv260/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
 ![Platform](https://img.shields.io/badge/Target-AMD%20Kria%20KV260%20(xck26--sfvc784--2LV--c)-0078D4?style=flat-square)
 ![Real-Time](https://img.shields.io/badge/Timescales-7%20ns%20to%2010%20min%20(11%20Decades)-10B981?style=flat-square)
-![Power](https://img.shields.io/badge/SOM%20Power-3.82--3.91%20W%20(INA260)-F59E0B?style=flat-square)
+![Power](https://img.shields.io/badge/SOM%20Power-3.26--4.22%20W%20(INA260)-F59E0B?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT%20%2F%20GPL--2.0--only-64748B?style=flat-square)
 
-**Ocean Drive E** turns a single sub-4 W **AMD Kria KV260** (`Zynq UltraScale+ MPSoC`) into a complete, self-contained **Hardware-in-the-Loop (HIL) electric-drive testbench** designed for live demonstration before CTOs and PhD physicists. All **five on-chip compute domains** run simultaneously in their native timescales across **11 orders of magnitude (`7 ns` to `10 min`)** — **PL FPGA fabric** (1 MHz fixed-point IPMSM + 2-level inverter plant with `7 ns` PWM edges, `749 ns` quantized virtual magnet-temperature neural network, 64-bit timebase, 100%-coverage BRAM histograms & hardware safety interlocks), **Cortex-R5F_0 TCM** (`20 kHz` bare-metal FOC + HFI Lock-In sensorless control, `0 B` DDR), **Cortex-A53** (`1 kHz` longitudinal vehicle/ACC, `4096`-pt FFT, Welch `H1` Bode, online `float64` cross-check), and **Arm Mali-400 MP2** (compositor-less DRM/KMS/GBM + OpenGL ES 2.0 3D scene and 12 scientific instruments).
+**Ocean Drive E** (`ev-powertrain-hil-kv260`) turns a single sub-5 W **AMD Kria KV260** (`Zynq UltraScale+ MPSoC`) into a complete, self-contained **Hardware-in-the-Loop (HIL) electric-drive testbench** designed for live demonstration before CTOs and PhD physicists. All **five on-chip compute domains** run simultaneously in their native timescales across **11 orders of magnitude (`7 ns` to `10 min`)** — **PL FPGA fabric** (1 MHz fixed-point IPMSM + 2-level inverter plant with `7 ns` PWM edges, `518 ns` measured silicon quantized virtual magnet-temperature neural network, 64-bit timebase, 100%-coverage BRAM histograms & hardware safety interlocks), **Cortex-R5F_0 TCM** (`20 kHz` bare-metal FOC + HFI Lock-In sensorless control, `0 B` DDR), **Cortex-A53** (`1 kHz` longitudinal vehicle/ACC, `4096`-pt FFT, Welch `H1` Bode, online `float64` cross-check), and **Arm Mali-400 MP2** (compositor-less DRM/KMS/GBM + native `1920×1080` OpenGL ES 2.0 3D Cutaway IPMSM/SiC Digital Twin and 12 scientific instruments).
 
 > **Design Philosophy:** *Expose complexity instead of hiding it.* Every number on screen is live-measured or live-calculated with explicit unit and provenance (`[MEAS]` / `[CALC]` / `[REF]`), paired directly beside its analytical physics overlay. Zero pre-recorded telemetry, zero hardcoded metrics, zero fabricated plots ([`docs/ocean-drive-e/acceptance.md`](docs/ocean-drive-e/acceptance.md)).
 
@@ -35,15 +35,15 @@ Every figure below links directly to its committed KV260 log, EDA synthesis/impl
 |---|---|---|---|---|
 | **Routed PL Clock & Closure (`NFR-06`)** | `142.857 MHz`, `WNS >= 0 ns` | **`142.857 MHz`**, **`WNS = +0.087 ns`**, **`TNS = 0.000 ns`**, **`WHS = +0.010 ns`**, `0 / 99,293` failing | Post-route Vivado `2026.2` (`ode_bd_wrapper`, single clock domain, `ocean-drive-e.bit.bin` SHA-256 `09e41e34a9cf`) | [`ode_timing_summary.rpt`](docs/assets/reports/ode_timing_summary.rpt) |
 | **Routed PL Footprint (`NFR-07`)** | `<= 40%` LUT & DSP (`kv260-dpu` headroom) | **`22,386` LUT (`19.11%`)**, **`25,443` FF (`10.86%`)**, **`200` DSP (`16.03%`)**, **`18.5` BRAM (`12.85%`)**, `0` URAM, `0` IOB | All 5 PL blocks combined (`xck26-sfvc784-2LV-c`) — **`> 80%` LUT/DSP free** | [`ode_utilization.rpt`](docs/assets/reports/ode_utilization.rpt) · [`ode_resources_and_power.png`](docs/assets/ode_resources_and_power.png) |
-| **PL HIL Plant Step (`SIM-04`, `VAL-01`)** | `<= 1.0 us` step, `<= 1.0%` RMS vs. `float64` | **`0.511 us`** nominal (`73` cyc, `0.686 us` max), crystal-locked `1.000 us` (`20.000 kHz`); `gv01` worst `I` RMS **`0.092%`**, `gv02` FW ramp `Te` **`0.333%`** | Vitis HLS `2026.2` C-sim vs. Python `float64` (`220k` ramp + `1M` drift steps) | [`ode_hil_plant_csynth.rpt`](docs/assets/reports/ode_hil_plant_csynth.rpt) · [`p1_verification_summary.json`](sim/reference/p1_verification_summary.json) |
+| **PL HIL Plant Step (`SIM-04`, `VAL-01`)** | `<= 1.0 us` step, `<= 1.0%` RMS vs. `float64` | **`0.441–0.448 us`** live silicon (`63..64` cyc, **`0` misses** in `10.01M` steps), crystal-locked `1.000 us` (`20.000 kHz`); `gv01` `I` RMS **`0.092%`**, `gv02` `Te` **`0.333%`** | **Live KV260 Silicon** (`5M` idle + `5M` stress) + Vitis HLS `2026.2` vs. Python `float64` | [`cl5_summary.json`](data/measured/20261214_kv260_e/cl5_summary.json) · [`ode_hil_plant_csynth.rpt`](docs/assets/reports/ode_hil_plant_csynth.rpt) |
 | **First-Law Energy Balance (`VAL-02`)** | `<= 0.5%` residual over `1.0 s` | **`0.00695%`** HLS fixed-point (`3.28 J / 47.27 kJ`, **72× margin**); **`3.76e-6%`** `float64` ref (`η = 94.18%`) | `1,000,000` × `1 us` steps, real `7 ns` 2-level inverter (`t_dead = 1 us`) | [`p1_verification_summary.json`](sim/reference/p1_verification_summary.json) · [`tb_ode_hil_plant.cpp`](hardware/hls/hil/tb_ode_hil_plant.cpp) |
 | **Inverter `6k±1` Harmonics (`VAL-03`)** | `>= 20.0 dB` real vs. ideal reduction | **`48.96 dB`** HLS (`2.516 A` vs `0.009 A`); **`30.35 dB`** (`12`-bit noisy ADC) / **`138.36 dB`** (clean) `float64` ref | `1,500 rpm` (`f_e = 100 Hz`), `100 N·m`, `5th/7th/11th/13th/17th/19th` | [`gv03_deadtime_distortion.csv`](sim/reference/golden_vectors/gv03_deadtime_distortion.csv) · [`ode_physics_validation.png`](docs/assets/ode_physics_validation.png) |
 | **MTPA & FW Corner (`VAL-04`)** | Onset within `±2.0%` analytical | **`3,455.6 rpm`** vs `3,450.7 rpm` (**`+0.14%`** `float64`; **`+0.67..+0.77%`** C99 `foc_core.c`); `233.5 N·m` (`46.5%` rel.) | P1 (`360 A`, `400 V`, `I_ch = 350 A`), smooth ramp `1k -> 12k rpm`, `0` OCP | [`controller-derivation.md`](docs/ocean-drive-e/controller-derivation.md) · [`test_foc_core.c`](tests/c/test_foc_core.c) |
-| **Cortex-R5F_0 TCM `20 kHz` FOC (`NFR-03`, `VAL-06`)** | `<= 25 us` (`50%` of `50 us`), `0` misses | **`5.93–10.25 us`** ENC+MTPA+FW+Derate (**`20.5%`** load); **`5.95–6.55 us`** HFI+PLL+Chirp; **`0`-cycle** heartbeat jitter (`60/60/60`) | **Live KV260 Silicon** (`remoteproc0`, `381.07 MHz`, `17.3 KB` ATCM, `0 B` DDR, `n=32,768`) | [`r5f_tcm_silicon_bench.json`](data/measured/20261214_kv260_e/r5f_tcm_silicon_bench.json) · [`m0-bringup-report.md`](docs/ocean-drive-e/m0-bringup-report.md) |
+| **Cortex-R5F_0 TCM `20 kHz` FOC (`NFR-03`, `VAL-06`)** | `<= 25 us` (`50%` of `50 us`), `0` misses | **Closed-loop PL-IRQ:** `p50=6.71–9.85 us`, `p99=10.75 us`, **`max=17.08 us`** (`0.385 us` IRQ lat, **`0` misses** under **`1.94 GB/s`** DDR stress) | **Live 5-Engine KV260 Silicon** (`200,195` closed-loop ISRs + `32,768` TCM bench, `0 B` DDR) | [`cl5_stress_summary.json`](data/measured/20261214_kv260_e/cl5_stress_summary.json) · [`r5f_tcm_silicon_bench.json`](data/measured/20261214_kv260_e/r5f_tcm_silicon_bench.json) |
 | **Fair Linux A53 `SCHED_FIFO` (`CTL-10`, `NFR-12`)** | Fair `-O3 + NEON + 4T + FIFO` audit | Stock Ubuntu (`950000`): **`4–5` misses**, **`50.73 ms`** max spike; Tuned (`-1`): **`0` misses**, `2.36 us` p50, **`32.57 us`** idle max | **Live KV260 Silicon** (`n=100,000` each, identical `foc_core.c`, idle + 3-core DDR stress) | [`bench_a53_stock.json`](data/measured/20261214_kv260_e/bench_a53_stock.json) · [`bench_a53_tuned.json`](data/measured/20261214_kv260_e/bench_a53_tuned.json) |
 | **Sensorless HFI + PLL (`VAL-08`)** | `<= 5.0° el` RMS low-speed error | **`0.23° el`** RMS / **`0.60° el`** max @ `180 rpm` (**21× margin**); **`0.02° el`** Active-Flux @ `900 rpm` | C99 `foc_core.c` with encoder scrubbed (`enc_valid=0`, `CTL-01`) | [`test_foc_core.c`](tests/c/test_foc_core.c) · [`foc_core.c`](firmware/r5f/foc_core.c) |
-| **Virtual Magnet Temp NN (`VAL-07`, `NN-05..08`)** | `<= 2 K` MAE, `<= 6 K` Max, `<= 1 us`, `0`-LSB | **`0.76 K`** MAE / **`4.74 K`** Max (`T_mag`, 5 unseen profiles); **`507/507` 0-LSB** HLS C-sim; **`749 ns`** (`107` cyc, `483 ns` MLP) | `16->24->16->2` QAT `ap_fixed<16,6>` + `NN-08` `140->160 °C` HW derating | [`nn_eval_report.json`](sim/train/nn_eval_report.json) · [`ode_nn_temp_csynth.rpt`](docs/assets/reports/ode_nn_temp_csynth.rpt) |
-| **Live HDMI Frame Pacing & Power (`NFR-04`, `NFR-10`)** | `>= 25 fps` (`p99 <= 50 ms`), `< 10 W` SOM | **Mode C:** `40.00` p50 / **`40.19 ms`** p99, `0` late, **`3.91 W`** · **Mode E:** `40.00` / **`40.21 ms`**, `0` late, **`3.82 W`** · *Mode A pre-tune: `59.99 ms` p99 (`3.87 W`), tuned `n_sub=40` + PL offload re-test ready* | **Live KV260 HDMI** (`1280×720@50 Hz`, `--vsync 2`, Mali-400, `INA260` SOM) | [`modes_power_pacing.json`](data/measured/20261214_kv260_e/modes_power_pacing.json) · [`ode_hw_bridge.c`](engine/dash/ode_hw_bridge.c) |
+| **Virtual Magnet Temp NN (`VAL-07`, `NN-05..08`)** | `<= 2 K` MAE, `<= 6 K` Max, `<= 1 us`, `0`-LSB | **`0.76 K`** MAE / **`4.74 K`** Max (`T_mag`, 5 unseen profiles); **`507/507` 0-LSB on FPGA silicon** in **`518 ns`** (`74/74/74` cyc, `0`-cyc jitter) | **Live KV260 Silicon** (`ode_nn_temp` UIO + `5/5` `NN-08` HW derate points) + QAT `ap_fixed<16,6>` | [`nn_verify.json`](data/measured/20261214_kv260_e/nn_verify.json) · [`nn_eval_report.json`](sim/train/nn_eval_report.json) |
+| **Live HDMI Frame Pacing & Power (`NFR-04`, `NFR-10`)** | `>= 25 fps` (`p99 <= 50 ms`), `< 10 W` SOM | **Mode C:** **`40.19 ms`** p99, `0` late, **`3.91 W`** · **Mode E:** **`40.21 ms`** p99, `0` late, **`3.82 W`** · **5-Engine Stress:** **`4.22 W`** (`3.26 W` idle) | **Live KV260 HDMI** (`1080p` / `720p@50 Hz`, Mali-400 64-slot VBO ring, `INA260` SOM) | [`modes_power_pacing.json`](data/measured/20261214_kv260_e/modes_power_pacing.json) · [`cl5_stress_summary.json`](data/measured/20261214_kv260_e/cl5_stress_summary.json) |
 
 ---
 
@@ -75,7 +75,7 @@ flowchart LR
     end
 
     subgraph GPU["GPU Arm Mali-400 MP2 · OpenGL ES 2.0"]
-        DISP["DRM/KMS/GBM Compositor-Less Scanout\n3D Coastal Scene + 12 Live Instruments\nLaTeX Overlays · Modes A–E · 720p / 1080p"]
+        DISP["DRM/KMS/GBM Compositor-Less Scanout\n3D Cutaway IPMSM/SiC Twin + 12 Instruments\n240 DPI LaTeX · Modes A–E · Native 1080p"]
     end
 
     TB ==>|"M_AXI_HPM0_LPD + GIC SPI 90 (20 kHz)"| FOC
@@ -93,7 +93,7 @@ flowchart LR
 | **R5F_0 → PL** | 3-phase SVPWM duties (`Q0.16`), gate enable, watchdog feed | Double-buffered commit effective next PWM period (`1.5·Ts` transport delay) | `20.000 kHz` | Hardware gate drop in 1 cycle (`7 ns`) on miss/OCP |
 | **A53 ↔ R5F_0** | Torque/speed refs, live control params ↔ FOC states & ISR cycle telemetry | `16 KB` True Dual-Port PL BRAM (`ode_ipc_shm.h`, strict 32-bit SPSC) | `>= 1 kHz` | **Zero DDR4 traffic**, immune to 3D/DMA load |
 | **PL → A53** | Full-rate 32 B `OdeTraceSample` oscilloscope bursts + 3×64-bin BRAM histograms | `128`-bit `S_AXI_HP2_FPD` → `/dev/od_cma` + `M_AXI_HPM0_FPD` UIO | Up to `1 MHz` burst | 100%-coverage hardware latency histograms (no sampling) |
-| **A53 → Mali-400** | 3D coastal scene + 12 GLES2 scientific plots + 8 LaTeX formula overlays | Compositor-less DRM/KMS/GBM (`--refresh 50 --vsync 2`) | `25 fps` (`40 ms`) | Isolated `LD_LIBRARY_PATH` `libMali` (`GEM-06`) |
+| **A53 → Mali-400** | 3D Cutaway IPMSM/SiC Digital Twin (`[V]` road view) + 12 GLES2 plots + 8 LaTeX overlays | Compositor-less DRM/KMS/GBM + 64-slot VBO ring (`1080p` / `720p`) | `25–50 fps` | Isolated `LD_LIBRARY_PATH` `libMali` (`GEM-06`) |
 
 ---
 
@@ -122,7 +122,7 @@ Every CPU comparison uses fully optimized `-O3 -mcpu=cortex-a53 -march=armv8-a+s
 
 - Rotor NdFeB magnet temperature cannot be wired to a sensor in production traction motors, yet its `-0.12 %/K` remanence coefficient degrades torque and risks irreversible demagnetization above `140–160 °C`.
 - Trained strictly from measurable electrical/coolant signals + on-chip 4-timescale EWMA bank (`τ = 15, 90, 300, 600 s`) with **strict whole-profile separation (`18` Train / `5` Val / `5` Unseen Test profiles, `NN-04`)** using PyTorch/Brevitas QAT & `hls4ml` verification (`ap_fixed<16,6>`, `842` parameters).
-- Achieves **`0.7645 K` MAE / `4.7381 K` max** across all `5,100` unseen test samples (`<= 2 K / <= 6 K` PASS), **`507 / 507` 0-LSB bit-exact** Vitis HLS C-sim parity (`NN-06`), **`749 ns`** total PL latency (`483 ns` MLP core, `1.323 MHz` throughput), and zero-divider hardware linear torque derating (`140 → 160 °C`: `100% → 20%`, `NN-08`) wired directly into the Cortex-R5F_0 torque limiter.
+- Achieves **`0.7645 K` MAE / `4.7381 K` max** across all `5,100` unseen test samples (`<= 2 K / <= 6 K` PASS), **`507 / 507` 0-LSB bit-exact parity directly on KV260 FPGA silicon** ([`nn_verify.json`](data/measured/20261214_kv260_e/nn_verify.json), `NN-06`), **`518 ns`** measured hardware inference latency (`74/74/74` cycles = `0`-cycle jitter; `749 ns` worst-case synthesis bound), and zero-divider hardware linear torque derating (`140 → 160 °C`: `100% → 20%`, `5/5` silicon checkpoints PASS, `NN-08`) wired directly into the Cortex-R5F_0 torque limiter.
 
 ### 4. Routed KV260 Silicon Footprint, Power Envelope & Frame Pacing (`NFR-04`, `NFR-06`, `NFR-07`, `NFR-10`)
 
@@ -135,11 +135,11 @@ Every CPU comparison uses fully optimized `-O3 -mcpu=cortex-a53 -march=armv8-a+s
 
 ## 14-Minute Live Physics Demo (7-Act Choreographed Script)
 
-Controlled live via keyboard or standard presentation clicker (`PageUp` / `PageDown`, `R` = `< 1 s` act reset, `Space` = synchronous `VIS-16` freeze on exact 64-bit PL timestamp, `M` = `DEM-05` parameter menu, `L` = live DE/EN switch). Full speaker notes with `[LIVE: ...]` placeholders live in **[`docs/ocean-drive-e/speaker-script.md`](docs/ocean-drive-e/speaker-script.md)**.
+Controlled live via keyboard or standard presentation clicker (`PageUp` / `PageDown`, `R` = `< 1 s` act reset, `Space` = synchronous `VIS-16` freeze on exact 64-bit PL timestamp, `M` = `DEM-05` parameter menu, `U` / `F6` = live EN/DE switch, `V` = 3D Digital Twin / Road scene toggle). Full speaker notes with `[LIVE: ...]` placeholders live in **[`docs/ocean-drive-e/speaker-script.md`](docs/ocean-drive-e/speaker-script.md)**.
 
 | Act | Duration | Mode & Key Graphs | Core Physics Message | Live Audience Intervention |
 |---|---:|---|---|---|
-| **0 · Prologue** | `1 min` | Mode A (3D + 3 mini-graphs) → Mode E (`VIS-11`) | All 5 compute engines run live on one sub-4 W chip | Accelerate / brake live |
+| **0 · Prologue** | `1 min` | Mode A (3D IPMSM/SiC Twin + KPIs) → Mode E (`VIS-11`) | All 5 compute engines run live on one sub-5 W chip | Accelerate / brake live |
 | **1 · Timescales** | `2 min` | Mode E: `VIS-20` Zoom (`10 s → 10 ns`) + `VIS-12` | 11 orders of magnitude execute concurrently | Continuous decade zoom (`[` / `]`) |
 | **2 · Drive & Control** | `3 min` | Mode C: `VIS-01` – `VIS-04` (Scope, `id–iq`, FFT, Bode) | Field weakening is ellipse geometry; `6k±1` from symmetry; measured FRF hits `1.5·Ts` theory | Inject `+1..+3 Ts` extra delay until phase margin drops & current rings |
 | **3 · Sensorless** | `2 min` | Mode D: `VIS-05` + `VIS-17` LaTeX Lock-In equations | A textbook Lock-In amplifier runs inside the 20 kHz motor controller (`0.23° el` RMS) | Disable physical encoder live (`enc_valid = 0`) |
@@ -163,6 +163,9 @@ Controlled live via keyboard or standard presentation clicker (`PageUp` / `PageD
 ### 1. Zero-Board Host Verification & SIL Suite (Windows / Linux / Docker)
 
 ```bash
+git clone https://github.com/nlahoua/ev-powertrain-hil-kv260.git
+cd ev-powertrain-hil-kv260
+
 # Physics float64 reference, golden vectors & telemetry regression (21 tests)
 python3 sim/reference/verify_p1.py
 python3 -m unittest discover -s tests/python -v
@@ -211,9 +214,9 @@ bash analysis/run_soak_campaign.sh --mode endurance-2h
 
 ## Honest Scope & Hardware Verification Status
 
-- **Verified Live on KV260 Silicon (`2026-12-14`):** Cortex-R5F_0 `remoteproc` + TCM `381.07 MHz` (`0`-cycle heartbeat jitter, `5.93–10.25 us` production FOC, `0` misses in `32,768` cycles); Fair Cortex-A53 `-O3` NEON + 4-core + `SCHED_FIFO` (stock vs. unthrottled, idle & 3-core DDR stress, `n = 100,000` each); Live Mali-400 MP2 `1920×1080` & `1280×720` OpenGL ES 2.0 dashboard rendering, HDMI DRM/KMS frame pacing (`Mode C 40.19 ms p99`, `Mode E 40.21 ms p99`, `0` late VBlanks), and `INA260` SOM power (`3.82–3.91 W`).
-- **Verified in Vitis HLS `2026.2` / Vivado `xsim` / Python & C99 SIL:** Full `VAL-01`–`VAL-05`, `VAL-07`–`VAL-09`, `VAL-11`, `ode_timebase64` + `ode_hist_bram` RTL (`0` warnings/errors), `ode_hil_plant` (`0.511 us`), `ode_nn_temp` (`507/507` 0-LSB, `749 ns`).
-- **Ready for On-Board Combined-Bitstream Execution (`GEM-05`):** Running [`hardware/package/deploy_and_measure_ode.sh`](hardware/package/deploy_and_measure_ode.sh) and [`analysis/run_soak_campaign.sh`](analysis/run_soak_campaign.sh) on the connected KV260 executes the combined 5-engine closed-loop silicon campaign, Mode A post-tuning (`n_sub=40` + PL offload) `p99 <= 50 ms` confirmation, `CTL-12`/`SIM-13` silicon safety fault trips, 1h (`72M` FOC) & 2h (`NFR-08`) endurance soaks, and `3×14 min` unattended demo dry runs (`VAL-10`).
+- **Verified Live on 5-Engine KV260 Silicon (`2026-12-14`):** Combined 5-IP Vivado overlay (`ocean-drive-e.bit.bin`, `142.854 MHz` measured PL clock, all 5 UIO apertures + Dual-Port BRAM IPC live in [`probe.json`](data/measured/20261214_kv260_e/probe.json)); **`507 / 507` 0-LSB bit-exact** PL `ode_nn_temp` silicon verification in **`518 ns`** (`74/74/74` cycles, `0`-cycle jitter) + `5/5` hardware derating checkpoints ([`nn_verify.json`](data/measured/20261214_kv260_e/nn_verify.json)); **`10,009,703` closed-loop PL HIL steps** (`0.441–0.448 us`, **`0` misses**) and **`200,195` closed-loop `20 kHz` Cortex-R5F_0 TCM FOC ISRs** (`0.385 us` IRQ latency, `6.71–9.85 us` p50, `17.08 us` max, **`0` misses**) across idle and **`1,938.05 MB/s` DDR4 stress** ([`cl5_summary.json`](data/measured/20261214_kv260_e/cl5_summary.json), [`cl5_stress_summary.json`](data/measured/20261214_kv260_e/cl5_stress_summary.json)); Fair Cortex-A53 `-O3` NEON + 4-core + `SCHED_FIFO` (`n = 100,000` each); Live Mali-400 MP2 `1920×1080` 3D Cutaway IPMSM/SiC Digital Twin + frosted dark-glass UI (`6/6` 1080p captures) and `INA260` SOM power (**`3.26 W` idle / `3.82–3.91 W` GUI / `4.22 W` full DDR+CPU+PL+R5F stress**).
+- **Verified in Vitis HLS `2026.2` / Vivado `xsim` / Python & C99 SIL:** Full `VAL-01`–`VAL-05`, `VAL-07`–`VAL-09`, `VAL-11`, `ode_timebase64` + `ode_hist_bram` RTL (`0` warnings/errors), `ode_hil_plant` (`0.092–0.470%` RMS vs. `float64`, `0.00695%` First-Law energy balance, `48.96 dB` `6k±1` harmonic suppression).
+- **Long-Duration Endurance Harnesses Ready (`GEM-05`):** Running [`analysis/run_soak_campaign.sh`](analysis/run_soak_campaign.sh) (`--mode full` and `--mode endurance-2h`) executes the full 1-hour (`72M` FOC / `3.6B` HIL) determinism soak, 2-hour (`NFR-08`) `VmRSS` leak-free endurance soak, and `3×14 min` unattended demo dry runs (`VAL-10`).
 - **Explicit Non-Goals:** External power electronics or real motor hardware; ISO 26262 / series-production safety certification; AMD Vitis AI; cloud/network dependency during demo operation; modifications to the preserved `v1.0.0` release tag and artifacts (`GEM-08`).
 
 ---

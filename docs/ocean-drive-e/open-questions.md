@@ -5,9 +5,11 @@ Tracked open questions and locked-in project-owner decisions for **Ocean Drive E
 
 ## Open Questions (Pending Project Owner Input)
 
-- [ ] **Target GitHub repository name under `https://github.com/nlahoua/`:** Confirmed that Ocean Drive E will be published in a new public repository with a custom name (keeping `ocean-drive-kv260` and tag `v1.0.0` untouched per `GEM-08`). Please provide the exact repository name/URL once created so `origin` can be switched and pushed cleanly.
+*None — all project-owner questions have been resolved.*
 
 ## Resolved Decisions (Locked In)
+
+- [x] **Target GitHub repository (`A1` / `GEM-08`):** Published as a standalone public repository at **`https://github.com/nlahoua/ev-powertrain-hil-kv260`**, keeping [`ocean-drive-kv260`](https://github.com/nlahoua/ocean-drive-kv260) and release tag `v1.0.0` completely untouched.
 
 - [x] **Board execution (`A2`):** Direct `ssh kv260` builds, R5F/PL overlay bring-up, and hardware measurement campaigns are approved; all board execution scripts are also committed in the repository for full reproducibility (`GEM-05`).
 - [x] **Language (`A3` / `VIS-19`):** UI starts in **English** by default (live switchable between English and German via external text files `en.txt` / `de.txt` with `U`/`F6` or the menu), matching the English GitHub `README.md` and technical documentation.
