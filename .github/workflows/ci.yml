@@ -22,19 +22,28 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install Mesa, toolchain, Python/Pillow, and ShellCheck
+      - name: Install Mesa, toolchain, Python scientific stack, and ShellCheck
         run: |
           sudo apt-get update
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
             build-essential pkg-config \
             libgbm-dev libegl-dev libgles-dev libdrm-dev \
             libegl-mesa0 libgl1-mesa-dri libgles2 \
-            python3 python3-pil shellcheck
+            python3 python3-pil python3-numpy python3-scipy python3-matplotlib shellcheck
 
       - name: Shell script LF hygiene, executable bits, bash -n, and ShellCheck
         run: |
           set -euo pipefail
-          mapfile -t SH_FILES < <(git ls-files '*.sh')
+          mapfile -t TRACKED_SH < <(git ls-files '*.sh')
+          SH_FILES=("${TRACKED_SH[@]}")
+          for extra in \
+            os/scripts/start_ocean_drive_e.sh \
+            hardware/package/install_ode_on_kv260.sh \
+            firmware/r5f/bringup/test_r5f_on_kv260.sh; do
+            if [[ -f "$extra" ]] && ! printf '%s\n' "${SH_FILES[@]}" | grep -qxF "$extra"; then
+              SH_FILES+=("$extra")
+            fi
+          done
           for f in "${SH_FILES[@]}"; do
             cr_count=$(tr -cd '\r' < "$f" | wc -c)
             if [[ "$cr_count" -ne 0 ]]; then
@@ -42,7 +51,7 @@ jobs:
               exit 1
             fi
             mode=$(git ls-files -s -- "$f" | awk '{print $1}')
-            if [[ "$mode" != "100755" ]]; then
+            if [[ -n "$mode" && "$mode" != "100755" ]]; then
               echo "ERROR: $f git mode is $mode (expected 100755)." >&2
               exit 1
             fi
@@ -80,6 +89,55 @@ jobs:
           make -C tests/c test
           make -C tests/c clean
 
+      - name: Run Ocean Drive E C99 FOC & SIL unit tests (tests/c/test_foc_core.c)
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/ci_build
+          gcc -O2 -std=c99 -Wall -Wextra -Werror \
+            -Ifirmware/r5f -Ifirmware/r5f/sil \
+            tests/c/test_foc_core.c firmware/r5f/foc_core.c firmware/r5f/sil/sil_plant.c \
+            -lm -o /tmp/ci_build/test_foc_core
+          /tmp/ci_build/test_foc_core
+
+      - name: Run Ocean Drive E Dashboard DSP & i18n unit tests (engine/dash/test_dash_dsp.c)
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/ci_build
+          gcc -O2 -std=c99 -Wall -Wextra -Werror -D_POSIX_C_SOURCE=200809L -DDASH_NO_GLES=1 \
+            -Iengine/dash \
+            engine/dash/test_dash_dsp.c engine/dash/dash_dsp.c engine/dash/dash_vehicle.c \
+            engine/dash/dash_i18n.c engine/dash/dash_png.c engine/dash/dash_state.c \
+            -lm -o /tmp/ci_build/test_dash_dsp
+          (cd engine/dash && /tmp/ci_build/test_dash_dsp)
+
+      - name: Verify Ocean Drive E i18n & dashboard UTF-8 glyph atlas coverage
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, sys
+          atlas = pathlib.Path("engine/dash/dash_font_atlas.h").read_text(encoding="utf-8")
+          cps = {int(m, 16) for m in re.findall(r"\{\s*0x([0-9A-Fa-f]+)u,", atlas)}
+          errs = []
+          for fp in ("engine/dash/i18n/de.txt", "engine/dash/i18n/en.txt"):
+              for ln, line in enumerate(pathlib.Path(fp).read_text(encoding="utf-8").splitlines(), 1):
+                  s = line.strip()
+                  if not s or s.startswith("#") or "=" not in s:
+                      continue
+                  k, v = s.split("=", 1)
+                  for ch in v:
+                      if ord(ch) not in cps:
+                          errs.append(f"{fp}:L{ln} ({k}): U+{ord(ch):04X}")
+          for fp in ("engine/dash/dash_plots.c", "engine/dash/dash_state.c", "engine/dash/dash_i18n.c"):
+              for ln, line in enumerate(pathlib.Path(fp).read_text(encoding="utf-8").splitlines(), 1):
+                  for m in re.finditer(r'"((?:\\.|[^"\\])*)"', line.split("//", 1)[0]):
+                      for ch in m.group(1):
+                          if ord(ch) >= 128 and ord(ch) not in cps:
+                              errs.append(f"{fp}:L{ln}: U+{ord(ch):04X}")
+          if errs:
+              print("\n".join(errs), file=sys.stderr)
+              sys.exit(1)
+          print(f"[ci] Glyph atlas coverage PASS: 0 unmapped codepoints ({len(cps)} atlas glyphs).")
+          PY
+
       - name: Run C99 CPU reference filter tests (hardware/cpu_reference)
         run: |
           make -C hardware/cpu_reference test
@@ -90,8 +148,14 @@ jobs:
           make -C tests/hls test
           make -C tests/hls clean
 
-      - name: Run Python unit tests (tests/python)
+      - name: Run Python unit tests (tests/python, incl. test_sim_reference.py)
         run: python3 -m unittest discover -s tests/python -v
+
+      - name: Run Ocean Drive E CTO evaluation plot generator smoke check
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/ci_build/ode_assets
+          python3 -W error analysis/evaluate_ode.py --assets-dir /tmp/ci_build/ode_assets
 
       - name: Run offline telemetry replay & report (make demo-replay && make report)
         run: |

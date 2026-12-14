@@ -1,0 +1,83 @@
+// SPDX-License-Identifier: MIT
+/*
+ * Ocean Drive E — Unified KV260 Device-Tree Overlay (PL Bitstream + 5 UIO Apertures + R5F TCM)
+ * Target: AMD Kria KV260, Ubuntu 24.04 (6.8.0-1036-xilinx)
+ */
+/dts-v1/;
+/plugin/;
+
+/ {
+    fragment@0 {
+        target = <&fpga_full>;
+        __overlay__ {
+            #address-cells = <2>;
+            #size-cells = <2>;
+            firmware-name = "ocean-drive-e.bit.bin";
+            resets = <&zynqmp_reset 116>,
+                     <&zynqmp_reset 117>,
+                     <&zynqmp_reset 118>,
+                     <&zynqmp_reset 119>;
+            ranges;
+
+            clocking0: clocking0 {
+                #clock-cells = <0>;
+                compatible = "xlnx,fclk";
+                clocks = <&zynqmp_clk 71>;
+                clock-output-names = "fabric_clk";
+                assigned-clocks = <&zynqmp_clk 71>;
+                assigned-clock-rates = <150000000>;
+                status = "okay";
+            };
+
+            afi0: afi0 {
+                compatible = "xlnx,afi-fpga";
+                config-afi = <0 0>, <1 0>, <2 0>, <3 0>,
+                             <4 0>, <5 0>, <6 0>, <7 0>,
+                             <8 0>, <9 0>, <10 0>, <11 0>,
+                             <12 0>, <13 0>, <14 0x800>, <15 0x000>;
+            };
+
+            ocean_drive_filters@a0000000 {
+                compatible = "generic-uio";
+                reg = <0x0 0xa0000000 0x0 0x10000>;
+                interrupt-parent = <&gic>;
+                interrupts = <0 89 4>;
+                clocks = <&zynqmp_clk 71>;
+                clock-names = "ap_clk";
+                status = "okay";
+            };
+
+            ode_timebase@a0010000 {
+                compatible = "generic-uio";
+                reg = <0x0 0xa0010000 0x0 0x10000>;
+                clocks = <&zynqmp_clk 71>;
+                clock-names = "clk";
+                status = "okay";
+            };
+
+            ode_hil_plant@a0020000 {
+                compatible = "generic-uio";
+                reg = <0x0 0xa0020000 0x0 0x10000>;
+                interrupt-parent = <&gic>;
+                interrupts = <0 91 4>;
+                clocks = <&zynqmp_clk 71>;
+                clock-names = "ap_clk";
+                status = "okay";
+            };
+
+            ode_nn_temp@a0030000 {
+                compatible = "generic-uio";
+                reg = <0x0 0xa0030000 0x0 0x10000>;
+                clocks = <&zynqmp_clk 71>;
+                clock-names = "ap_clk";
+                status = "okay";
+            };
+
+            ode_ipc_bram@a0040000 {
+                compatible = "generic-uio";
+                reg = <0x0 0xa0040000 0x0 0x4000>;
+                status = "okay";
+            };
+        };
+    };
+};

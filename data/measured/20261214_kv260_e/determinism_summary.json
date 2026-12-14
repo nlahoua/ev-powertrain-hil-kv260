@@ -1,0 +1,49 @@
+{
+  "provenance": "Consolidated verbatim KV260 silicon measurements (r5f_tcm_silicon_bench.json + bench_a53_stock.json + bench_a53_tuned.json)",
+  "notes": "Cortex-R5F_0 values are exact PMU CCNT measurements in TCM at 381.07 MHz (avg reported in p50 slot, max in p99/max slot as upper bound; full 64-bin PL BRAM histogram capture runs via ode_hw_selftest once combined overlay is loaded).",
+  "r5f_tcm_idle": {
+    "n": 16384,
+    "min_us": 5.928,
+    "p50_us": 9.896,
+    "p99_us": 10.247,
+    "max_us": 10.247,
+    "misses": 0,
+    "profile": "ENC + MTPA + FW + NN Derating + SVPWM (TCM @ 381.07 MHz)"
+  },
+  "a53_fifo_tuned_idle": {
+    "n": 100000,
+    "min_us": 2.320,
+    "p50_us": 2.358,
+    "p99_us": 4.612,
+    "max_us": 32.569,
+    "misses": 0,
+    "profile": "SCHED_FIFO + sched_rt_runtime_us=-1 (wake + exec)"
+  },
+  "a53_fifo_tuned_stress": {
+    "n": 100000,
+    "min_us": 2.320,
+    "p50_us": 2.356,
+    "p99_us": 2.557,
+    "max_us": 6.989,
+    "misses": 0,
+    "profile": "SCHED_FIFO + sched_rt_runtime_us=-1 under 3-core DDR stress (wake + exec)"
+  },
+  "a53_fifo_stock_idle": {
+    "n": 100000,
+    "min_us": 2.320,
+    "p50_us": 2.357,
+    "p99_us": 9.833,
+    "max_us": 50726.991,
+    "misses": 4,
+    "profile": "Stock Ubuntu 24.04 SCHED_FIFO (sched_rt_runtime_us=950000 RT throttling spike)"
+  },
+  "a53_fifo_stock_stress": {
+    "n": 100000,
+    "min_us": 2.320,
+    "p50_us": 2.356,
+    "p99_us": 3.687,
+    "max_us": 50735.241,
+    "misses": 5,
+    "profile": "Stock Ubuntu 24.04 SCHED_FIFO under 3-core DDR stress (RT throttling spike)"
+  }
+}

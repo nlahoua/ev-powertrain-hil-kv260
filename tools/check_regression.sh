@@ -175,6 +175,10 @@ tar -C "$APP_PATH" \
     -cf - . | tar -C /tmp/reg_build/engine -xf -
 cp -a "/repo/$OVERLAY_REL/common/." /tmp/reg_build/hardware/common/
 cp -a "/repo/$OVERLAY_REL/driver/." /tmp/reg_build/hardware/driver/
+if [[ -d "/repo/firmware" ]]; then
+    mkdir -p /tmp/reg_build/firmware
+    cp -a "/repo/firmware/." /tmp/reg_build/firmware/
+fi
 
 make -C /tmp/reg_build/engine clean >/dev/null 2>&1 || true
 if ! make -C /tmp/reg_build/engine PLATFORM=mesa -j4 CC="gcc -Werror" > /tmp/reg_build/build.log 2>&1; then

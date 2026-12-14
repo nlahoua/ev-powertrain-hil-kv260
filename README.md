@@ -1,102 +1,226 @@
-# Ocean Drive KV260
+# Ocean Drive E — Hard-Real-Time EV Powertrain HIL Testbench on AMD Kria KV260
 
-[![CI](https://github.com/nlahoua/ocean-drive-kv260/actions/workflows/ci.yml/badge.svg)](https://github.com/nlahoua/ocean-drive-kv260/actions/workflows/ci.yml)
+[![CI](https://github.com/nlahoua/ocean-drive-kv260/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
+![Platform](https://img.shields.io/badge/Target-AMD%20Kria%20KV260%20(xck26--sfvc784--2LV--c)-0078D4?style=flat-square)
+![Real-Time](https://img.shields.io/badge/Timescales-7%20ns%20to%2010%20min%20(11%20Decades)-10B981?style=flat-square)
+![Power](https://img.shields.io/badge/SOM%20Power-3.82--3.91%20W%20(INA260)-F59E0B?style=flat-square)
+![License](https://img.shields.io/badge/License-MIT%20%2F%20GPL--2.0--only-64748B?style=flat-square)
 
-**Ocean Drive KV260** pairs a C99 compositor-less Linux DRM/KMS/GBM + OpenGL ES 2.0 3D driving engine on the Arm Mali-400 MP2 GPU with a **4-channel Vitis HLS video filter co-processor** (`128`-bit AXI4 DMA) in Programmable Logic and `/dev/od_cma` on the **AMD Kria KV260** (`xck26-sfvc784-2LV-c`).
+**Ocean Drive E** turns a single sub-4 W **AMD Kria KV260** (`Zynq UltraScale+ MPSoC`) into a complete, self-contained **Hardware-in-the-Loop (HIL) electric-drive testbench** designed for live demonstration before CTOs and PhD physicists. All **five on-chip compute domains** run simultaneously in their native timescales across **11 orders of magnitude (`7 ns` to `10 min`)** — **PL FPGA fabric** (1 MHz fixed-point IPMSM + 2-level inverter plant with `7 ns` PWM edges, `749 ns` quantized virtual magnet-temperature neural network, 64-bit timebase, 100%-coverage BRAM histograms & hardware safety interlocks), **Cortex-R5F_0 TCM** (`20 kHz` bare-metal FOC + HFI Lock-In sensorless control, `0 B` DDR), **Cortex-A53** (`1 kHz` longitudinal vehicle/ACC, `4096`-pt FFT, Welch `H1` Bode, online `float64` cross-check), and **Arm Mali-400 MP2** (compositor-less DRM/KMS/GBM + OpenGL ES 2.0 3D scene and 12 scientific instruments).
+
+> **Design Philosophy:** *Expose complexity instead of hiding it.* Every number on screen is live-measured or live-calculated with explicit unit and provenance (`[MEAS]` / `[CALC]` / `[REF]`), paired directly beside its analytical physics overlay. Zero pre-recorded telemetry, zero hardcoded metrics, zero fabricated plots ([`docs/ocean-drive-e/acceptance.md`](docs/ocean-drive-e/acceptance.md)).
 
 ---
 
-## Showcase Media & Release Assets
+## Showcase Media (`1920×1080` KV260 Arm Mali-400 MP2)
 
-![Ocean Drive KV260 Preview](docs/media/ocean_drive_preview.gif)
+![Ocean Drive E — Live 1080p Mali-400 Modes A–E Showcase](docs/media/ocean_drive_e_showcase.gif)
 
-- **Preview GIF (`docs/media/ocean_drive_preview.gif`):** *How captured:* Offline fixed-timestep (`25 fps`) Mali-400 render with active PL tiles (`--record-raw`; HUD displays `REC - offline, fixed 25 fps timestep`). Video (`.mp4`), `.bit.bin`, `.dtbo`, `od_cma.ko`, and `SHA256SUMS` live on GitHub Releases (`v1.0.0`).
-- **HUD Screenshots:** *How captured:* Real-time HDMI `--live-shots` on KV260 (`1280x720 @ 50 Hz`, `--vsync 2`, `--fpga-tiles`), showing active Mali-400 3D + PL 4-filter tiles (`24.5-25.3 FPS`, `PL : 1.44ms 205kCY 40MP/s`):
+- **Animated Showcase (`docs/media/ocean_drive_e_showcase.gif`):** *How captured:* Real `1920×1080` OpenGL ES 2.0 renders on the KV260 **Arm Mali-400 MP2** GPU (`PLATFORM=mali`, `--ode-e --ode-shots`), stepping through all 5 display modes (`A`–`E`) and the interactive `DEM-05` live parameter menu against the C99 `20 kHz` closed-loop SIL backend (`foc_core.c` + `sil_plant.c`, prior to combined PL bitstream deployment).
+- **1080p Live Mali-400 Instrumentation Stills (`docs/media/ode_e/`):**
 
-| Golden Hour HUD | Rainy Neon Midnight | Coastal Coupe Orbit | Skyline Survey |
+| Mode A — 3D Drive + HUD & 3 Mini-Graphs | Mode C — 2×2 Engineering Lab Grid | Mode D — Focus + LaTeX Physics (`VIS-17`) | Mode E — 5-Engine X-Ray & 11-Decade Zoom |
 |---|---|---|---|
-| ![Golden Hour](docs/media/01_golden_hour_hud.png) | ![Rainy Neon](docs/media/02_rainy_neon_hud.png) | ![Coupe Orbit](docs/media/03_hero_orbit_hud.png) | ![Skyline](docs/media/04_aerial_skyline_hud.png) |
+| ![Mode A](docs/media/ode_e/01_modeA_drive_de.png) | ![Mode C](docs/media/ode_e/03_modeC_labgrid_de.png) | ![Mode D](docs/media/ode_e/04_modeD_focus_latex_de.png) | ![Mode E](docs/media/ode_e/05_modeE_xray_zoom_en.png) |
+
+*(Additional 1080p captures: [Mode B Split-Screen](docs/media/ode_e/02_modeB_split_de.png) · [Act 4 Thermal Time-Lapse & `DEM-05` Parameter Menu](docs/media/ode_e/06_act4_thermal_menu_de.png). Legacy `v1.0.0` showcase media remains untouched in [`docs/media/`](docs/media/01_golden_hour_hud.png).)*
 
 ---
 
-## Measured on KV260 vs. Design Targets
+## Executive Audit — Measured Silicon & Verified Physics vs. Targets
 
-All figures link to committed KV260 logs (`data/measured/20261213_kv260/`), summaries (`data/processed/summary.md`), or EDA reports ([`docs/evaluation.md`](docs/evaluation.md)).
+Every figure below links directly to its committed KV260 log, EDA synthesis/implementation report, or automated verification artifact (`GEM-04`, `NFR-13`, `NFR-14`). Full acceptance sign-off lives in **[`docs/ocean-drive-e/acceptance.md`](docs/ocean-drive-e/acceptance.md)**.
 
-![KV260 Scenario Overview](docs/assets/eval_scenario_overview.png)
-
-| Metric | Measured Result | Conditions & `n` (2026-12-13) | Evidence |
-|---|---|---|---|
-| **Routed PL Clock & Closure** | `142.857 MHz`, `WNS = +1.294 ns` | Vivado `2026.2`, `0 / 41,693` failing | [`vivado_timing_summary.rpt`](docs/assets/reports/vivado_timing_summary.rpt) |
-| **Routed PL Utilization** | `8,119` LUT (`6.93%`), `6.5` BRAM (`4.51%`), `48` DSP (`3.85%`) | Post-route `bd_wrapper`, `0 / 189` IOBs | [`vivado_utilization.rpt`](docs/assets/reports/vivado_utilization.rpt) |
-| **`S3` Live HDMI (PS+PL `320x180`)** | `40.49` mean / `40.02` med / `47.48` p95 / `60.00` p99 ms | `3x96 s` (`n=6,750`, `2.22%` late VBlanks, `52.9%` `>40ms`, `3814 mW`) | [`telemetry.csv`](data/measured/20261213_kv260/telemetry.csv) |
-| **`S1` Mali-Only vs. `S0` Idle** | `40.50` mean / `40.00` med ms (`3797` vs. `3175 mW`) | `3x96 s` (`n=6,744`), `+17 mW` PL delta | [`summary.md`](data/processed/summary.md) |
-| **`S4` Full-Res PL (`1280x720`)** | `50.88` mean / `39.96` med / `109.53` p95 ms | `3x96 s` (`n=5,095`, `2.451 ms` PL) | [`summary.md`](data/processed/summary.md) |
-| **PL vs. A53 `-O3` (`320x180`)** | `1.437 ms` HW (`1.441` wall) vs. `9.325` (1T) / `2.875` ms (4T) | **`6.49x`** (1T) / **`2.00x`** (4T) HW, scalar C99 (`n=25`) | [`cpu_vs_pl_benchmark.json`](data/measured/20261213_kv260/cpu_vs_pl_benchmark.json) |
-| **PL vs. A53 `-O3` (`1280x720`)** | `2.449 ms` HW (`2.521` wall) vs. `14.089` (1T) / `4.306` ms (4T) | **`5.75x`** (1T) / **`1.76x`** (4T) HW, `0` px diffs (`n=25`) | [`cpu_vs_pl_benchmark.json`](data/measured/20261213_kv260/cpu_vs_pl_benchmark.json) |
-
-- **Targets (`25 FPS` & `< 10%` PL):** `S3` holds `40.02 ms` median (`24.69 FPS` mean, `2.22%` late VBlanks; `52.9%` of raw intervals slightly exceed `40.000 ms` from 50 Hz jitter); PL uses `< 7%` resources with `0` display pins.
+| Subsystem / Metric | Design Target | Measured / Verified Result | Scope & Conditions | Primary Evidence |
+|---|---|---|---|---|
+| **Routed PL Clock & Closure (`NFR-06`)** | `142.857 MHz`, `WNS >= 0 ns` | **`142.857 MHz`**, **`WNS = +0.087 ns`**, **`TNS = 0.000 ns`**, **`WHS = +0.010 ns`**, `0 / 99,293` failing | Post-route Vivado `2026.2` (`ode_bd_wrapper`, single clock domain, `ocean-drive-e.bit.bin` SHA-256 `09e41e34a9cf`) | [`ode_timing_summary.rpt`](docs/assets/reports/ode_timing_summary.rpt) |
+| **Routed PL Footprint (`NFR-07`)** | `<= 40%` LUT & DSP (`kv260-dpu` headroom) | **`22,386` LUT (`19.11%`)**, **`25,443` FF (`10.86%`)**, **`200` DSP (`16.03%`)**, **`18.5` BRAM (`12.85%`)**, `0` URAM, `0` IOB | All 5 PL blocks combined (`xck26-sfvc784-2LV-c`) — **`> 80%` LUT/DSP free** | [`ode_utilization.rpt`](docs/assets/reports/ode_utilization.rpt) · [`ode_resources_and_power.png`](docs/assets/ode_resources_and_power.png) |
+| **PL HIL Plant Step (`SIM-04`, `VAL-01`)** | `<= 1.0 us` step, `<= 1.0%` RMS vs. `float64` | **`0.511 us`** nominal (`73` cyc, `0.686 us` max), crystal-locked `1.000 us` (`20.000 kHz`); `gv01` worst `I` RMS **`0.092%`**, `gv02` FW ramp `Te` **`0.333%`** | Vitis HLS `2026.2` C-sim vs. Python `float64` (`220k` ramp + `1M` drift steps) | [`ode_hil_plant_csynth.rpt`](docs/assets/reports/ode_hil_plant_csynth.rpt) · [`p1_verification_summary.json`](sim/reference/p1_verification_summary.json) |
+| **First-Law Energy Balance (`VAL-02`)** | `<= 0.5%` residual over `1.0 s` | **`0.00695%`** HLS fixed-point (`3.28 J / 47.27 kJ`, **72× margin**); **`3.76e-6%`** `float64` ref (`η = 94.18%`) | `1,000,000` × `1 us` steps, real `7 ns` 2-level inverter (`t_dead = 1 us`) | [`p1_verification_summary.json`](sim/reference/p1_verification_summary.json) · [`tb_ode_hil_plant.cpp`](hardware/hls/hil/tb_ode_hil_plant.cpp) |
+| **Inverter `6k±1` Harmonics (`VAL-03`)** | `>= 20.0 dB` real vs. ideal reduction | **`48.96 dB`** HLS (`2.516 A` vs `0.009 A`); **`30.35 dB`** (`12`-bit noisy ADC) / **`138.36 dB`** (clean) `float64` ref | `1,500 rpm` (`f_e = 100 Hz`), `100 N·m`, `5th/7th/11th/13th/17th/19th` | [`gv03_deadtime_distortion.csv`](sim/reference/golden_vectors/gv03_deadtime_distortion.csv) · [`ode_physics_validation.png`](docs/assets/ode_physics_validation.png) |
+| **MTPA & FW Corner (`VAL-04`)** | Onset within `±2.0%` analytical | **`3,455.6 rpm`** vs `3,450.7 rpm` (**`+0.14%`** `float64`; **`+0.67..+0.77%`** C99 `foc_core.c`); `233.5 N·m` (`46.5%` rel.) | P1 (`360 A`, `400 V`, `I_ch = 350 A`), smooth ramp `1k -> 12k rpm`, `0` OCP | [`controller-derivation.md`](docs/ocean-drive-e/controller-derivation.md) · [`test_foc_core.c`](tests/c/test_foc_core.c) |
+| **Cortex-R5F_0 TCM `20 kHz` FOC (`NFR-03`, `VAL-06`)** | `<= 25 us` (`50%` of `50 us`), `0` misses | **`5.93–10.25 us`** ENC+MTPA+FW+Derate (**`20.5%`** load); **`5.95–6.55 us`** HFI+PLL+Chirp; **`0`-cycle** heartbeat jitter (`60/60/60`) | **Live KV260 Silicon** (`remoteproc0`, `381.07 MHz`, `17.3 KB` ATCM, `0 B` DDR, `n=32,768`) | [`r5f_tcm_silicon_bench.json`](data/measured/20261214_kv260_e/r5f_tcm_silicon_bench.json) · [`m0-bringup-report.md`](docs/ocean-drive-e/m0-bringup-report.md) |
+| **Fair Linux A53 `SCHED_FIFO` (`CTL-10`, `NFR-12`)** | Fair `-O3 + NEON + 4T + FIFO` audit | Stock Ubuntu (`950000`): **`4–5` misses**, **`50.73 ms`** max spike; Tuned (`-1`): **`0` misses**, `2.36 us` p50, **`32.57 us`** idle max | **Live KV260 Silicon** (`n=100,000` each, identical `foc_core.c`, idle + 3-core DDR stress) | [`bench_a53_stock.json`](data/measured/20261214_kv260_e/bench_a53_stock.json) · [`bench_a53_tuned.json`](data/measured/20261214_kv260_e/bench_a53_tuned.json) |
+| **Sensorless HFI + PLL (`VAL-08`)** | `<= 5.0° el` RMS low-speed error | **`0.23° el`** RMS / **`0.60° el`** max @ `180 rpm` (**21× margin**); **`0.02° el`** Active-Flux @ `900 rpm` | C99 `foc_core.c` with encoder scrubbed (`enc_valid=0`, `CTL-01`) | [`test_foc_core.c`](tests/c/test_foc_core.c) · [`foc_core.c`](firmware/r5f/foc_core.c) |
+| **Virtual Magnet Temp NN (`VAL-07`, `NN-05..08`)** | `<= 2 K` MAE, `<= 6 K` Max, `<= 1 us`, `0`-LSB | **`0.76 K`** MAE / **`4.74 K`** Max (`T_mag`, 5 unseen profiles); **`507/507` 0-LSB** HLS C-sim; **`749 ns`** (`107` cyc, `483 ns` MLP) | `16->24->16->2` QAT `ap_fixed<16,6>` + `NN-08` `140->160 °C` HW derating | [`nn_eval_report.json`](sim/train/nn_eval_report.json) · [`ode_nn_temp_csynth.rpt`](docs/assets/reports/ode_nn_temp_csynth.rpt) |
+| **Live HDMI Frame Pacing & Power (`NFR-04`, `NFR-10`)** | `>= 25 fps` (`p99 <= 50 ms`), `< 10 W` SOM | **Mode C:** `40.00` p50 / **`40.19 ms`** p99, `0` late, **`3.91 W`** · **Mode E:** `40.00` / **`40.21 ms`**, `0` late, **`3.82 W`** · *Mode A pre-tune: `59.99 ms` p99 (`3.87 W`), tuned `n_sub=40` + PL offload re-test ready* | **Live KV260 HDMI** (`1280×720@50 Hz`, `--vsync 2`, Mali-400, `INA260` SOM) | [`modes_power_pacing.json`](data/measured/20261214_kv260_e/modes_power_pacing.json) · [`ode_hw_bridge.c`](engine/dash/ode_hw_bridge.c) |
 
 ---
 
-## Architecture
+## Heterogeneous 5-Engine Architecture (`xck26-sfvc784-2LV-c`)
+
+Every compute engine runs strictly in the timescale it was silicon-engineered for, synchronized to a single **64-bit PL hardware timebase (`142.857 MHz` / `7.000 ns` resolution, ~4,090-year rollover)** with **zero DDR contention** on the critical `20 kHz` motor control path:
 
 ```mermaid
 flowchart LR
-    PS["PS (Cortex-A53 + Mali-400 MP2, Ubuntu 24.04)"] -->|"UIO MMIO 0xA0000000 + od_cma DDR"| PL["PL Filter IP @ 142.857 MHz (Sobel / Thermal / Conv3x3 / NV)"]
-    PL -->|"640x360 Atlas via S_AXI_HP1_FPD"| PS
-    PS -->|"DRM/KMS + GBM Page Flip"| HDMI["PS DisplayPort -> Carrier HDMI"]
+    subgraph PL["PL FPGA Fabric · Single clk_pl_0 @ 142.857 MHz (7.000 ns)"]
+        direction TB
+        TB["ode_timebase64 (0xA0010000 / 0x80000000)\n64-Bit Clock · 3×64-Bin BRAM Histograms\nDouble-Buffered PWM · 150 us Safety Watchdog"]
+        HIL["ode_hil_plant (0xA0020000)\n1 MHz RK2 IPMSM · 7 ns 2-Level Inverter\n8×8 Sat LUT · 4-Node Thermal · OCP Latch"]
+        NN["ode_nn_temp (0xA0030000)\n749 ns Fixed-Point MLP (16→24→16→2)\n4-Tau EWMA · NN-08 140→160 °C Derating"]
+        FILT["ocean_drive_filters (0xA0000000)\nv1.0.0 4-Ch Video IP · NFR-11 DDR Load"]
+        BRAM["16 KB True Dual-Port PL BRAM\n0xA0040000 (FPD) ↔ 0x80010000 (LPD)\nLock-Free SPSC IPC · Zero DDR Jitter"]
+        HIL <-->|"7 ns PWM / 12b ADC / Enc"| TB
+        NN -->|"T_mag / Derate Wire"| TB
+        TB -->|"64-bit time64_out"| HIL
+        TB -->|"64-bit time64_out"| NN
+    end
+
+    subgraph R5F["RPU Cortex-R5F_0 · Bare-Metal TCM (381.07 MHz · 0 B DDR)"]
+        FOC["ode_r5f_foc.elf (17.3 KB ATCM / 13.6 KB BTCM)\n20 kHz FOC · MTPA + FW · HFI Lock-In + PLL\nSVPWM · Chirp/Multisine · 5.93–10.25 us"]
+    end
+
+    subgraph A53["APU Quad Cortex-A53 · Ubuntu 24.04 (1.333 GHz)"]
+        SUP["ocean_drive --ode-e\n1 kHz Vehicle/ACC · 4096-pt Hann FFT\nWelch H1 Bode · Online float64 Check · INA260"]
+    end
+
+    subgraph GPU["GPU Arm Mali-400 MP2 · OpenGL ES 2.0"]
+        DISP["DRM/KMS/GBM Compositor-Less Scanout\n3D Coastal Scene + 12 Live Instruments\nLaTeX Overlays · Modes A–E · 720p / 1080p"]
+    end
+
+    TB ==>|"M_AXI_HPM0_LPD + GIC SPI 90 (20 kHz)"| FOC
+    FOC <==>|"Direct LPD MMIO (0 DDR)"| BRAM
+    BRAM <-->|"FPD UIO SPSC (>= 1 kHz)"| SUP
+    HIL -.->|"128-bit S_AXI_HP2 CMA DMA"| SUP
+    FILT -.->|"HP0/HP1 Stress DMA"| SUP
+    SUP -->|"FPD UIO Config / Faults"| PL
+    SUP ==>|"GLES2 / EGL (25 fps)"| DISP
 ```
+
+| Interconnect | Payload | Mechanism | Cadence | Isolation Guarantee |
+|---|---|---|---|---|
+| **PL → R5F_0** | Coherent 12-bit phase ADCs, encoder, `V_dc`, `NN` `T_mag` & derate scale | `M_AXI_HPM0_LPD` (`0x80000000`) + `pl_ps_irq0[1]` (GIC SPI 90 / IRQ 122) | `20.000 kHz` | Direct LPD, zero Linux/DDR path |
+| **R5F_0 → PL** | 3-phase SVPWM duties (`Q0.16`), gate enable, watchdog feed | Double-buffered commit effective next PWM period (`1.5·Ts` transport delay) | `20.000 kHz` | Hardware gate drop in 1 cycle (`7 ns`) on miss/OCP |
+| **A53 ↔ R5F_0** | Torque/speed refs, live control params ↔ FOC states & ISR cycle telemetry | `16 KB` True Dual-Port PL BRAM (`ode_ipc_shm.h`, strict 32-bit SPSC) | `>= 1 kHz` | **Zero DDR4 traffic**, immune to 3D/DMA load |
+| **PL → A53** | Full-rate 32 B `OdeTraceSample` oscilloscope bursts + 3×64-bin BRAM histograms | `128`-bit `S_AXI_HP2_FPD` → `/dev/od_cma` + `M_AXI_HPM0_FPD` UIO | Up to `1 MHz` burst | 100%-coverage hardware latency histograms (no sampling) |
+| **A53 → Mali-400** | 3D coastal scene + 12 GLES2 scientific plots + 8 LaTeX formula overlays | Compositor-less DRM/KMS/GBM (`--refresh 50 --vsync 2`) | `25 fps` (`40 ms`) | Isolated `LD_LIBRARY_PATH` `libMali` (`GEM-06`) |
 
 ---
 
-## What Was Hard
+## Scientific Verification & Benchmarks
 
-- **Mali-400 Isolation & Wayland Breakage:** Global `libegl-mali-xlnx` breaks GNOME (`mutter` 46), and Weston requires missing `EGL_KHR_surfaceless_context`; isolating `libMali` via `LD_LIBRARY_PATH` and stopping `gdm3` solved both ([`docs/lessons-learned.md`](docs/lessons-learned.md)).
-- **`142.857 MHz` Clock Alignment:** ZynqMP PS PLL dividers rounded `clk_pl_0` to `7.000 ns`, requiring `OD_FPGA_PL_CLK_HZ` and cycle-to-ms telemetry checks to match `142.857 MHz`.
-- **Unpipelined HLS Row Loop:** `stage_tile_writer` serializes row bursts (`168,660` cycles vs. `57,600`-beat lower bound; analyzed in [`hardware/hls/README.md`](hardware/hls/README.md#throughput-analysis)).
-- **Kernel `vermagic` & USB Hub Quirk:** Kernel upgrades invalidate `od_cma.ko`, and warm reboots drop the carrier USB5744 hub until `dwc3-xilinx` is rebound.
+### 1. Motor & Inverter Physics Fidelity (`VAL-01` – `VAL-04`)
+
+![Ocean Drive E — Parameter Set P1 Physics Verification](docs/assets/ode_physics_validation.png)
+
+- **Parameter Set `P1`** ([`p1_default.json`](sim/reference/configs/p1_default.json), SHA-256 `d9eef4364dc4`): 4-pole-pair IPMSM (`Rs = 10 mΩ`, `Ld = 0.2 mH`, `Lq = 0.5 mH`, `ψ_PM = 70 mVs`, `400 V` DC link, `400 A` OCP, `20 kHz` / `1 us` dead-time). Analytical peak torque at `360 A` MTPA is **`233.50 N·m`** (`46.5%` reluctance torque) with base corner speed **`3,596 rpm`** (`87.93 kW`).
+- **Fixed-Point Parity (`VAL-01`):** Vitis HLS `ode_hil_plant` (`2`-stage Heun RK2 + 1024-entry quarter-wave BRAM sin/cos + 8×8 bilinear magnetic saturation) tracks the Python `float64` RK4 reference within **`0.092%`–`0.470%`** RMS across torque steps and `1k → 12k rpm` field-weakening ramps (`<= 1.0%` limit) with **`0.010 N·m`** drift over `1,000,000` steps.
+- **Thermodynamic First Law (`VAL-02`) & Symmetry (`VAL-03`):** Cumulative DC-link power equals mechanical output + copper + Steinmetz iron + switching/conduction losses + stored magnetic/kinetic energy within **`0.00695%`** in fixed-point HLS (`3.76e-6%` in `float64`). Real `1 us` dead-time produces the predicted `6k ± 1` harmonic signature (`5th, 7th, 11th, 13th, 17th, 19th`), suppressed by **`48.96 dB`** in HLS (`30.35 dB` noisy 12-bit ADC / `138.36 dB` clean) when switching to an ideal inverter.
+
+### 2. Hard Real-Time Determinism: Bare-Metal TCM vs. Fair Linux A53 (`VAL-06`, `VAL-11`, `CTL-10`, `NFR-12`)
+
+![Ocean Drive E — Real-Time Determinism: PL & Cortex-R5F_0 TCM vs Linux A53](docs/assets/ode_determinism_r5f_vs_a53.png)
+
+Every CPU comparison uses fully optimized `-O3 -mcpu=cortex-a53 -march=armv8-a+simd -ffast-math` with explicit ARMv8 NEON (`float32x4_t`), all 4 cores, and `SCHED_FIFO` ([`analysis/bench_fair_a53_neon.c`](analysis/bench_fair_a53_neon.c)):
+
+- **Why We Report Throughput Honestly (`VAL-11`):** On batch-amortized ODE throughput, 4 Cortex-A53 cores running 16 SIMD-batched motor instances achieve **`18.6 ns/instance`** (`45.3 ns/inst` 1T NEON, `159.1 ns` 1T scalar) versus **`511 ns`** nominal (`686 ns` max) for one PL `ode_hil_plant` core at `142.857 MHz`. The FPGA fabric is **not** chosen for average FLOPS — it is chosen because a single closed-loop HIL plant has strict sequential causality ($x_{k+1} = f(x_k, u_k)$), demands **true `7.0 ns` PWM edge quantization** and **crystal-locked `1.000 us` pacing (`7×142 + 43×143 = 7,143` cycles = `20.000 kHz`)** with **zero OS jitter**, and enforces `7 ns` hardware OCP/watchdog safety interlocks.
+- **Why Bare-Metal Cortex-R5F_0 TCM Beats Linux `SCHED_FIFO` (`CTL-10`):** On stock Ubuntu 24.04 (`kernel.sched_rt_runtime_us = 950000`), Linux's RT bandwidth throttler injects **`50.73 ms`** wakeup stalls (`4–5` misses per `100,000` cycles — **> 1,000×** past the `50 us` deadline). Disabling RT throttling (`sched_rt_runtime_us = -1`) eliminates misses over `100,000` cycles (`exec p50 = 2.32 us`, `max = 6.91 us`), yet still suffers **`30.25 us` wakeup spikes** (`32.57 us` combined) while monopolizing an entire A53 core via busy-polling. Bare-metal **Cortex-R5F_0** executing 100% inside ATCM/BTCM (`0 B` DDR, `381.07 MHz`) runs the identical C99 `foc_core.c` in **`5.93–10.25 us`** (`20.5%` load) with **`0`-cycle** hardware jitter and full DDR-interference immunity.
+
+### 3. Quantized Virtual Magnet Temperature Neural Network (`VAL-07`, `NN-01` – `NN-08`)
+
+![Ocean Drive E — Virtual Magnet Temperature Neural Network](docs/assets/ode_nn_thermal_eval.png)
+
+- Rotor NdFeB magnet temperature cannot be wired to a sensor in production traction motors, yet its `-0.12 %/K` remanence coefficient degrades torque and risks irreversible demagnetization above `140–160 °C`.
+- Trained strictly from measurable electrical/coolant signals + on-chip 4-timescale EWMA bank (`τ = 15, 90, 300, 600 s`) with **strict whole-profile separation (`18` Train / `5` Val / `5` Unseen Test profiles, `NN-04`)** using PyTorch/Brevitas QAT & `hls4ml` verification (`ap_fixed<16,6>`, `842` parameters).
+- Achieves **`0.7645 K` MAE / `4.7381 K` max** across all `5,100` unseen test samples (`<= 2 K / <= 6 K` PASS), **`507 / 507` 0-LSB bit-exact** Vitis HLS C-sim parity (`NN-06`), **`749 ns`** total PL latency (`483 ns` MLP core, `1.323 MHz` throughput), and zero-divider hardware linear torque derating (`140 → 160 °C`: `100% → 20%`, `NN-08`) wired directly into the Cortex-R5F_0 torque limiter.
+
+### 4. Routed KV260 Silicon Footprint, Power Envelope & Frame Pacing (`NFR-04`, `NFR-06`, `NFR-07`, `NFR-10`)
+
+![Ocean Drive E — KV260 Silicon Resources, Power Envelope & Frame Pacing](docs/assets/ode_resources_and_power.png)
+
+- **More Than 80% FPGA Fabric Still Free (`NFR-07`):** The entire combined five-block PL overlay (`ode_hil_plant` + `ode_nn_temp` + `ode_timebase64` with 3×64-bin BRAM histograms + `16 KB` True Dual-Port `ode_ipc_bram` + legacy 4-channel `ocean_drive_filters` + 5 AXI SmartConnects) routes cleanly at **`142.857 MHz`** (`WNS = +0.087 ns`, `0 / 99,293` failing endpoints) in just **`19.11%` LUT (`22,386`)**, **`16.03%` DSP48E2 (`200`)**, **`12.85%` BRAM36 (`18.5`)**, and **`0` URAM** — leaving comfortable room for the optional M6 `kv260-dpu` INT8 CNN accelerator (`~23.5%` LUT / `~26.7%` DSP).
+- **Sub-4 W Live SOM Power & Deterministic 25 fps Pacing:** Live KV260 `INA260` measurements stay at **`3.82–3.91 W`** across modes, with `Mode C` (`40.19 ms` p99) and `Mode E` (`40.21 ms` p99) holding **zero late VBlanks**.
+
+---
+
+## 14-Minute Live Physics Demo (7-Act Choreographed Script)
+
+Controlled live via keyboard or standard presentation clicker (`PageUp` / `PageDown`, `R` = `< 1 s` act reset, `Space` = synchronous `VIS-16` freeze on exact 64-bit PL timestamp, `M` = `DEM-05` parameter menu, `L` = live DE/EN switch). Full speaker notes with `[LIVE: ...]` placeholders live in **[`docs/ocean-drive-e/speaker-script.md`](docs/ocean-drive-e/speaker-script.md)**.
+
+| Act | Duration | Mode & Key Graphs | Core Physics Message | Live Audience Intervention |
+|---|---:|---|---|---|
+| **0 · Prologue** | `1 min` | Mode A (3D + 3 mini-graphs) → Mode E (`VIS-11`) | All 5 compute engines run live on one sub-4 W chip | Accelerate / brake live |
+| **1 · Timescales** | `2 min` | Mode E: `VIS-20` Zoom (`10 s → 10 ns`) + `VIS-12` | 11 orders of magnitude execute concurrently | Continuous decade zoom (`[` / `]`) |
+| **2 · Drive & Control** | `3 min` | Mode C: `VIS-01` – `VIS-04` (Scope, `id–iq`, FFT, Bode) | Field weakening is ellipse geometry; `6k±1` from symmetry; measured FRF hits `1.5·Ts` theory | Inject `+1..+3 Ts` extra delay until phase margin drops & current rings |
+| **3 · Sensorless** | `2 min` | Mode D: `VIS-05` + `VIS-17` LaTeX Lock-In equations | A textbook Lock-In amplifier runs inside the 20 kHz motor controller (`0.23° el` RMS) | Disable physical encoder live (`enc_valid = 0`) |
+| **4 · Virtual Sensor** | `2 min` | Mode B: `VIS-06` + Alpine pass climb | `749 ns` PL NN infers unmeasurable magnet temp; `NN-08` derating protects the rotor | Toggle `SIM-07` thermal time-lapse (`1x → 100x`, persistent banner) |
+| **5 · Fault Fingerprints** | `2 min` | Mode C: `VIS-01`, `VIS-02`, `VIS-03` (phase & `dq` FFT) | Every hardware fault leaves a predictable spectral signature (DC+even, `1f_e` dq, `2f_e` dq) | Inject open IGBT, sensor offset, gain error, DC sag (`SIM-09`) |
+| **6 · Honest Numbers** | `2 min` | Mode C/E: `VIS-10`, `VIS-09` (`float64` check), `VIS-11` | Determinism with proof: R5F TCM vs. Linux A53 under stress + `float64` cross-check | Toggle full DDR/3D/PL-filter stress (`NFR-11`) |
+
+---
+
+## What Was Hard (Silicon & Real-Time Engineering Notes)
+
+- **Cortex-R5F_0 `remoteproc` on Ubuntu 24.04 Without Touching `/boot/firmware/image.fit`:** Stock Kria Ubuntu `6.8.0-1036-xilinx` ships `zynqmp_r5_remoteproc.ko` without an active RPU DT node. Binding `xlnx,zynqmp-r5-remoteproc` dynamically via configfs (`ode-r5f.dtbo` with PMU domains `7, 15, 16`) and linking a `0 B`-DDR `ET_EXEC` TCM ELF (`-fno-pie -no-pie`, explicit `PHDRS`) booted bare-metal VFPv3-D16 FOC cleanly — while revealing the real boot-firmware R5F clock is **`381.07 MHz`** (not the datasheet 533 MHz max) and that ARM64 `Device-nGnRnE` `/dev/mem` throws `SIGBUS` on unaligned SIMD `memcpy` reads ([`m0-bringup-report.md`](docs/ocean-drive-e/m0-bringup-report.md)).
+- **Sub-Microsecond Fixed-Point IPMSM + Crystal-Locked `20.000 kHz` Pacing:** Fitting 2-stage Heun RK2 integration, exact `7 ns` dead-time interval scheduling, 8×8 bilinear saturation, 4-node RC thermal network, 12-bit LFSR ADC noise, First-Law energy tracker, and 128-bit Trace DMA into **`73` cycles nominal (`0.511 us`, `98` max)** at `205.5 MHz` Fmax — plus a non-blocking Bresenham pacer (`7×142 + 43×143 = 7,143` PL cycles = `50.001 us`) so `AP_AUTO_RESTART` locks to `20.000 kHz` within 20 ppm without drifting.
+- **Zero-DDR-Contention IPC & Tear-Free 64-Bit Instrumentation:** Dual-port `16 KB` PL BRAM (`0xA0040000` FPD ↔ `0x80010000` LPD) completely decouples R5F↔A53 telemetry from DDR4 traffic. Per-port `TIME_HI` shadow latches guarantee tear-free 64-bit reads from both processors, while 3× 64-bin BRAM histograms (`II=1` write-forwarding) bin **100% of iterations** without sampling bias.
+- **Mali-400 MP2 Isolation & Board Quirks (`GEM-06`):** Global `libegl-mali-xlnx` breaks GNOME (`mutter` 46), so `libMali` stays strictly isolated under `LD_LIBRARY_PATH`; `ocean-drive-e.service` conflicts cleanly with `gdm3` for DRM-master scanout and automatically rebinds `dwc3-xilinx` (`ff9d0000.usb`) if a warm boot drops the carrier USB5744 hub ([`docs/lessons-learned.md`](docs/lessons-learned.md)).
 
 ---
 
 ## Quickstart
 
-### Host Offscreen Preview & Automated Tests (Docker Mesa)
+### 1. Zero-Board Host Verification & SIL Suite (Windows / Linux / Docker)
 
 ```bash
-git clone https://github.com/nlahoua/ocean-drive-kv260.git && cd ocean-drive-kv260
-docker build -t kv260-preview -f engine/tools/docker/Dockerfile engine/tools/docker
-bash tools/check_regression.sh                  # Mesa -Werror + 12 golden frames + HLS SHA-256
-make -C tests/c test && make -C hardware/cpu_reference test && make -C tests/hls test
-python3 -m unittest discover -s tests/python -v && python3 tools/check_links.py
+# Physics float64 reference, golden vectors & telemetry regression (21 tests)
+python3 sim/reference/verify_p1.py
+python3 -m unittest discover -s tests/python -v
+
+# Production C99 20 kHz FOC + HFI sensorless + MTPA/FW tests (10 groups, -Werror)
+gcc -O2 -std=c99 -Wall -Wextra -Werror -Ifirmware/r5f -Ifirmware/r5f/sil \
+    tests/c/test_foc_core.c firmware/r5f/foc_core.c firmware/r5f/sil/sil_plant.c -lm -o /tmp/test_foc_core
+/tmp/test_foc_core
+
+# Dashboard DSP (4096-pt Hann FFT, Welch H1 Bode, float64 check, 1 kHz ACC, i18n: 41 tests)
+gcc -O2 -std=c99 -Wall -Wextra -Werror -D_POSIX_C_SOURCE=200809L -DDASH_NO_GLES=1 \
+    -Iengine/dash -Ihardware/common \
+    engine/dash/test_dash_dsp.c engine/dash/dash_dsp.c engine/dash/dash_vehicle.c \
+    engine/dash/dash_i18n.c engine/dash/dash_png.c engine/dash/dash_state.c -lm -o /tmp/test_dash_dsp
+(cd engine/dash && /tmp/test_dash_dsp)
+
+# Regenerate all CTO publication charts from committed data + verify links & hygiene
+python3 analysis/evaluate_ode.py
+python3 tools/check_links.py
+bash tools/check_brand_and_secrets.sh --scope ci
+
+# v1.0.0 Mesa golden-frame & HLS C++17 SHA-256 regression (Docker)
+bash tools/check_regression.sh
 ```
 
-### Build & Run on KV260 Hardware (`Ubuntu 24.04`, `6.8.0-1036-xilinx`)
+### 2. Full Hardware Deployment, Live 5-Engine Verification & 1h/2h Soak on KV260
 
 ```bash
-make deploy BOARD=kv260 BOARD_DIR=~/ocean_drive_src
-ssh kv260 'cd ~/ocean_drive_src/hardware/driver && make'
-ssh -t kv260 'cd ~/ocean_drive_pkg && sudo ./install_on_kv260.sh'
-ssh kv260 'cd ~/ocean_drive_src/engine && make PLATFORM=mali -j4 && cd ../hardware/selftest && make && sudo ./fpga_selftest'
-ssh -t kv260 '~/present_ocean_drive.sh --once'
+# On AMD Kria KV260 (Ubuntu 24.04, kernel 6.8.0-1036-xilinx):
+# 1. Load combined PL overlay (ocean-drive-e.bit.bin), start Cortex-R5F_0 TCM FOC,
+#    verify all 5 UIO apertures, 507/507 PL NN vectors, closed-loop idle+stress & CTL-12/SIM-13 safety:
+bash hardware/package/deploy_and_measure_ode.sh
+
+# 2. Run live interactive 7-Act showcase (HDMI DRM/KMS, German default, live DE/EN toggle 'L'):
+LD_LIBRARY_PATH="$HOME/mali-test/lib" ./engine/ocean_drive \
+    --ode-e --act 0 --lang de --refresh 50 --vsync 2
+
+# 3. Full reproducible 1-hour determinism (72M FOC / 3.6B HIL) & 2-hour endurance soaks (NFR-01/02/08/11):
+bash analysis/run_soak_campaign.sh --mode full
+bash analysis/run_soak_campaign.sh --mode endurance-2h
 ```
 
-*(See [`os/flash.md`](os/flash.md) for microSD setup, isolated `~/mali-test/lib`, and `gdm3` DRM-master handoff.)*
+*(For offline systemd auto-boot `<= 120 s` without network, install [`os/systemd/ocean-drive-e.service`](os/systemd/ocean-drive-e.service) and [`os/scripts/start_ocean_drive_e.sh`](os/scripts/start_ocean_drive_e.sh).)*
 
 ---
 
-## Known Limitations
+## Honest Scope & Hardware Verification Status
 
-- **Tail VBlank Misses & `S4` Readback:** `S3` drops `2.22%` of VBlank intervals (`p95 = 47.48 ms`, `p99 = 60.00 ms`); `S4` full-res `glReadPixels` stalls lower effective throughput to `19.65 FPS` (`mean = 50.88 ms`).
-- **Mali-400 Alpha-to-Coverage:** Alpha-to-coverage degrades palm fronds under Mali MSAA; standard alpha blending is active by default ([`engine/main.c`](engine/main.c)).
-- **Windows-Tested Vivado Flow:** [`hardware/build_all.ps1`](hardware/build_all.ps1) targets Windows Vivado `2026.2`; Linux commands in [`hardware/README.md`](hardware/README.md) are manual equivalents.
-- **Kernel Lock & Host `llvmpipe`:** `od_cma.ko` targets kernel `6.8.0-1036-xilinx`; Docker `llvmpipe` checks pixel logic only, not Mali FP16/MSAA performance.
-- **`IP (synth)` & SOM Power Scope:** `IP (synth)` shows static routed utilization when PL is active; `INA260` measures K26 SOM power only (excluding carrier and PSU losses).
+- **Verified Live on KV260 Silicon (`2026-12-14`):** Cortex-R5F_0 `remoteproc` + TCM `381.07 MHz` (`0`-cycle heartbeat jitter, `5.93–10.25 us` production FOC, `0` misses in `32,768` cycles); Fair Cortex-A53 `-O3` NEON + 4-core + `SCHED_FIFO` (stock vs. unthrottled, idle & 3-core DDR stress, `n = 100,000` each); Live Mali-400 MP2 `1920×1080` & `1280×720` OpenGL ES 2.0 dashboard rendering, HDMI DRM/KMS frame pacing (`Mode C 40.19 ms p99`, `Mode E 40.21 ms p99`, `0` late VBlanks), and `INA260` SOM power (`3.82–3.91 W`).
+- **Verified in Vitis HLS `2026.2` / Vivado `xsim` / Python & C99 SIL:** Full `VAL-01`–`VAL-05`, `VAL-07`–`VAL-09`, `VAL-11`, `ode_timebase64` + `ode_hist_bram` RTL (`0` warnings/errors), `ode_hil_plant` (`0.511 us`), `ode_nn_temp` (`507/507` 0-LSB, `749 ns`).
+- **Ready for On-Board Combined-Bitstream Execution (`GEM-05`):** Running [`hardware/package/deploy_and_measure_ode.sh`](hardware/package/deploy_and_measure_ode.sh) and [`analysis/run_soak_campaign.sh`](analysis/run_soak_campaign.sh) on the connected KV260 executes the combined 5-engine closed-loop silicon campaign, Mode A post-tuning (`n_sub=40` + PL offload) `p99 <= 50 ms` confirmation, `CTL-12`/`SIM-13` silicon safety fault trips, 1h (`72M` FOC) & 2h (`NFR-08`) endurance soaks, and `3×14 min` unattended demo dry runs (`VAL-10`).
+- **Explicit Non-Goals:** External power electronics or real motor hardware; ISO 26262 / series-production safety certification; AMD Vitis AI; cloud/network dependency during demo operation; modifications to the preserved `v1.0.0` release tag and artifacts (`GEM-08`).
 
 ---
 
-## Documentation & License
+## Documentation, Repository Map & License
 
-[`docs/design-decisions.md`](docs/design-decisions.md) · [`docs/lessons-learned.md`](docs/lessons-learned.md) · [`docs/hardware.md`](docs/hardware.md) · [`docs/evaluation.md`](docs/evaluation.md) · [`docs/guided-tour.md`](docs/guided-tour.md) · [`hardware/hls/README.md`](hardware/hls/README.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`CHANGELOG.md`](CHANGELOG.md)
-
-Licensed under [**MIT**](LICENSE) (userspace engine, HLS C++, Verilog RTL, scripts, docs) and [**`GPL-2.0-only`**](hardware/driver/od_cma.c) (`od_cma.ko`, `GPL-2.0 WITH Linux-syscall-note` in [`od_cma.h`](hardware/driver/od_cma.h)). Proprietary `libMali` libraries are not redistributed in Git.
+- **Ocean Drive E Technical Docs:** [`docs/ocean-drive-e/architecture.md`](docs/ocean-drive-e/architecture.md) · [`docs/ocean-drive-e/acceptance.md`](docs/ocean-drive-e/acceptance.md) · [`docs/ocean-drive-e/controller-derivation.md`](docs/ocean-drive-e/controller-derivation.md) · [`docs/ocean-drive-e/m0-bringup-report.md`](docs/ocean-drive-e/m0-bringup-report.md) · [`docs/ocean-drive-e/speaker-script.md`](docs/ocean-drive-e/speaker-script.md) · [`docs/ocean-drive-e/open-questions.md`](docs/ocean-drive-e/open-questions.md)
+- **Subsystem READMEs:** [`hardware/hls/hil/README.md`](hardware/hls/hil/README.md) · [`hardware/hls/nn/README.md`](hardware/hls/nn/README.md) · [`sim/train/README.md`](sim/train/README.md) · [`hardware/README.md`](hardware/README.md) · [`docs/lessons-learned.md`](docs/lessons-learned.md) · [`docs/evaluation.md`](docs/evaluation.md)
+- **Baseline Heritage (`v1.0.0`):** Built cleanly on top of [`ocean-drive-kv260`](https://github.com/nlahoua/ocean-drive-kv260) (`v1.0.0` tag and all original engine/filter artifacts preserved intact; omitting `--ode-e` runs the untouched `v1.0.0` driving demo).
+- **License:** Dual-licensed under [**MIT**](LICENSE) (engine, dashboard, R5F firmware, HLS C++, Verilog RTL, Python reference/training/analysis, scripts, documentation) and [**`GPL-2.0-only`**](hardware/driver/od_cma.c) (`od_cma.ko`, `GPL-2.0 WITH Linux-syscall-note` in [`od_cma.h`](hardware/driver/od_cma.h)). Proprietary `libMali` libraries are never redistributed in Git.

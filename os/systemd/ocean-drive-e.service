@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: MIT
+# Ocean Drive E — Offline Boot-to-Act-0 Systemd Unit (DEM-04, NFR-09 <= 120 s)
+# Install on KV260:
+#   sudo cp os/systemd/ocean-drive-e.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable ocean-drive-e.service
+
+[Unit]
+Description=Ocean Drive E — KV260 Real-Time EV HIL Testbench (Offline Act 0 Auto-Start)
+After=local-fs.target systemd-udev-settle.service
+Before=gdm3.service
+Conflicts=gdm3.service
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+SupplementaryGroups=video render input
+Environment=ODE_ROOT=/home/ubuntu/ocean_drive_e
+Environment=ODE_MODE=1280x720
+Environment=ODE_LANG=de
+Environment=ODE_EXTRA_ARGS=--act 0
+EnvironmentFile=-/etc/default/ocean-drive-e
+ExecStart=/home/ubuntu/ocean_drive_e/os/scripts/start_ocean_drive_e.sh --mode ${ODE_MODE} --lang ${ODE_LANG} ${ODE_EXTRA_ARGS}
+Restart=on-failure
+RestartSec=2
+TimeoutStartSec=90
+KillSignal=SIGTERM
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

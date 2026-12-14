@@ -1,0 +1,4 @@
+all:
+{
+    [destination_device = pl] ../build/vivado_ode/ocean_drive_e.bit
+}

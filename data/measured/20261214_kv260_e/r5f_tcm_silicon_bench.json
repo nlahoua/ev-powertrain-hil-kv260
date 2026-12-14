@@ -1,0 +1,53 @@
+{
+  "provenance": "Live AMD Kria KV260 Cortex-R5F_0 TCM via zynqmp_r5_remoteproc (Ubuntu 24.04, kernel 6.8.0-1036-xilinx)",
+  "r5f_measured_clock_mhz": 381.07,
+  "heartbeat_bringup": {
+    "elf": "ode_r5f_heartbeat.elf",
+    "atcm_bytes": 656,
+    "ddr_bytes": 0,
+    "magic": "0x0DE05235",
+    "iterations_observed": 39591,
+    "delta_0p5s_ccnt": 190537338,
+    "delta_0p5s_heartbeats": 381,
+    "cyc_min": 60,
+    "cyc_last": 60,
+    "cyc_max": 60,
+    "jitter_cycles": 0,
+    "vfpv3_d16_active": true,
+    "clean_stop_state": "offline"
+  },
+  "foc_silicon_bench": {
+    "elf": "ode_r5f_foc_bench.elf",
+    "prod_elf_atcm_bytes": 17308,
+    "prod_elf_data_bytes": 8,
+    "prod_elf_btcm_bss_bytes": 13568,
+    "prod_elf_ddr_bytes": 0,
+    "magic": "0x0DE0F0C1",
+    "n_per_profile": 16384,
+    "total_foc_iters": 32768,
+    "enc_mtpa_fw_derate": {
+      "n": 16384,
+      "min_cyc": 2259,
+      "avg_cyc": 3771,
+      "max_cyc": 3905,
+      "min_us": 5.928,
+      "avg_us": 9.896,
+      "max_us": 10.247,
+      "deadline_us": 50.0,
+      "cpu_load_max_pct": 20.49,
+      "misses": 0
+    },
+    "sensorless_hfi_pll_chirp_delay": {
+      "n": 16384,
+      "min_cyc": 2266,
+      "avg_cyc": 2406,
+      "max_cyc": 2497,
+      "min_us": 5.946,
+      "avg_us": 6.314,
+      "max_us": 6.553,
+      "deadline_us": 50.0,
+      "cpu_load_max_pct": 13.11,
+      "misses": 0
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "project": "Ocean Drive E",
+  "date_utc": "2026-12-14",
+  "board": "AMD Kria KV260 Vision AI Starter Kit (K26-SOM, xck26-sfvc784-2LV-c)",
+  "os": "Ubuntu 24.04 LTS (aarch64)",
+  "kernel": "6.8.0-1036-xilinx",
+  "config_file": "sim/reference/configs/p1_default.json",
+  "config_sha256": "d9eef4364dc47ce42f6e1f1f732c3ac41f435f9e80fc6ddce0576fc296c96c31",
+  "nn_model_sha256": "9688d15aba1aaa048ca6ee655d08c8c416c7ee69c00d800c84bff4b137a2b980",
+  "pl_clock_hz": 142857143,
+  "r5f_measured_clock_mhz": 381.07,
+  "a53_compiler": "aarch64-linux-gnu-gcc (Ubuntu 24.04)",
+  "a53_compiler_flags": "-O3 -mcpu=cortex-a53 -march=armv8-a+simd -ffast-math -std=c99",
+  "r5f_compiler": "arm-xilinx-eabi-gcc (Vitis 2026.2)",
+  "r5f_compiler_flags": "-mcpu=cortex-r5 -mfloat-abi=hard -mfpu=vfpv3-d16 -O3 -fno-pie -nostdlib",
+  "bitstream_status": "Routed & packaged via Vivado/Bootgen 2026.2 (WNS=+0.087 ns, WHS=+0.010 ns, 19.11% LUT, 16.03% DSP, 12.85% BRAM, 0/99293 failing endpoints); live 5-engine closed-loop board campaign ready via hardware/package/deploy_and_measure_ode.sh",
+  "bitstream_sha256": "09e41e34a9cfcd51d332bc9e45204280583e219194d31d113d25a9ed9cb73ed5",
+  "notes": [
+    "All values in this directory are verbatim KV260 silicon measurements captured during the 2026-12-14 bring-up session (GEM-04, NFR-13).",
+    "R5F_0 TCM bring-up & FOC cycle counts measured live via zynqmp_r5_remoteproc + PMU CCNT in BTCM mailbox.",
+    "Fair Cortex-A53 NEON + 4-core + SCHED_FIFO benchmarks measured live via analysis/bench_fair_a53_neon.c.",
+    "Live HDMI DRM/KMS 720p frame pacing & INA260 power measured live on KV260 Mali-400 MP2 (--refresh 50 --vsync 2) in C99 SIL backend mode prior to combined PL overlay deployment."
+  ]
+}

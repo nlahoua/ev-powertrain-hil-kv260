@@ -1,0 +1,35 @@
+{
+  "provenance": "Live AMD Kria KV260 Cortex-A53 Ubuntu 24.04 stock kernel.sched_rt_runtime_us=950000 (analysis/bench_fair_a53_neon.c)",
+  "compiler_flags": "-O3 -mcpu=cortex-a53 -march=armv8-a+simd -ffast-math -std=c99",
+  "sched_rt_runtime_us": 950000,
+  "val11_plant_throughput": {
+    "scalar_1t_ns_per_step": 159.1,
+    "neon_1t_4wide_ns_per_batch": 181.0,
+    "neon_1t_4wide_ns_per_inst": 45.3,
+    "neon_4t_16inst_total_ms": 298.03,
+    "neon_4t_16inst_steps_per_inst": 1000000,
+    "neon_4t_16inst_ns_per_inst": 18.6
+  },
+  "ctl10_a53_foc_idle": {
+    "n": 100000,
+    "fifo": 1,
+    "wake_p50_us": 0.037,
+    "wake_p99_us": 5.203,
+    "wake_max_us": 50724.671,
+    "exec_p50_us": 2.320,
+    "exec_p99_us": 4.630,
+    "exec_max_us": 13.950,
+    "misses": 4
+  },
+  "ctl10_a53_foc_stress": {
+    "n": 100000,
+    "fifo": 1,
+    "wake_p50_us": 0.036,
+    "wake_p99_us": 0.077,
+    "wake_max_us": 50732.921,
+    "exec_p50_us": 2.320,
+    "exec_p99_us": 3.610,
+    "exec_max_us": 21.700,
+    "misses": 5
+  }
+}

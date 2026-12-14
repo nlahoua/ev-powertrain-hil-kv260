@@ -1,0 +1,47 @@
+{
+  "provenance": "Live AMD Kria KV260 HDMI DRM/KMS 1280x720@50Hz (--vsync 2, target 25 fps / 40.0 ms), Mali-400 MP2, INA260 (/sys/class/hwmon/hwmon2), C99 SIL backend (prior to n_sub=40 tuning and combined PL overlay)",
+  "modes": [
+    {
+      "mode": "Mode A (3D+HUD)",
+      "frames": 220,
+      "frame_ms_p50": 40.01,
+      "frame_ms_mean": 41.28,
+      "frame_ms_p95": 59.84,
+      "frame_ms_p99": 59.99,
+      "late_vblanks": 14,
+      "power_w_mean": 3.870,
+      "note": "Captured at n_sub=80 SIL substeps/frame before n_sub=40 tuning; re-verification with live PL+R5F offload removes CPU SIL load."
+    },
+    {
+      "mode": "Mode C (2x2 Lab)",
+      "frames": 230,
+      "frame_ms_p50": 40.00,
+      "frame_ms_mean": 40.00,
+      "frame_ms_p95": 40.13,
+      "frame_ms_p99": 40.19,
+      "late_vblanks": 0,
+      "power_w_mean": 3.910
+    },
+    {
+      "mode": "Mode E (X-Ray)",
+      "frames": 230,
+      "frame_ms_p50": 40.00,
+      "frame_ms_mean": 40.00,
+      "frame_ms_p95": 40.14,
+      "frame_ms_p99": 40.21,
+      "late_vblanks": 0,
+      "power_w_mean": 3.820
+    },
+    {
+      "mode": "v1.0.0 S3 (PL 4-Filt)",
+      "frames": 2700,
+      "frame_ms_p50": 40.00,
+      "frame_ms_mean": 40.01,
+      "frame_ms_p95": 40.15,
+      "frame_ms_p99": 40.25,
+      "late_vblanks": 0,
+      "power_w_mean": 3.820,
+      "note": "Baseline reference from data/measured/20261213_kv260/"
+    }
+  ]
+}
